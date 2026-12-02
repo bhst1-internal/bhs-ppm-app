@@ -112,16 +112,21 @@
 
   /* Forms & Memo Details */
   #ppm-root .form-shell{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:20px 22px 24px}
-  #ppm-root .form-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px}
-  #ppm-root .form-toolbar .rec-select{display:flex;align-items:center;gap:8px;font-size:.875rem;flex-wrap:wrap}
-  #ppm-root select.recpick{padding:6px 8px;border:1px solid var(--line);border-radius:7px;font-size:.75rem;background:var(--input-bg);color:var(--ink);font-family:ui-monospace,monospace}
-  #ppm-root select.recpick.planned-pick{max-width:310px;font-family:inherit;font-weight:700;border-color:#cbd5e1}
-  #ppm-root select.recpick.planned-pick.has-items{background:#fffbeb;border-color:#f59e0b;color:#78350f;box-shadow:0 1px 4px rgba(245,158,11,.18)}
+  #ppm-root .form-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:nowrap;gap:10px}
+  #ppm-root .form-toolbar .rec-select{display:flex;align-items:center;gap:8px;font-size:.875rem;flex-wrap:nowrap;min-width:0}
+  @media (max-width:860px){#ppm-root .form-toolbar,#ppm-root .form-toolbar .rec-select{flex-wrap:wrap}}
+  #ppm-root select.recpick,#ppm-root .form-shell select.recpick{width:auto;min-height:32px;flex-shrink:0;padding:6px 8px;border:1px solid var(--line);border-radius:7px;font-size:.75rem;background:var(--input-bg);color:var(--ink);font-family:ui-monospace,monospace}
+  #ppm-root select.recpick.planned-pick,#ppm-root .form-shell select.recpick.planned-pick{width:auto;max-width:280px;font-family:inherit;font-weight:700;border-color:#cbd5e1}
+  #ppm-root select.recpick.planned-pick.has-items,#ppm-root .form-shell select.recpick.planned-pick.has-items{background:#fffbeb;border-color:#f59e0b;color:#78350f;box-shadow:0 1px 4px rgba(245,158,11,.18)}
   #ppm-root .planned-count-pill{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;border-radius:999px;font-size:.66rem;font-weight:800;background:#e5e7eb;color:#4b5563;font-family:ui-monospace,monospace}
   #ppm-root .planned-count-pill.has-items{background:#f59e0b;color:#ffffff}
-  #ppm-root .planned-work-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:linear-gradient(135deg,#fffbeb 0%,#fef3c7 100%);border:1px solid #f59e0b;border-left:4px solid #d97706;border-radius:9px;padding:9px 12px;margin-bottom:12px;font-size:.77rem;color:#78350f}
-  #ppm-root .toolbar-status-box{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;background:#f8fafc;border:1px solid var(--line);border-radius:8px;font-size:.74rem}
-  #ppm-root .btn{border:none;padding:8px 14px;border-radius:8px;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .15s}
+  #ppm-root .planned-work-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  #ppm-root .planned-work-select-grp{display:inline-flex;align-items:center;gap:8px;font-size:.875rem;flex-shrink:0}
+  #ppm-root .planned-work-banner{display:flex;align-items:center;gap:7px;flex:1 1 360px;min-width:0;background:linear-gradient(135deg,#fffbeb 0%,#fef3c7 100%);border:1px solid #f59e0b;border-left:4px solid #d97706;border-radius:8px;padding:6px 11px;font-size:.76rem;line-height:1.35;color:#78350f}
+  #ppm-root .planned-work-banner .pw-note-icon{flex-shrink:0;font-size:.85rem}
+  #ppm-root .planned-work-banner .pw-note-text{min-width:0;word-break:break-word}
+  #ppm-root .toolbar-status-box{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;background:#f8fafc;border:1px solid var(--line);border-radius:8px;font-size:.74rem;white-space:nowrap;flex-shrink:0}
+  #ppm-root .btn{border:none;padding:8px 14px;border-radius:8px;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .15s;white-space:nowrap}
   #ppm-root .btn-sm{padding:5px 10px;font-size:.74rem;border-radius:7px}
   #ppm-root .btn-primary{background:var(--accent);color:#fff}
   #ppm-root .btn-primary:hover{background:var(--accent-2)}
@@ -131,7 +136,8 @@
   #ppm-root .btn-danger:hover{background:#fca5a5}
   #ppm-root .btn-solid-danger{background:var(--crit);color:#fff}
   #ppm-root .btn-solid-danger:hover{background:#b91c1c}
-  #ppm-root .btn-row{display:flex;gap:8px;flex-wrap:wrap}
+  #ppm-root .btn-row{display:flex;gap:8px;flex-wrap:nowrap;flex-shrink:0}
+  @media (max-width:860px){#ppm-root .btn-row{flex-wrap:wrap}}
   #ppm-root .sec{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px;transition:all .2s}
   #ppm-root .sec>.sec-title{font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);margin-bottom:10px}
   #ppm-root .grid{display:grid;gap:10px}
@@ -1672,7 +1678,7 @@
 
     const kpiCards = [
       { l: 'Open / In Progress', v: openCount, c: 'var(--crit)', s: `${filtered.length} total filtered`, p: openCount > 0 ? `<span class="kpi-pill pill-crit">Needs attention</span>` : `<span class="kpi-pill pill-ok">All clear</span>` },
-      { l: 'Top Interval', v: topInterval ? topInterval[0] : '—', c: 'var(--warn)', s: topInterval ? `${topIntervalDesc} • ${topInterval[1]} of ${intervalLoggedTotal} memo(s)` : 'No interval data', p: topInterval ? `<span class="kpi-pill pill-warn">${secondInterval ? `Most frequent (${topIntervalPct}%) • 2nd: ${esc(secondInterval[0])} (${secondInterval[1]})` : `Most frequent (${topIntervalPct}%)`}</span>` : '' },
+      { l: 'Top Interval', v: topInterval ? topInterval[0] : '—', c: 'var(--warn)', s: topInterval ? `${topIntervalDesc} • ${topInterval[1]} of ${intervalLoggedTotal} report(s)` : 'No interval data', p: topInterval ? `<span class="kpi-pill pill-warn">${secondInterval ? `Most frequent (${topIntervalPct}%) • 2nd: ${esc(secondInterval[0])} (${secondInterval[1]})` : `Most frequent (${topIntervalPct}%)`}</span>` : '' },
       { l: 'Top Category', v: topCat ? topCat[0] : '—', c: 'var(--accent-2)', s: topCat ? `${topCat[1]} unit(s) logged` : 'No category data', p: '' },
       { l: 'Completion Rate', v: compRate === null ? '—' : (compRate + '%'), c: 'var(--accent)', s: `${doneCount} of ${filtered.length} report(s) done`, p: compRate === 100 ? `<span class="kpi-pill pill-ok">Perfect</span>` : '' },
       { l: 'Total Units Logged', v: totalUnits, c: 'var(--ok)', s: `Across ${filtered.length} report(s)`, p: '' }
@@ -2460,21 +2466,16 @@
 
     const plannedBannerHtml = r.plannedWorkRef ? `
       <div class="planned-work-banner" id="ppm-planned-banner">
-        <div>
-          <strong>📅 Linked Planned Work:</strong> ${esc(r.plannedWorkRef.sopBadge)} — ${esc(r.plannedWorkRef.activityName)}
-          (<b>${esc(r.plannedWorkRef.itemName)}</b>${r.plannedWorkRef.subMeta ? ' • ' + esc(r.plannedWorkRef.subMeta) : ''} • ${esc(r.plannedWorkRef.dateDisplay)}${r.plannedWorkRef.timeWindow ? ' • ' + esc(r.plannedWorkRef.timeWindow) : ''})
-        </div>
-        <button type="button" class="btn btn-ghost btn-sm" id="ppm-jump-plan-btn" style="background:#ffffff;border:1px solid #f59e0b;color:#78350f">View in Planning Mode ↗</button>
+        <span class="pw-note-icon">📅</span>
+        <div class="pw-note-text"><strong>Linked Planned Work:</strong> ${esc(r.plannedWorkRef.sopBadge)} — ${esc(r.plannedWorkRef.activityName)} (<b>${esc(r.plannedWorkRef.itemName)}</b>${r.plannedWorkRef.subMeta ? ' • ' + esc(r.plannedWorkRef.subMeta) : ''} • ${esc(r.plannedWorkRef.dateDisplay)}${r.plannedWorkRef.timeWindow ? ' • ' + esc(r.plannedWorkRef.timeWindow) : ''})</div>
       </div>` : '';
 
     container.innerHTML = `
       <div class="form-shell">
         <div class="form-toolbar">
           <div class="rec-select">
-            <span style="font-weight:700">Report No.:</span>
+            <span style="font-weight:700;white-space:nowrap">Report No.:</span>
             <select class="recpick" id="ppm-recpick">${options}</select>
-            <span style="font-weight:700;margin-left:4px;display:inline-flex;align-items:center;gap:5px">Planned Work: <span class="planned-count-pill ${uncreatedCount > 0 ? 'has-items' : ''}" title="${todaysPlanned.length} planned work item(s) scheduled today">${todaysPlanned.length}</span></span>
-            <select class="recpick planned-pick ${todaysPlanned.length > 0 ? 'has-items' : ''}" id="ppm-planned-pick" title="Select scheduled SOP work for today's date & time">${plannedOptionsHtml}</select>
             <div class="toolbar-status-box" id="ppm-toolbar-status"></div>
           </div>
           <div class="btn-row">
@@ -2485,7 +2486,13 @@
           </div>
         </div>
 
-        ${plannedBannerHtml}
+        <div class="planned-work-row">
+          <div class="planned-work-select-grp">
+            <span style="font-weight:700;white-space:nowrap;display:inline-flex;align-items:center;gap:5px">Planned Work: <span class="planned-count-pill ${uncreatedCount > 0 ? 'has-items' : ''}" title="${todaysPlanned.length} planned work item(s) scheduled today">${todaysPlanned.length}</span></span>
+            <select class="recpick planned-pick ${todaysPlanned.length > 0 ? 'has-items' : ''}" id="ppm-planned-pick" title="Select scheduled SOP work for today's date & time">${plannedOptionsHtml}</select>
+          </div>
+          ${plannedBannerHtml}
+        </div>
 
         <div class="sec">
           <div class="sec-title">SOP No. &amp; Work Order</div>
@@ -2666,24 +2673,6 @@
       state.showErrors = false;
       state.isDirty = true;
       saveRecords();
-      render();
-    });
-
-    // Jump to linked SOP tab in Planning Mode
-    container.querySelector('#ppm-jump-plan-btn')?.addEventListener('click', async () => {
-      if (!r.plannedWorkRef) return;
-      if (!await wrapUnsaved()) return;
-      if (!state.planningUnlocked) {
-        const pwd = await showModal('Planning Mode Authorization', 'Please enter password to display Planning Mode:', 'prompt');
-        if (pwd === null) return;
-        if (pwd !== 'KLIA123!') {
-          await showModal('Access Denied', 'Incorrect password. Unable to open Planning Mode.', { errorMode: true });
-          return;
-        }
-        state.planningUnlocked = true;
-      }
-      state.planSubTab = r.plannedWorkRef.tabId || 'overall';
-      state.tab = 'planning';
       render();
     });
 
@@ -5873,7 +5862,7 @@
 <script>
 (function initAppUpdater() {
   // Bump APP_VERSION to match version.json and CACHE_NAME in sw.js on every release
-  const APP_VERSION = '1.0.6';
+  const APP_VERSION = '1.0.3';
   let waitingWorker = null;
   let swRegistration = null;
   let reloading = false;
