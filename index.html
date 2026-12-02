@@ -447,12 +447,13 @@
   #ppm-root table.pm-det-table th.pmd-stick-2,
   #ppm-root table.pm-det-table td.pmd-stick-2,
   #ppm-root table.pm-det-table th.pmd-stick-3,
-  #ppm-root table.pm-det-table td.pmd-stick-3{position:sticky;z-index:5}
+  #ppm-root table.pm-det-table td.pmd-stick-3{position:sticky;z-index:6}
   #ppm-root table.pm-det-table th.pmd-stick-1,
   #ppm-root table.pm-det-table td.pmd-stick-1{left:0}
   #ppm-root table.pm-det-table thead th.pmd-stick-1,
   #ppm-root table.pm-det-table thead th.pmd-stick-2,
-  #ppm-root table.pm-det-table thead th.pmd-stick-3{z-index:8}
+  #ppm-root table.pm-det-table thead th.pmd-stick-3{z-index:9}
+  #ppm-root td.pmd-side-title{background:#f8fafc!important;color:#0f172a;font-weight:800;font-size:11px;line-height:1.35}
   #ppm-root td.pmd-cell{cursor:pointer;background:#ffffff;color:#0f172a;font-weight:700;white-space:nowrap;user-select:none;transition:background .12s,box-shadow .12s}
   #ppm-root td.pmd-cell:hover{box-shadow:inset 0 0 0 2px #eab308!important;z-index:6}
   #ppm-root td.pmd-cell.pm-cell-editing,#ppm-root td.pmd-day-cell.pm-cell-editing{box-shadow:inset 0 0 0 2.5px #ca8a04!important;z-index:7}
@@ -5280,7 +5281,7 @@
               </div>
             </div>
             ${tableHtml}
-            ${tabId === 'ARP-NIGHT' ? `<div class="pmd-remarks-box"><strong>Remarks:</strong><span><b>M</b> - Monthly Interval</span><span><b>2M</b> - 2 Months Interval</span></div>` : ''}
+            ${tabId === 'ARP-NIGHT' ? `<div class="pmd-remarks-box"><strong>Remarks:</strong><span><b>1M</b> - Monthly Interval</span><span><b>2M</b> - 2 Months Interval</span></div>` : ''}
           </div>
         </div>
       </div>`;
