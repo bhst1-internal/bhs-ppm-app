@@ -115,6 +115,11 @@
   #ppm-root .form-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px}
   #ppm-root .form-toolbar .rec-select{display:flex;align-items:center;gap:8px;font-size:.875rem;flex-wrap:wrap}
   #ppm-root select.recpick{padding:6px 8px;border:1px solid var(--line);border-radius:7px;font-size:.75rem;background:var(--input-bg);color:var(--ink);font-family:ui-monospace,monospace}
+  #ppm-root select.recpick.planned-pick{max-width:310px;font-family:inherit;font-weight:700;border-color:#cbd5e1}
+  #ppm-root select.recpick.planned-pick.has-items{background:#fffbeb;border-color:#f59e0b;color:#78350f;box-shadow:0 1px 4px rgba(245,158,11,.18)}
+  #ppm-root .planned-count-pill{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;border-radius:999px;font-size:.66rem;font-weight:800;background:#e5e7eb;color:#4b5563;font-family:ui-monospace,monospace}
+  #ppm-root .planned-count-pill.has-items{background:#f59e0b;color:#ffffff}
+  #ppm-root .planned-work-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:linear-gradient(135deg,#fffbeb 0%,#fef3c7 100%);border:1px solid #f59e0b;border-left:4px solid #d97706;border-radius:9px;padding:9px 12px;margin-bottom:12px;font-size:.77rem;color:#78350f}
   #ppm-root .toolbar-status-box{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;background:#f8fafc;border:1px solid var(--line);border-radius:8px;font-size:.74rem}
   #ppm-root .btn{border:none;padding:8px 14px;border-radius:8px;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .15s}
   #ppm-root .btn-sm{padding:5px 10px;font-size:.74rem;border-radius:7px}
@@ -130,13 +135,19 @@
   #ppm-root .sec{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px;transition:all .2s}
   #ppm-root .sec>.sec-title{font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);margin-bottom:10px}
   #ppm-root .grid{display:grid;gap:10px}
-  #ppm-root .g2{grid-template-columns:1fr 1fr}
-  #ppm-root .g3{grid-template-columns:1fr 1fr 1fr}
-  #ppm-root .g4{grid-template-columns:1fr 1fr 1fr 1fr}
-  #ppm-root .g5{grid-template-columns:repeat(5,1fr)}
+  #ppm-root .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #ppm-root .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #ppm-root .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #ppm-root .g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+  @media (max-width:920px){#ppm-root .g5{grid-template-columns:repeat(3,minmax(0,1fr))}#ppm-root .g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media (max-width:720px){#ppm-root .g2,#ppm-root .g3,#ppm-root .g4,#ppm-root .g5{grid-template-columns:1fr}}
-  #ppm-root label.f{display:flex;flex-direction:column;gap:4px;font-size:.75rem;color:var(--ink-light);font-weight:600}
+  #ppm-root label.f{display:flex;flex-direction:column;gap:4px;font-size:.75rem;color:var(--ink-light);font-weight:600;min-width:0}
+  #ppm-root .f-lbl-row{display:flex;align-items:center;justify-content:space-between;gap:4px}
+  #ppm-root .ppm-cycle-ref-tag{font-size:.62rem;font-weight:800;padding:1px 6px;border-radius:999px;background:#fef9c3;color:#854d0e;border:1px solid #fde047;letter-spacing:.02em;line-height:1.25}
   #ppm-root input[type=text],#ppm-root input[type=date],#ppm-root input[type=time],#ppm-root input[type=number],#ppm-root textarea,#ppm-root select{padding:7px 9px;border:1px solid var(--line);border-radius:7px;font-size:.75rem;font-family:inherit;color:var(--ink);background:var(--input-bg);transition:all .2s}
+  #ppm-root .form-shell input[type=text],#ppm-root .form-shell input[type=date],#ppm-root .form-shell input[type=time],#ppm-root .form-shell input[type=number],#ppm-root .form-shell select{width:100%;min-width:0;min-height:34px}
+  #ppm-root select.interval-selected{border-left-width:4px;font-weight:700}
+  #ppm-root select.sop-selected{border-left:4px solid #ff6600;font-weight:700;background:#fff7ed}
   #ppm-root input.locked-field{background:#e5e7eb!important;color:#4b5563;cursor:not-allowed;pointer-events:none}
   #ppm-root textarea{resize:vertical;min-height:54px}
   #ppm-root .check-row,#ppm-root .radio-row{display:flex;flex-wrap:wrap;gap:12px}
@@ -314,25 +325,29 @@
 
   /* Exact "PPM - Overall" Schedule Sheet */
   #ppm-root .plan-sheet-scroll{width:100%;overflow-x:auto;border:1px solid #94a3b8;border-radius:8px;background:#ffffff}
-  #ppm-root .plan-sheet{min-width:1425px;background:#ffffff;padding:14px 16px 16px;color:#0f172a;font-family:Arial,Helvetica,sans-serif}
-  #ppm-root .pm-banner{background:#4a86e8;color:#0f172a;border:1.5px solid #1e293b;border-bottom:none;padding:8px 12px;text-align:center;border-radius:6px 6px 0 0}
+  #ppm-root .plan-sheet{width:100%;min-width:0;background:#ffffff;padding:12px 12px 14px;color:#0f172a;font-family:Arial,Helvetica,sans-serif}
+  #ppm-root .pm-banner,#ppm-root table.pm-table th.pm-th-banner{background:#4a86e8;color:#0f172a;border:1.5px solid #1e293b;padding:8px 12px;text-align:center}
   #ppm-root .pm-banner-l1{font-size:13px;font-weight:800;color:#0f172a;letter-spacing:.01em}
   #ppm-root .pm-banner-l2{font-size:13.5px;font-weight:900;color:#0f172a;margin-top:3px;text-transform:uppercase;letter-spacing:.02em}
   #ppm-root .pm-period-btn{display:inline-flex;align-items:center;gap:4px;background:#fef08a;color:#422006;padding:1px 8px;border-radius:5px;border:1px solid #ca8a04;cursor:pointer;font-weight:900;font-size:12.5px;transition:all .15s}
   #ppm-root .pm-period-btn:hover{background:#fde047;transform:scale(1.03)}
 
-  #ppm-root table.pm-table{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px solid #1e293b}
-  #ppm-root table.pm-table th,#ppm-root table.pm-table td{border:1px solid #1e293b;padding:4px 5px;font-size:11px;vertical-align:middle;line-height:1.25;position:relative}
+  #ppm-root table.pm-table{width:100%;border-collapse:collapse;table-layout:auto;border:1.5px solid #1e293b}
+  #ppm-root table.pm-table col.pm-col-fit{width:1%}
+  #ppm-root table.pm-table col.pm-col-act{width:auto}
+  #ppm-root table.pm-table col.pm-col-hr{width:2%}
+  #ppm-root table.pm-table th,#ppm-root table.pm-table td{border:1px solid #1e293b;padding:4px 4px;font-size:10.5px;vertical-align:middle;line-height:1.22;position:relative}
   #ppm-root .pm-th-white{background:#ffffff;color:#0f172a;font-weight:800;text-align:center}
   #ppm-root .pm-th-sky{background:#a4c2f4;color:#0f172a;font-weight:800;text-align:center}
   #ppm-root .pm-th-single{white-space:nowrap}
-  #ppm-root .pm-th-contents{font-size:12px;letter-spacing:.02em}
-  #ppm-root .pm-th-time{font-size:11.5px;letter-spacing:.05em}
-  #ppm-root .pm-th-hr{background:#a4c2f4;color:#0f172a;font-weight:800;text-align:center;font-size:10px;padding:3px 1px!important}
-  #ppm-root .pm-th-morning{background:#00ff00;color:#052e16;font-weight:900;text-align:center;font-size:11px;letter-spacing:.04em}
-  #ppm-root .pm-th-night{background:#0000ff;color:#ffffff;font-weight:900;text-align:center;font-size:11px;letter-spacing:.04em}
+  #ppm-root .pm-th-wrap{white-space:normal;line-height:1.15;font-size:10px}
+  #ppm-root .pm-th-contents{font-size:11.5px;letter-spacing:.02em}
+  #ppm-root .pm-th-time{font-size:11px;letter-spacing:.05em}
+  #ppm-root .pm-th-hr{background:#a4c2f4;color:#0f172a;font-weight:800;text-align:center;font-size:9.5px;padding:3px 1px!important;min-width:16px}
+  #ppm-root .pm-th-morning{background:#00ff00;color:#052e16;font-weight:900;text-align:center;font-size:10.5px;letter-spacing:.04em}
+  #ppm-root .pm-th-night{background:#0000ff;color:#ffffff;font-weight:900;text-align:center;font-size:10.5px;letter-spacing:.04em}
 
-  #ppm-root .pm-sec-row td{background:#003366!important;color:#ffffff!important;font-weight:800;font-size:11px;padding:5px 8px!important;letter-spacing:.01em}
+  #ppm-root .pm-sec-row td{background:#003366!important;color:#ffffff!important;font-weight:800;font-size:10.5px;padding:5px 8px!important;letter-spacing:.01em}
   #ppm-root .pm-sec-add{border:1px solid #facc15;background:#fef08a;color:#422006;font-size:10px;font-weight:800;border-radius:4px;padding:1px 6px;cursor:pointer;white-space:nowrap}
   #ppm-root .pm-sec-add:hover{background:#fde047}
 
@@ -340,19 +355,20 @@
   #ppm-root td.pm-cell:hover{box-shadow:inset 0 0 0 2px #eab308!important;z-index:2}
   #ppm-root td.pm-cell.pm-cell-editing,#ppm-root td.pm-hr-cell.pm-cell-editing{box-shadow:inset 0 0 0 2.5px #ca8a04!important;z-index:3}
   #ppm-root td.pm-cell.pm-cell-editing{background:#fef9c3!important;color:#0f172a!important}
-  #ppm-root td.pm-sop{background:#ff6600;color:#0f172a;font-weight:800;text-align:center;font-size:11px;white-space:nowrap;padding:5px 16px 5px 6px!important}
-  #ppm-root td.pm-act-name{background:#ffffff;color:#0f172a;font-weight:600;text-align:left;font-size:11px;white-space:nowrap;padding:5px 18px 5px 8px!important}
-  #ppm-root td.pm-center{background:#ffffff;color:#0f172a;font-weight:700;text-align:center;font-size:11px;white-space:nowrap;padding:5px 16px 5px 6px!important}
+  #ppm-root td.pm-sop{background:#ff6600;color:#0f172a;font-weight:800;text-align:center;font-size:10.5px;white-space:nowrap;padding:4px 12px 4px 5px!important}
+  #ppm-root td.pm-act-name{background:#ffffff;color:#0f172a;font-weight:600;text-align:left;font-size:10.5px;white-space:normal;min-width:145px;padding:4px 13px 4px 6px!important}
+  #ppm-root td.pm-center{background:#ffffff;color:#0f172a;font-weight:700;text-align:center;font-size:10.5px;white-space:nowrap;padding:4px 12px 4px 5px!important}
+  #ppm-root td.pm-cycle{white-space:nowrap;padding:4px 12px 4px 5px!important}
   #ppm-root td.pm-cycle-hl{background:#ffff00!important;color:#0f172a;font-weight:800}
-  #ppm-root td.pm-cell .pm-caret{position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:8px;opacity:.35;pointer-events:none}
+  #ppm-root td.pm-cell .pm-caret{position:absolute;right:3px;top:50%;transform:translateY(-50%);font-size:7.5px;opacity:.35;pointer-events:none}
   #ppm-root td.pm-cell:hover .pm-caret{opacity:.95;color:#a16207}
 
-  #ppm-root td.pm-hr-cell{padding:0!important;height:26px;cursor:pointer;background:#ffffff;transition:transform .1s,box-shadow .1s}
+  #ppm-root td.pm-hr-cell{padding:0!important;height:26px;cursor:pointer;background:#ffffff;transition:transform .1s,box-shadow .1s;min-width:16px}
   #ppm-root td.pm-hr-cell:hover{box-shadow:inset 0 0 0 2px #eab308!important;z-index:2}
   #ppm-root td.pm-hr-on-m{background:#00ff00!important}
   #ppm-root td.pm-hr-on-n{background:#0000ff!important}
-  #ppm-root td.pm-row-ops{text-align:center;background:#f8fafc;padding:2px!important;white-space:nowrap}
-  #ppm-root .pm-op-btn{border:none;background:transparent;cursor:pointer;font-size:11px;padding:2px 3px;border-radius:4px;color:#475569;font-weight:800}
+  #ppm-root td.pm-row-ops{text-align:center;background:#f8fafc;padding:2px 2px!important;white-space:nowrap}
+  #ppm-root .pm-op-btn{border:none;background:transparent;cursor:pointer;font-size:10.5px;padding:2px 2px;border-radius:4px;color:#475569;font-weight:800}
   #ppm-root .pm-op-btn:hover{background:#fee2e2;color:#dc2626}
   #ppm-root .pm-op-btn.dup:hover{background:#fef3c7;color:#b45309}
 
@@ -698,7 +714,7 @@
   function blankRecord() {
     return {
       createdAt: Date.now(), isDraft: true, syncPending: false, status: '',
-      notificationNo: '', workOrderNo: '', maintenanceType: '', reportNo: '',
+      sopNo: '', notificationNo: '', workOrderNo: '', maintenanceType: '', interval: '', reportNo: '',
       happeningDate: '', timeOfHappening: '', issuedBy: '', issuedGroup: '',
       title: '', lineEquipment: '', equipNo: '', conveyorItem: '', units: [blankUnit()],
       cat2: {}, beforeImage: '', beforeImageDate: '', beforeImageTime: '',
@@ -706,12 +722,16 @@
       afterImage: '', afterImageDate: '', afterImageTime: '',
       inspectionMethod: '', taskPerformed: '', reasonDetail: '', resultCat: '',
       paramSpeed: '', paramTemp: '', paramCurrent: '', paramVoltage: '', resultDetail: '',
-      doneByName: '', checkByName: '', confirmedByName: ''
+      doneByName: '', checkByName: '', confirmedByName: '',
+      plannedWorkRef: null
     };
   }
 
   function normalizeRecord(r) {
     if (!r || typeof r !== 'object') return blankRecord();
+    if (r.sopNo === undefined) r.sopNo = r.notificationNo || '';
+    if (r.interval === undefined) r.interval = '';
+    if (r.plannedWorkRef === undefined) r.plannedWorkRef = null;
     if (!Array.isArray(r.units) || r.units.length === 0) {
       r.units = [{
         equipNo: r.equipNo || '', conveyorItem: r.conveyorItem || '',
@@ -1057,6 +1077,7 @@
       if (delSet.has(String(g.createdAt))) return;
       g.happeningDate = normalizeDateStr(g.happeningDate);
       g.timeOfHappening = cleanTime(g.timeOfHappening);
+      g.sopNo = g.sopNo || g.notificationNo || '';
       g.syncPending = false;
       normalizeRecord(g);
       validData.push(g);
@@ -1167,28 +1188,8 @@
             finish(false, 'auth');
             return;
           }
-          // Fallback: Anonymous script tag (omits Google cookies)
-          const script = document.createElement('script');
-          script.crossOrigin = 'anonymous';
-          const fbTimer = setTimeout(() => { cleanup(); finish(false, 'timeout'); }, 25000);
-          function cleanup() {
-            clearTimeout(fbTimer);
-            try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
-            if (script.parentNode) script.parentNode.removeChild(script);
-          }
-          window[cbName] = function (cloudData) {
-            cleanup();
-            if (!Array.isArray(cloudData)) return finish(false, 'invalid');
-            mergeCloudRecords(cloudData, isBackground);
-            finish(true);
-          };
-          script.onerror = function () {
-            cleanup();
-            state.isOnline = navigator.onLine;
-            finish(false, 'orb_or_network');
-          };
-          script.src = `${WEB_APP_URL}?action=read&callback=${cbName}&t=${Date.now()}_fb`;
-          document.body.appendChild(script);
+          state.isOnline = navigator.onLine;
+          finish(false, err && err.name === 'AbortError' ? 'timeout' : 'network');
         });
     });
   }
@@ -1351,7 +1352,7 @@
     const sDate = document.getElementById('dash-start')?.value;
     const eDate = document.getElementById('dash-end')?.value;
     const getSel = n => Array.from(document.querySelectorAll(`input[name="${n}"]:checked`)).map(cb => cb.value);
-    const selInsp = getSel('dash-insp'), selTask = getSel('dash-task'), selCat = getSel('dash-cat'), selStat = getSel('dash-status');
+    const selSop = getSel('dash-sop'), selInterval = getSel('dash-interval'), selCat = getSel('dash-cat'), selStat = getSel('dash-status');
     const lineQ = (document.getElementById('dash-line')?.value || '').trim().toLowerCase();
     const convQ = (document.getElementById('dash-conveyor')?.value || '').trim().toLowerCase();
     const startTs = sDate ? getTs(sDate) : 0;
@@ -1360,10 +1361,12 @@
     return state.records.filter(r => !r.isDraft).filter(r => {
       const units = normalizeRecord(r).units;
       const t = getTs(r.happeningDate) || Number(r.createdAt);
+      const recSop = String(r.sopNo || r.notificationNo || '').trim();
+      const recInterval = String(r.interval || '').trim();
       if ((sDate || eDate) && (!t || t < startTs || t >= endTs)) return false;
       if (selStat.length && !selStat.includes(getStatus(r))) return false;
-      if (selInsp.length && !units.some(u => selInsp.includes(u.inspectionMethod || ''))) return false;
-      if (selTask.length && !units.some(u => parseMultiList(u.taskPerformed).some(tk => selTask.includes(tk)))) return false;
+      if (selSop.length && !selSop.includes(recSop)) return false;
+      if (selInterval.length && !selInterval.includes(recInterval)) return false;
       if (selCat.length && !units.some(u => selCat.some(c => u.cat2 && u.cat2[c]))) return false;
       if (lineQ && !units.some(u => `${r.lineEquipment || ''}-${u.equipNo || ''}`.toLowerCase().includes(lineQ)) && !(r.lineEquipment || '').toLowerCase().includes(lineQ)) return false;
       if (convQ && !units.some(u => (u.conveyorItem || '').toLowerCase().includes(convQ))) return false;
@@ -1742,6 +1745,26 @@
     }
     allConveyors.add('OTHERS');
 
+    const sopFilterOpts = getPlanningSopOptions();
+    const seenSopCodes = new Set(sopFilterOpts.map(o => o.code));
+    state.records.filter(r => !r.isDraft).forEach(r => {
+      const code = String(r.sopNo || r.notificationNo || '').trim();
+      if (code && !seenSopCodes.has(code)) {
+        seenSopCodes.add(code);
+        sopFilterOpts.push({ code, activity: '', category: '', cycle: '' });
+      }
+    });
+
+    const intervalFilterOpts = [...getOverallCycleIntervals()];
+    const seenIntervals = new Set(intervalFilterOpts);
+    state.records.filter(r => !r.isDraft).forEach(r => {
+      const iv = String(r.interval || '').trim();
+      if (iv && !seenIntervals.has(iv)) {
+        seenIntervals.add(iv);
+        intervalFilterOpts.push(iv);
+      }
+    });
+
     container.innerHTML = `
       <div class="form-shell" style="margin-bottom:16px;padding:16px 20px">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
@@ -1751,16 +1774,16 @@
         <div class="grid g4" id="dash-filters">
           <label class="f">Start Date<input type="date" id="dash-start" value="${defStart}"/></label>
           <label class="f">End Date<input type="date" id="dash-end" value="${defEnd}"/></label>
-          <label class="f">Inspection Method
-            <div class="dd-wrapper" id="dd-insp-wrapper">
+          <label class="f">SOP No.
+            <div class="dd-wrapper" id="dd-sop-wrapper">
               <button type="button" class="dd-btn"><span>All</span></button>
-              <div class="dd-menu">${INSPECTION_METHODS.map(m => `<label class="chk"><input type="checkbox" name="dash-insp" value="${m}"/> <span>${m}</span></label>`).join('')}</div>
+              <div class="dd-menu">${sopFilterOpts.map(o => `<label class="chk" title="${esc(o.activity ? `${o.code} — ${o.activity}` : o.code)}"><input type="checkbox" name="dash-sop" value="${esc(o.code)}"/> <span>${esc(o.code)}</span></label>`).join('')}</div>
             </div>
           </label>
-          <label class="f">Task Performed
-            <div class="dd-wrapper" id="dd-task-wrapper">
+          <label class="f">Interval
+            <div class="dd-wrapper" id="dd-interval-wrapper">
               <button type="button" class="dd-btn"><span>All</span></button>
-              <div class="dd-menu">${TASKS_PERFORMED.map(t => `<label class="chk"><input type="checkbox" name="dash-task" value="${t}"/> <span>${t}</span></label>`).join('')}</div>
+              <div class="dd-menu">${intervalFilterOpts.map(iv => `<label class="chk" title="${esc(formatIntervalOptionLabel(iv))}"><input type="checkbox" name="dash-interval" value="${esc(iv)}"/> <span>${esc(formatIntervalOptionLabel(iv))}</span></label>`).join('')}</div>
             </div>
           </label>
           <label class="f">Status
@@ -1814,8 +1837,8 @@
       </div>
     `;
 
-    setupDropdownFilters('dd-insp-wrapper', 'All');
-    setupDropdownFilters('dd-task-wrapper', 'All');
+    setupDropdownFilters('dd-sop-wrapper', 'All');
+    setupDropdownFilters('dd-interval-wrapper', 'All');
     setupDropdownFilters('dd-status-wrapper', 'All');
     setupDropdownFilters('dd-cat-wrapper', 'All');
 
@@ -1833,8 +1856,8 @@
       state.userChangedDateFilter = false;
       document.getElementById('dash-start').value = freshBounds.defStart;
       document.getElementById('dash-end').value = freshBounds.defEnd;
-      document.querySelectorAll('input[name="dash-insp"], input[name="dash-task"], input[name="dash-cat"], input[name="dash-status"]').forEach(cb => cb.checked = false);
-      ['dd-insp-wrapper', 'dd-task-wrapper', 'dd-status-wrapper', 'dd-cat-wrapper'].forEach(id => {
+      document.querySelectorAll('input[name="dash-sop"], input[name="dash-interval"], input[name="dash-cat"], input[name="dash-status"]').forEach(cb => cb.checked = false);
+      ['dd-sop-wrapper', 'dd-interval-wrapper', 'dd-status-wrapper', 'dd-cat-wrapper'].forEach(id => {
         const sp = document.querySelector(`#${id} .dd-btn span`);
         if (sp) sp.textContent = 'All';
       });
@@ -2006,10 +2029,236 @@
     box.innerHTML = `<span style="font-weight:700;color:#475569">Status:</span>${renderStatusChipHtml(r, true)}${r.isDraft ? `<span class="status-chip chip-open" style="border:1px dashed #94a3b8">Draft</span>` : ''}${!r.isDraft && r.syncPending ? `<span class="chip-sync">Pending Cloud Sync</span>` : ''}`;
   }
 
+  // ==================== PLANNING MODE <-> MEMO DETAILS INTEGRATION ====================
+  const SOP_OVERALL_BRIDGE = {
+    'BHS-ME3':      { sop: 'BHS-ME3',       sopBadge: 'BHS-ME3',       defaultActivity: 'Site Patrol (Conveyor & Sorter)',            defaultShift: 'M', defaultCat: 'M & E', defaultCycle: '7D',           defaultHours: ['10','11','12'] },
+    'BHS-ME5':      { sop: 'BHS-ME5',       sopBadge: 'BHS-ME5',       defaultActivity: 'Tunnel High Speed Conveyor Inspection',      defaultShift: 'M', defaultCat: 'M & E', defaultCycle: '4D, 6D & 12D', defaultHours: ['16','17'] },
+    'BHS-ME10-DAY': { sop: 'BHS-ME10',      sopBadge: 'BHS-ME10',      defaultActivity: 'Conveyor Line Maintenance',                  defaultShift: 'M', defaultCat: 'M',     defaultCycle: '4M',           defaultHours: ['10','11','12','13'] },
+    'BHS-ME10-NGT': { sop: 'BHS-ME10',      sopBadge: 'BHS-ME10',      defaultActivity: 'Conveyor Line Maintenance',                  defaultShift: 'N', defaultCat: 'M',     defaultCycle: '4M',           defaultHours: ['00','01','02','03'] },
+    'BHS-ME24':     { sop: 'BHS-ME24',      sopBadge: 'BHS-ME24',      defaultActivity: 'Sorter Condition Daily Inspection',          defaultShift: 'M', defaultCat: 'M',     defaultCycle: '10D & 20D',    defaultHours: ['17'] },
+    'ARP-NIGHT':    { sop: 'ARP Section 1', sopBadge: 'ARP Section 1', defaultActivity: 'Conveyor Line Maintenance',                  defaultShift: 'N', defaultCat: 'M & E', defaultCycle: '1M & 2M',      defaultHours: ['00','01','02','03'] },
+    'ARP-PATROL':   { sop: 'ARP Section 1', sopBadge: 'ARP Section 1', defaultActivity: 'Site Patrol',                                shift: 'M', defaultShift: 'M', defaultCat: 'M & E', defaultCycle: 'D',            defaultHours: ['10','11','12','13'] }
+  };
+
+  function resolveEquipmentFromPlanRow(tabId, row) {
+    const rawLine = String(row.line || row.sorterName || '').trim();
+    if (tabId === 'BHS-ME3') {
+      if (EQUIP_DB[rawLine]) return { lineEquipment: rawLine, equipNo: '', conveyorItem: '' };
+      return { lineEquipment: rawLine, equipNo: row.location || '', conveyorItem: 'SITE PATROL' };
+    }
+    if (tabId === 'BHS-ME5') {
+      const mNorm = rawLine.match(/^([A-Z]+)0*(\d+)$/i);
+      if (mNorm) {
+        const lineCode = (mNorm[1] + mNorm[2]).toUpperCase();
+        return { lineEquipment: lineCode, equipNo: '', conveyorItem: '' };
+      }
+      const baseLine = rawLine.split('-')[0].trim().toUpperCase();
+      return { lineEquipment: EQUIP_DB[baseLine] ? baseLine : rawLine, equipNo: '', conveyorItem: '' };
+    }
+    if (tabId === 'BHS-ME10-DAY' || tabId === 'BHS-ME10-NGT') {
+      const baseLine = rawLine.split('-')[0].trim().toUpperCase();
+      return { lineEquipment: EQUIP_DB[baseLine] ? baseLine : rawLine, equipNo: '', conveyorItem: '' };
+    }
+    if (tabId === 'BHS-ME24') {
+      return {
+        lineEquipment: rawLine,
+        equipNo: '',
+        conveyorItem: row.carts ? `SORTER (${row.carts} CARTS)` : 'SORTER'
+      };
+    }
+    // ARP-NIGHT / ARP-PATROL
+    return {
+      lineEquipment: rawLine,
+      equipNo: String(row.groupId || '').trim(),
+      conveyorItem: 'BHS ARP SECTION 1'
+    };
+  }
+
+  function formatHourWindowText(hoursArr) {
+    if (!Array.isArray(hoursArr) || hoursArr.length === 0) return '';
+    const first = hoursArr[0].padStart(2, '0');
+    const lastNum = (parseInt(hoursArr[hoursArr.length - 1], 10) + 1) % 24;
+    const last = String(lastNum).padStart(2, '0');
+    return `${first}:00–${last}:00`;
+  }
+
+  function getTodaysPlannedWorks(now = new Date()) {
+    const allDetails = ensurePlanDetails();
+    const overall = ensurePlanData();
+    const todayDay = now.getDate();
+    const todayMonth = PLAN_COLUMN_OPTIONS.months[now.getMonth()];
+    const todayYear = String(now.getFullYear());
+    const curHour = now.getHours();
+    const curHourTok = curHour === 9 ? '9' : String(curHour).padStart(2, '0');
+    const isMorningNow = curHour >= 9 && curHour < 21;
+
+    const existingKeys = new Set(
+      state.records
+        .filter(rec => rec && rec.plannedWorkRef && rec.plannedWorkRef.key)
+        .map(rec => rec.plannedWorkRef.key)
+    );
+
+    const results = [];
+    PLAN_SUBTABS.forEach(sub => {
+      if (sub.id === 'overall') return;
+      const td = allDetails[sub.id];
+      if (!td || !Array.isArray(td.rows)) return;
+      if (String(td.month || '').trim().toUpperCase() !== todayMonth) return;
+      if (String(td.year || '').trim() !== todayYear) return;
+
+      const bridge = SOP_OVERALL_BRIDGE[sub.id];
+      const masterRow = (overall && Array.isArray(overall.rows))
+        ? overall.rows.find(r => (sub.id.startsWith('ARP-') ? (!r.sop && r.activity === bridge.defaultActivity) : r.sop === bridge.sop))
+        : null;
+
+      const activityName = (masterRow && masterRow.activity) || bridge.defaultActivity;
+      const shiftStr = (masterRow && masterRow.shift) || bridge.defaultShift;
+      const catStr = (masterRow && masterRow.category) || bridge.defaultCat;
+      const masterCycle = (masterRow && masterRow.cycle) || bridge.defaultCycle;
+      const hoursList = (masterRow && Array.isArray(masterRow.hours) && masterRow.hours.length) ? masterRow.hours : bridge.defaultHours;
+
+      const isExactHour = hoursList.includes(curHourTok);
+      const shiftParts = parseMultiAmp(shiftStr);
+      const isShiftActive = (isMorningNow && shiftParts.includes('M')) || (!isMorningNow && shiftParts.includes('N'));
+      const timeWindow = formatHourWindowText(hoursList);
+
+      td.rows.forEach(row => {
+        const cellVal = String((row.days && row.days[todayDay]) || '').trim();
+        if (!cellVal) return;
+        const upperVal = cellVal.toUpperCase();
+        if (upperVal === 'N/A' || upperVal === '✓' || upperVal === 'DONE') return;
+
+        const key = `${sub.id}|${row.id}|${todayYear}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(todayDay).padStart(2, '0')}`;
+        const itemName = row.line || row.sorterName || 'Equipment';
+        const subMeta = [row.location, row.clouser, row.groupId, row.carts ? `${row.carts} carts` : ''].filter(Boolean).join(' • ');
+        const intervalCycles = getOverallCycleIntervals();
+        const resolvedInterval = intervalCycles.includes(cellVal)
+          ? cellVal
+          : (parseMultiAmp(masterCycle)[0] || '');
+
+        const timeTag = isExactHour
+          ? `NOW${timeWindow ? ' ' + timeWindow : ''}`
+          : (isShiftActive ? `Shift ${shiftStr}${timeWindow ? ' • ' + timeWindow : ''}` : `Today${timeWindow ? ' • ' + timeWindow : ''}`);
+
+        results.push({
+          key,
+          tabId: sub.id,
+          tabLabel: sub.label,
+          sopBadge: bridge.sopBadge,
+          rowId: row.id,
+          dayNum: todayDay,
+          month: todayMonth,
+          year: todayYear,
+          dateDisplay: `${String(todayDay).padStart(2, '0')} ${todayMonth.slice(0, 3)} ${todayYear}`,
+          cellVal,
+          itemName,
+          subMeta,
+          activityName,
+          shiftStr,
+          catStr,
+          resolvedInterval,
+          timeWindow,
+          timeTag,
+          isExactHour,
+          isShiftActive,
+          alreadyCreated: existingKeys.has(key),
+          rawRow: row
+        });
+      });
+    });
+
+    results.sort((a, b) => {
+      if (a.isExactHour !== b.isExactHour) return a.isExactHour ? -1 : 1;
+      if (a.isShiftActive !== b.isShiftActive) return a.isShiftActive ? -1 : 1;
+      if (a.alreadyCreated !== b.alreadyCreated) return a.alreadyCreated ? 1 : -1;
+      return a.tabLabel.localeCompare(b.tabLabel) || a.itemName.localeCompare(b.itemName);
+    });
+
+    return results;
+  }
+
+  function createMemoFromPlannedWork(pw) {
+    const nr = blankRecord();
+    nr.reportNo = getNextReportNo();
+    nr.sopNo = pw.sopBadge || '';
+    nr.notificationNo = pw.sopBadge || '';
+    nr.maintenanceType = 'Preventive';
+    nr.interval = pw.resolvedInterval || '';
+
+    const suffix = pw.subMeta ? ` (${pw.subMeta})` : '';
+    nr.title = `${pw.sopBadge}: ${pw.activityName} — ${pw.itemName}${suffix}`;
+
+    const eq = resolveEquipmentFromPlanRow(pw.tabId, pw.rawRow);
+    nr.lineEquipment = eq.lineEquipment;
+    nr.units[0].equipNo = eq.equipNo;
+    nr.units[0].conveyorItem = eq.conveyorItem;
+
+    const cats = parseMultiAmp(pw.catStr);
+    if (cats.includes('M')) nr.units[0].cat2.mech = true;
+    if (cats.includes('E')) nr.units[0].cat2.elec = true;
+
+    nr.plannedWorkRef = {
+      key: pw.key,
+      tabId: pw.tabId,
+      tabLabel: pw.tabLabel,
+      sopBadge: pw.sopBadge,
+      rowId: pw.rowId,
+      dayNum: pw.dayNum,
+      dateDisplay: pw.dateDisplay,
+      itemName: pw.itemName,
+      timeWindow: pw.timeWindow
+    };
+
+    syncParentSummary(nr);
+    return nr;
+  }
+
+  function getPlanningSopOptions() {
+    const pd = ensurePlanData();
+    const seen = new Set();
+    const list = [];
+    const addEntry = (code, activity = '', category = '', cycle = '') => {
+      const clean = String(code || '').trim();
+      if (!clean || seen.has(clean)) return;
+      seen.add(clean);
+      const tpl = PLAN_SOP_TEMPLATES[clean] || {};
+      list.push({
+        code: clean,
+        activity: activity || tpl.activity || (clean === 'ARP Section 1' ? 'BHS ARP Section 1 (M & E)' : ''),
+        category: category || tpl.category || (clean === 'ARP Section 1' ? 'M & E' : ''),
+        cycle: cycle || tpl.cycle || ''
+      });
+    };
+    if (pd && Array.isArray(pd.rows)) {
+      pd.rows.forEach(row => {
+        if (row.sop) addEntry(row.sop, row.activity, row.category, row.cycle);
+      });
+    }
+    PLAN_COLUMN_OPTIONS.sop.forEach(code => {
+      if (code) addEntry(code);
+    });
+    addEntry('ARP Section 1', 'BHS ARP Section 1 (M & E)', 'M & E', '');
+    return list;
+  }
+
+  function syncPlannedWorkCompletion(ref) {
+    if (!ref || !ref.tabId || !ref.rowId || !ref.dayNum) return false;
+    const allDetails = ensurePlanDetails();
+    const td = allDetails[ref.tabId];
+    if (!td || !Array.isArray(td.rows)) return false;
+    const targetRow = td.rows.find(x => x.id === ref.rowId);
+    if (!targetRow) return false;
+    if (!targetRow.days) targetRow.days = {};
+    targetRow.days[ref.dayNum] = '✓';
+    savePlanDetails();
+    cleanPlanDetailsData = JSON.parse(JSON.stringify(planDetailsData));
+    return true;
+  }
+
   function updateInputHighlights(container, r, u) {
     if (!state.showErrors) return;
     container.querySelectorAll('.err-highlight, .err-sec').forEach(el => el.classList.remove('err-highlight', 'err-sec'));
-    ['happeningDate', 'timeOfHappening', 'issuedBy', 'reportNo', 'maintenanceType', 'title', 'lineEquipment'].forEach(k => {
+    ['happeningDate', 'timeOfHappening', 'issuedBy', 'reportNo', 'maintenanceType', 'interval', 'title', 'lineEquipment'].forEach(k => {
       if (!checkReq(r[k])) container.querySelector(`[data-field="${k}"]`)?.classList.add('err-highlight');
     });
     const ig = r.issuedGroup || '';
@@ -2056,10 +2305,33 @@
     const selectedDoneBy = parseMultiList(r.doneByName);
     const doneByBtnLabel = selectedDoneBy.length === 0 ? 'Select Technician(s)...' : (selectedDoneBy.length <= 2 ? selectedDoneBy.join(', ') : `${selectedDoneBy.length} Technicians selected`);
 
+    const nowObj = new Date();
+    const todaysPlanned = getTodaysPlannedWorks(nowObj);
+    const todayDateShort = `${String(nowObj.getDate()).padStart(2, '0')}/${String(nowObj.getMonth() + 1).padStart(2, '0')}/${nowObj.getFullYear()}`;
+    const activePlanKey = (r.plannedWorkRef && r.plannedWorkRef.key) || '';
+    const plannedOptionsHtml = todaysPlanned.length === 0
+      ? `<option value="">— No Planned Work scheduled for today (${esc(todayDateShort)}) —</option>`
+      : `<option value="">Select Planned Work (${todaysPlanned.length} due today)...</option>` +
+        todaysPlanned.map(pw => {
+          const doneTag = pw.alreadyCreated ? ' [Added]' : '';
+          const label = `[${pw.sopBadge}] ${pw.itemName}${pw.subMeta ? ' (' + pw.subMeta + ')' : ''} • ${pw.timeTag}${doneTag}`;
+          return `<option value="${esc(pw.key)}" ${activePlanKey === pw.key ? 'selected' : ''}>${esc(label)}</option>`;
+        }).join('');
+
     const makeSelect = (lbl, attr, val, opts) => {
       const list = (val && !opts.includes(val)) ? [val, ...opts] : opts;
       return `<label class="f">${lbl}<select ${attr}><option value=""></option>${list.map(o => `<option value="${esc(o)}" ${val === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`;
     };
+
+    const intervalCycles = getOverallCycleIntervals();
+    const intervalOpts = (r.interval && !intervalCycles.includes(r.interval)) ? [r.interval, ...intervalCycles] : intervalCycles;
+    const intervalAccent = r.interval ? getIntervalSwatchColor(r.interval) : '';
+
+    const currentSop = r.sopNo || r.notificationNo || '';
+    const planSopOpts = getPlanningSopOptions();
+    if (currentSop && !planSopOpts.some(o => o.code === currentSop)) {
+      planSopOpts.unshift({ code: currentSop, activity: '', category: '', cycle: '' });
+    }
 
     const unitPillsHtml = r.units.map((item, idx) => {
       const isAct = idx === state.activeUnitIdx;
@@ -2075,6 +2347,8 @@
           <div class="rec-select">
             <span style="font-weight:700">Report No.:</span>
             <select class="recpick" id="ppm-recpick">${options}</select>
+            <span style="font-weight:700;margin-left:4px;display:inline-flex;align-items:center;gap:5px">Planned Work: <span class="planned-count-pill ${todaysPlanned.length > 0 ? 'has-items' : ''}" title="${todaysPlanned.length} planned task(s) scheduled for today">${todaysPlanned.length}</span></span>
+            <select class="recpick planned-pick ${todaysPlanned.length > 0 ? 'has-items' : ''}" id="ppm-planned-pick" title="Scheduled PPM items from Planning Mode SOP NO. tabs for today (${esc(todayDateShort)})">${plannedOptionsHtml}</select>
             <div class="toolbar-status-box" id="ppm-toolbar-status"></div>
           </div>
           <div class="btn-row">
@@ -2085,17 +2359,37 @@
           </div>
         </div>
 
-        <div class="sec">
-          <div class="sec-title">Notification &amp; Work Order</div>
-          <div class="grid g5">
-            <label class="f">Notification No.<input type="text" data-field="notificationNo" value="${esc(r.notificationNo)}"/></label>
-            <label class="f">Work Order No.<input type="text" data-field="workOrderNo" value="${esc(r.workOrderNo)}"/></label>
-            ${makeSelect('Maintenance Type', 'data-field="maintenanceType"', r.maintenanceType, ['Breakdown', 'Corrective', 'Preventive'])}
-            <label class="f">Report No. (BHS/PPM)<input type="text" data-field="reportNo" value="${esc(r.reportNo)}" readonly class="locked-field"/></label>
-            <label class="f">Time of Record<input type="time" data-field="timeOfHappening" value="${esc(r.timeOfHappening)}" readonly class="locked-field" tabindex="-1"/></label>
+        ${r.plannedWorkRef ? `
+        <div class="planned-work-banner">
+          <div>
+            <strong>📋 Planned Work Loaded:</strong> ${esc(r.plannedWorkRef.sopBadge)} — ${esc(r.plannedWorkRef.itemName)} (${esc(r.plannedWorkRef.dateDisplay)}${r.plannedWorkRef.timeWindow ? ' • ' + esc(r.plannedWorkRef.timeWindow) : ''})
+            <span style="display:block;font-size:.71rem;color:#92400e;margin-top:2px">New <b>BHS/PPM ${esc(r.reportNo)}</b> generated. Please complete the remaining fields (Issued By, Group, Before/After Photos, Remarks, Result &amp; Sign-off) and tap <b>Submit ✔</b>.</span>
           </div>
-          <div class="grid g3" style="margin-top:10px">
+          ${state.planningUnlocked ? `<button type="button" class="btn btn-ghost btn-sm" id="ppm-open-plan-source">View in Planning Mode</button>` : ''}
+        </div>` : ''}
+
+        <div class="sec">
+          <div class="sec-title">SOP No. &amp; Work Order</div>
+          <div class="grid g5">
+            <label class="f"><span class="f-lbl-row"><span>SOP No.</span><span class="ppm-cycle-ref-tag" title="Synced with Planning Mode">Planning</span></span>
+              <select data-field="sopNo" id="ppm-sop-select" class="${currentSop ? 'sop-selected' : ''}">
+                <option value=""></option>
+                ${planSopOpts.map(o => `<option value="${esc(o.code)}" ${currentSop === o.code ? 'selected' : ''}>${esc(o.activity ? `${o.code} — ${o.activity}` : o.code)}</option>`).join('')}
+              </select>
+            </label>
+            <label class="f">Work Order No.<input type="text" data-field="workOrderNo" value="${esc(r.workOrderNo)}" placeholder="Enter work order no."/></label>
+            <label class="f">Report No. (BHS/PPM)<input type="text" data-field="reportNo" value="${esc(r.reportNo)}" readonly class="locked-field"/></label>
+            ${makeSelect('Maintenance Type', 'data-field="maintenanceType"', r.maintenanceType, ['Breakdown', 'Corrective', 'Preventive'])}
+            <label class="f"><span class="f-lbl-row"><span>Interval</span><span class="ppm-cycle-ref-tag" title="Synced with PPM Overall Cycle">PPM Cycle</span></span>
+              <select data-field="interval" id="ppm-interval-select" class="${r.interval ? 'interval-selected' : ''}" style="${r.interval ? `border-left-color:${intervalAccent}` : ''}">
+                <option value=""></option>
+                ${intervalOpts.map(iv => `<option value="${esc(iv)}" ${r.interval === iv ? 'selected' : ''}>${esc(formatIntervalOptionLabel(iv))}</option>`).join('')}
+              </select>
+            </label>
+          </div>
+          <div class="grid g4" style="margin-top:10px">
             <label class="f">Date<input type="date" data-field="happeningDate" value="${esc(r.happeningDate)}" readonly class="locked-field" tabindex="-1"/></label>
+            <label class="f">Time of Record<input type="time" data-field="timeOfHappening" value="${esc(r.timeOfHappening)}" readonly class="locked-field" tabindex="-1"/></label>
             ${makeSelect('Issued By', 'data-field="issuedBy"', r.issuedBy, TECH_NAMES)}
             <label class="f">Group
               <div style="display:flex;gap:6px">
@@ -2235,6 +2529,35 @@
       }
     });
 
+    // Planned Work Picker (Creates a new Report No. pre-populated from today's SOP NO. schedule)
+    container.querySelector('#ppm-planned-pick')?.addEventListener('change', async (e) => {
+      const selectedKey = String(e.target.value || '');
+      if (!selectedKey) return;
+      const picked = getTodaysPlannedWorks(new Date()).find(x => x.key === selectedKey);
+      if (!picked) { e.target.value = ''; return; }
+      if (!await wrapUnsaved()) {
+        e.target.value = (r.plannedWorkRef && r.plannedWorkRef.key) || '';
+        return;
+      }
+      if (!navigator.onLine) await notifyOfflineEntry(true);
+      const nr = createMemoFromPlannedWork(picked);
+      state.records.unshift(nr);
+      state.activeId = nr.createdAt;
+      state.activeUnitIdx = 0;
+      state.showErrors = false;
+      state.isDirty = true;
+      saveRecords();
+      render();
+    });
+
+    container.querySelector('#ppm-open-plan-source')?.addEventListener('click', async () => {
+      if (!r.plannedWorkRef || !state.planningUnlocked) return;
+      if (!await wrapUnsaved()) return;
+      state.planSubTab = r.plannedWorkRef.tabId;
+      state.tab = 'planning';
+      render();
+    });
+
     // Add New Memo
     container.querySelector('#ppm-new-btn').addEventListener('click', async () => {
       if (await wrapUnsaved()) {
@@ -2301,6 +2624,53 @@
         }
         state.isDirty = true;
         r[key] = newVal;
+        if (key === 'sopNo') {
+          r.notificationNo = newVal;
+          el.classList.toggle('sop-selected', Boolean(newVal));
+          const matchedSop = getPlanningSopOptions().find(o => o.code === newVal);
+          if (matchedSop) {
+            if (!checkReq(r.maintenanceType)) {
+              r.maintenanceType = 'Preventive';
+              const mtEl = container.querySelector('[data-field="maintenanceType"]');
+              if (mtEl) mtEl.value = 'Preventive';
+            }
+            if (!checkReq(r.interval) && matchedSop.cycle) {
+              const singleCycles = parseMultiAmp(matchedSop.cycle);
+              if (singleCycles.length === 1) {
+                r.interval = singleCycles[0];
+                const ivEl = container.querySelector('#ppm-interval-select');
+                if (ivEl) {
+                  ivEl.value = r.interval;
+                  ivEl.classList.add('interval-selected');
+                  ivEl.style.borderLeftColor = getIntervalSwatchColor(r.interval);
+                }
+              }
+            }
+            if (!checkReq(r.title) && matchedSop.activity) {
+              r.title = `${matchedSop.code}: ${matchedSop.activity}`;
+              const titleEl = container.querySelector('[data-field="title"]');
+              if (titleEl) titleEl.value = r.title;
+            }
+            if (matchedSop.category && !Object.keys(CATS2).some(k => u.cat2 && u.cat2[k])) {
+              const cats = parseMultiAmp(matchedSop.category);
+              if (!u.cat2) u.cat2 = {};
+              if (cats.includes('M')) {
+                u.cat2.mech = true;
+                const mChk = container.querySelector('[data-unit-cat="mech"]');
+                if (mChk) mChk.checked = true;
+              }
+              if (cats.includes('E')) {
+                u.cat2.elec = true;
+                const eChk = container.querySelector('[data-unit-cat="elec"]');
+                if (eChk) eChk.checked = true;
+              }
+            }
+          }
+        }
+        if (key === 'interval') {
+          el.classList.toggle('interval-selected', Boolean(newVal));
+          el.style.borderLeftColor = newVal ? getIntervalSwatchColor(newVal) : '';
+        }
         if (key === 'lineEquipment') {
           const dl = container.querySelector('#dl-equip-no');
           const map = (newVal && EQUIP_DB[newVal]) ? EQUIP_DB[newVal] : null;
@@ -2598,11 +2968,12 @@
       syncDateTimeFromFirstBefore(r);
       syncParentSummary(r);
       const errs = [];
-      if (!checkReq(r.happeningDate) || !checkReq(r.timeOfHappening)) errs.push("[Notification & Work Order] Date & Time of Record (Capture 'Before' photo)");
-      if (!checkReq(r.issuedBy)) errs.push("[Notification & Work Order] Issued By");
+      if (!checkReq(r.happeningDate) || !checkReq(r.timeOfHappening)) errs.push("[SOP No. & Work Order] Date & Time of Record (Capture 'Before' photo)");
+      if (!checkReq(r.issuedBy)) errs.push("[SOP No. & Work Order] Issued By");
       const ig = r.issuedGroup || '';
-      if (!ig || (ig.toUpperCase().startsWith('VENDOR') && ig.trim().toUpperCase() === 'VENDOR')) errs.push("[Notification & Work Order] Group");
-      if (!checkReq(r.maintenanceType)) errs.push("[Notification & Work Order] Maintenance Type");
+      if (!ig || (ig.toUpperCase().startsWith('VENDOR') && ig.trim().toUpperCase() === 'VENDOR')) errs.push("[SOP No. & Work Order] Group");
+      if (!checkReq(r.maintenanceType)) errs.push("[SOP No. & Work Order] Maintenance Type");
+      if (!checkReq(r.interval)) errs.push("[SOP No. & Work Order] Interval");
       if (!checkReq(r.title) || !checkReq(r.lineEquipment)) errs.push("[Title & Equipment] Title & Line/Equipment are required");
 
       r.units.forEach((unit, idx) => {
@@ -2622,9 +2993,13 @@
       }
 
       r.status = getStatusLabel(getStatus(r));
+      r.notificationNo = r.sopNo || r.notificationNo || '';
       r.isDraft = false;
       r.syncPending = true;
       r.updatedAt = Date.now();
+      if (r.plannedWorkRef) {
+        syncPlannedWorkCompletion(r.plannedWorkRef);
+      }
       state.showErrors = false;
       state.isDirty = false;
       state.cleanActiveRecord = JSON.parse(JSON.stringify(r));
@@ -2698,22 +3073,7 @@
         })
         .catch(() => {
           clearTimeout(timer);
-          const script = document.createElement('script');
-          script.crossOrigin = 'anonymous';
-          const fbTimer = setTimeout(() => { cleanup(); resolve(''); }, 15000);
-          function cleanup() {
-            clearTimeout(fbTimer);
-            try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
-            if (script.parentNode) script.parentNode.removeChild(script);
-          }
-          window[cbName] = function (res) {
-            cleanup();
-            if (res && res.ok && res.dataUrl) { DRIVE_IMG_CACHE[fileId] = res.dataUrl; resolve(res.dataUrl); }
-            else resolve('');
-          };
-          script.onerror = function () { cleanup(); resolve(''); };
-          script.src = `${WEB_APP_URL}?action=image&id=${encodeURIComponent(fileId)}&callback=${cbName}&t=${Date.now()}_fb`;
-          document.body.appendChild(script);
+          resolve('');
         });
     });
   }
@@ -2933,9 +3293,10 @@
                 <div class="ppm-doc-ctrl">
                   <table>
                     <tr><td class="ctrl-lbl">Report No.</td><td class="ctrl-val mono-font" style="color:#1e3a8a;font-size:10.5px">BHS/PPM ${esc(r.reportNo || '—')}</td></tr>
-                    <tr><td class="ctrl-lbl">Notification No.</td><td class="ctrl-val mono-font">${esc(r.notificationNo) || '—'}</td></tr>
+                    <tr><td class="ctrl-lbl">SOP No.</td><td class="ctrl-val mono-font">${esc(r.sopNo || r.notificationNo) || '—'}</td></tr>
                     <tr><td class="ctrl-lbl">Work Order No.</td><td class="ctrl-val mono-font">${esc(r.workOrderNo) || '—'}</td></tr>
                     <tr><td class="ctrl-lbl">Maintenance Type</td><td class="ctrl-val">${esc(r.maintenanceType) || '—'}</td></tr>
+                    <tr><td class="ctrl-lbl">Interval</td><td class="ctrl-val mono-font">${esc(r.interval) || '—'}</td></tr>
                   </table>
                 </div>
               </div>
@@ -3143,7 +3504,6 @@
   let planData = null;
   let cleanPlanData = null;
 
-  // Helpers for multi-select fields formatted with commas and "&" (e.g., "4D, 6D & 12D", "M & E", "M & N")
   function parseMultiAmp(val) {
     return Array.from(new Set(
       String(val || '')
@@ -3222,14 +3582,12 @@
     updateNetworkBadge();
   }
 
-  // Mark Planning Mode as modified in memory ONLY (persisted & sent to Google Sheet only on "Submit ✔")
   function markPlanDirty() {
     if (!cleanPlanData) cleanPlanData = JSON.parse(JSON.stringify(ensurePlanData()));
     if (!cleanPlanDetailsData) cleanPlanDetailsData = JSON.parse(JSON.stringify(ensurePlanDetails()));
     state.planDirty = true;
   }
 
-  // Revert unsaved Planning Mode selections back to the last submitted snapshot
   function revertPlanningChanges() {
     if (cleanPlanData) planData = JSON.parse(JSON.stringify(cleanPlanData));
     if (cleanPlanDetailsData) planDetailsData = JSON.parse(JSON.stringify(cleanPlanDetailsData));
@@ -3312,7 +3670,6 @@
     }
   }
 
-  // Submit Planning Mode datasets to Google Sheets (and persist locally)
   async function submitPlanningMode(container) {
     if (state.planIsSubmitting) return false;
     closePlanPopover();
@@ -3370,7 +3727,6 @@
     }
   }
 
-  // Polished 3-Action Unsaved Warning Modal for Planning Mode (Lock Tab / Switch Tab)
   function showPlanningUnsavedModal(actionLabel = 'Lock Tab') {
     return new Promise(resolve => {
       let overlay = document.getElementById('ppm-modal-overlay');
@@ -3623,7 +3979,6 @@
     }));
     pop.querySelectorAll('[data-opt-val]').forEach(el => el.addEventListener('click', () => { row[colKey] = el.getAttribute('data-opt-val'); commitAndRefresh(false); }));
 
-    // Multi-select handlers for Shift, Category, and Cycle
     const multiOrderMap = {
       shift: PLAN_COLUMN_OPTIONS.shift.map(x => x.val),
       category: PLAN_COLUMN_OPTIONS.category.map(x => x.val),
@@ -3727,7 +4082,7 @@
           <td class="pm-cell pm-center" data-row-id="${r.id}" data-col="shift" title="Click to select Shift">${esc(r.shift || '—')}<span class="pm-caret">▾</span></td>
           <td class="pm-cell pm-center" data-row-id="${r.id}" data-col="manpower" title="Click to select Min. Manpower">${esc(r.manpower || '—')}<span class="pm-caret">▾</span></td>
           <td class="pm-cell pm-center" data-row-id="${r.id}" data-col="category" title="Click to select Category">${esc(r.category || '—')}<span class="pm-caret">▾</span></td>
-          <td class="pm-cell pm-center ${r.highlightCycle ? 'pm-cycle-hl' : ''}" data-row-id="${r.id}" data-col="cycle" title="Click to select Cycle">${esc(r.cycle || '—')}<span class="pm-caret">▾</span></td>
+          <td class="pm-cell pm-center pm-cycle ${r.highlightCycle ? 'pm-cycle-hl' : ''}" data-row-id="${r.id}" data-col="cycle" title="Click to select Cycle">${esc(r.cycle || '—')}<span class="pm-caret">▾</span></td>
           ${hrsHtml}
           <td class="pm-row-ops pm-no-export"><button type="button" class="pm-op-btn dup" data-dup-row="${r.id}" title="Duplicate row">⧉</button><button type="button" class="pm-op-btn" data-del-row="${r.id}" title="Delete row">✕</button></td>
         </tr>`;
@@ -3772,33 +4127,35 @@
 
         <div class="plan-sheet-scroll">
           <div class="plan-sheet" id="ppm-plan-sheet">
-            <div class="pm-banner">
-              <div class="pm-banner-l1">Kuala Lumpur International Airport BHS Daily PPM Schedule</div>
-              <div class="pm-banner-l2">PREVENTIVE MAINTENANCE PLAN FOR BHS T1 AS <span class="pm-period-btn" id="pm-period-trigger" title="Change Month & Year">${esc(pd.month)} ${esc(pd.year)} ▾</span></div>
-            </div>
             <table class="pm-table">
               <colgroup>
-                <col style="width:92px"/>
-                <col style="width:295px"/>
-                <col style="width:68px"/>
-                <col style="width:108px"/>
-                <col style="width:82px"/>
-                <col style="width:122px"/>
-                ${PLAN_HOURS.map(() => `<col style="width:24px"/>`).join('')}
-                <col class="pm-no-export" style="width:48px"/>
+                <col class="pm-col-fit"/>
+                <col class="pm-col-act"/>
+                <col class="pm-col-fit"/>
+                <col class="pm-col-fit"/>
+                <col class="pm-col-fit"/>
+                <col class="pm-col-fit"/>
+                ${PLAN_HOURS.map(() => `<col class="pm-col-hr"/>`).join('')}
+                <col class="pm-col-fit pm-no-export"/>
               </colgroup>
               <thead>
                 <tr>
+                  <th colspan="31" class="pm-th-banner" id="pm-banner-th">
+                    <div class="pm-banner-l1">Kuala Lumpur International Airport BHS Daily PPM Schedule</div>
+                    <div class="pm-banner-l2">PREVENTIVE MAINTENANCE PLAN FOR BHS T1 AS <span class="pm-period-btn" id="pm-period-trigger" title="Change Month & Year">${esc(pd.month)} ${esc(pd.year)} ▾</span></div>
+                  </th>
+                </tr>
+                <tr>
                   <th colspan="6" rowspan="2" class="pm-th-white pm-th-contents">Contents</th>
                   <th colspan="24" class="pm-th-sky pm-th-time">TIME</th>
-                  <th rowspan="3" class="pm-th-sky pm-no-export">Act</th>
+                  <th rowspan="3" class="pm-th-sky pm-th-single pm-no-export">Action</th>
                 </tr>
                 <tr>${PLAN_HOURS.map(h => `<th class="pm-th-hr">${h}</th>`).join('')}</tr>
                 <tr>
                   <th class="pm-th-sky pm-th-single">SOP NO.</th>
                   <th class="pm-th-sky pm-th-single">Maintenance Activity</th>
                   <th class="pm-th-sky pm-th-single">Shift</th>
-                  <th class="pm-th-sky pm-th-single">Min. Manpower</th>
+                  <th class="pm-th-sky pm-th-wrap">Min.<br/>Manpower</th>
                   <th class="pm-th-sky pm-th-single">Category</th>
                   <th class="pm-th-sky pm-th-single">Cycle</th>
                   <th colspan="12" class="pm-th-morning">MORNING SHIFT</th>
@@ -3871,14 +4228,20 @@
     container.querySelector('#pm-export-jpeg')?.addEventListener('click', async () => {
       closePlanPopover();
       if (typeof window.html2canvas === 'undefined') return showModal('Notice', 'Export library is loading.');
-      const sheetEl = container.querySelector('#ppm-plan-sheet'), noExp = sheetEl.querySelectorAll('.pm-no-export');
+      const sheetEl = container.querySelector('#ppm-plan-sheet');
+      const noExp = sheetEl.querySelectorAll('.pm-no-export');
+      const bannerTh = sheetEl.querySelector('#pm-banner-th');
       noExp.forEach(el => { el.style.display = 'none'; });
+      if (bannerTh) bannerTh.setAttribute('colspan', '30');
       try {
         const canvas = await window.html2canvas(sheetEl, { scale: 2.5, backgroundColor: '#ffffff', useCORS: true });
         const link = document.createElement('a'); link.href = canvas.toDataURL('image/jpeg', 0.96); link.download = `PPM_Overall_${pd.month}_${pd.year}.jpg`;
         document.body.appendChild(link); link.click(); document.body.removeChild(link);
       } catch (_) { showModal('Export Error', 'Unable to export schedule JPEG.', { errorMode: true }); }
-      finally { noExp.forEach(el => { el.style.display = ''; }); }
+      finally {
+        noExp.forEach(el => { el.style.display = ''; });
+        if (bannerTh) bannerTh.setAttribute('colspan', '31');
+      }
     });
     container.querySelector('#pm-print-btn')?.addEventListener('click', () => {
       closePlanPopover();
@@ -3893,19 +4256,30 @@
 
   // ==================== PLANNING MODE SOP DETAIL TABS ("PPM - DETAILS") ====================
   const PLAN_DETAILS_STORE_KEY = 'ppm-planning-details-v1';
-  const PLAN_DATES_31 = Array.from({ length: 31 }, (_, i) => i + 1);
   const ME3_DEFAULT_CYCLE_DAYS = [7,8,9,10,11,12,13,1,2,3,4,5,6,7,8,9,10,11,12,13,1,2,3,4,5,6,7,8,9,10,11];
   const DEFAULT_SHIFT_ROTATION = ['A','D','C','B','A','D','C','B','A','D','C','B','A','D','C','B','A','D','C','B','A','D','C','B','A','D','C','B','A','D','C'];
 
+  function getDaysInPlanMonth(monthName, yearStr) {
+    const mIdx = PLAN_COLUMN_OPTIONS.months.indexOf(String(monthName || 'DECEMBER').trim().toUpperCase());
+    const yr = parseInt(yearStr, 10) || 2026;
+    if (mIdx === -1) return 31;
+    return new Date(yr, mIdx + 1, 0).getDate();
+  }
+
+  function getMonthDatesArray(monthName, yearStr) {
+    const count = getDaysInPlanMonth(monthName, yearStr);
+    return Array.from({ length: count }, (_, i) => i + 1);
+  }
+
   const PLAN_SUBTABS = [
-    { id: 'overall',      label: 'PPM Overall',      sub: 'Master' },
-    { id: 'BHS-ME3',      label: 'BHS-ME3',          sub: 'Site Patrol' },
-    { id: 'BHS-ME5',      label: 'BHS-ME5',          sub: 'Tunnel HSC' },
-    { id: 'BHS-ME10-DAY', label: 'BHS-ME10 (Day)',   sub: 'Conv. Day' },
-    { id: 'BHS-ME10-NGT', label: 'BHS-ME10 (Night)', sub: 'Conv. Night' },
-    { id: 'BHS-ME24',     label: 'BHS-ME24',         sub: 'Sorter Daily' },
-    { id: 'ARP-NIGHT',    label: 'ARP Sec 1 (Night)',sub: 'Conv. Maint' },
-    { id: 'ARP-PATROL',   label: 'ARP Sec 1 (Patrol)',sub: 'Site Patrol' }
+    { id: 'overall',       label: 'PPM Overall',        sub: 'Master' },
+    { id: 'BHS-ME3',       label: 'BHS-ME3',            sub: 'Site Patrol' },
+    { id: 'BHS-ME5',       label: 'BHS-ME5',            sub: 'Tunnel HSC' },
+    { id: 'BHS-ME10-DAY',  label: 'BHS-ME10 (Day)',     sub: 'Conv. Day' },
+    { id: 'BHS-ME10-NGT',  label: 'BHS-ME10 (Night)',   sub: 'Conv. Night' },
+    { id: 'BHS-ME24',      label: 'BHS-ME24',           sub: 'Sorter Daily' },
+    { id: 'ARP-NIGHT',     label: 'ARP Sec 1 (Night)',  sub: 'Conv. Maint' },
+    { id: 'ARP-PATROL',    label: 'ARP Sec 1 (Patrol)', sub: 'Site Patrol' }
   ];
 
   // Exact lists extracted from "PPM - Details.pdf" (Pages 1–13)
@@ -4060,6 +4434,27 @@
     return '#ddd6fe';
   }
 
+  function formatIntervalOptionLabel(iv) {
+    const code = String(iv || '').trim().toUpperCase();
+    const descMap = {
+      'D':   'D — Daily',
+      '4D':  '4D — Every 4 Days',
+      '6D':  '6D — Every 6 Days',
+      '7D':  '7D — Every 7 Days',
+      '10D': '10D — Every 10 Days',
+      '12D': '12D — Every 12 Days',
+      '20D': '20D — Every 20 Days',
+      '1W':  '1W — Weekly (1 Week)',
+      '2W':  '2W — Bi-Weekly (2 Weeks)',
+      '1M':  '1M — Monthly (1 Month)',
+      '2M':  '2M — Bi-Monthly (2 Months)',
+      '3M':  '3M — Quarterly (3 Months)',
+      '4M':  '4M — Every 4 Months',
+      '6M':  '6M — Semi-Annual (6 Months)'
+    };
+    return descMap[code] || String(iv || '');
+  }
+
   function getOverallCycleIntervals() {
     const base = [...PLAN_COLUMN_OPTIONS.cycle];
     const extra = [];
@@ -4119,19 +4514,33 @@
       markPlanDirty();
       if (!keepOpen) closePlanPopover();
       renderPlanningDetail(container, tabId);
+      if (keepOpen) {
+        if (opts.kind === 'period') {
+          container.querySelector('#pmd-period-trigger')?.classList.add('pm-cell-editing');
+        } else if (opts.kind === 'dayCell' && opts.row) {
+          container.querySelector(`[data-det-kind="dayCell"][data-row-id="${opts.row.id}"][data-day="${opts.dayNum}"]`)?.classList.add('pm-cell-editing');
+        }
+      }
     };
 
     const { kind, row, colKey, dayNum, dayIdx } = opts;
+    const daysCount = getDaysInPlanMonth(tabData.month, tabData.year);
     let title = 'Select Value';
     let bodyHtml = '';
 
     if (kind === 'period') {
       title = 'Select Schedule Month & Year';
       bodyHtml = `
-        <div style="font-size:.72rem;font-weight:700;color:#475569">Month</div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:8px">${PLAN_COLUMN_OPTIONS.months.map(m => `<button type="button" class="pm-pop-opt ${tabData.month === m ? 'selected' : ''}" data-dp-month="${m}" style="justify-content:center;padding:5px">${m.slice(0,3)}</button>`).join('')}</div>
+        <div style="font-size:.72rem;font-weight:700;color:#475569">Month (Auto-adjusts table to 28–31 days)</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:8px">${PLAN_COLUMN_OPTIONS.months.map(m => {
+          const dCnt = getDaysInPlanMonth(m, tabData.year);
+          return `<button type="button" class="pm-pop-opt ${tabData.month === m ? 'selected' : ''}" data-dp-month="${m}" style="justify-content:center;padding:5px 4px;font-size:.71rem">${m.slice(0,3)} <span style="opacity:.72;font-weight:600;margin-left:3px">(${dCnt}d)</span></button>`;
+        }).join('')}</div>
         <div style="font-size:.72rem;font-weight:700;color:#475569">Year</div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px">${PLAN_COLUMN_OPTIONS.years.map(y => `<button type="button" class="pm-pop-opt ${tabData.year === y ? 'selected' : ''}" data-dp-year="${y}" style="justify-content:center;padding:5px">${y}</button>`).join('')}</div>`;
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px">${PLAN_COLUMN_OPTIONS.years.map(y => `<button type="button" class="pm-pop-opt ${tabData.year === y ? 'selected' : ''}" data-dp-year="${y}" style="justify-content:center;padding:5px">${y}</button>`).join('')}</div>
+        <div class="pm-pop-footer">
+          <button type="button" class="plan-btn primary" id="dp-period-done" style="flex:1;justify-content:center">Done (${daysCount} Days) ✓</button>
+        </div>`;
     } else if (kind === 'cycleHeader') {
       title = 'Select Maintenance Cycle';
       const optsCycle = ['Cycle 61 Days', 'Cycle 83 Days', 'Cycle 30 Days', 'Cycle 45 Days', 'Cycle 90 Days', 'Cycle 120 Days'];
@@ -4213,10 +4622,10 @@
       title = `${rowName} — Date ${dayNum} ${tabData.month.slice(0,3)}`;
       const intervalList = getOverallCycleIntervals();
       const statusMarkers = [
-        { val: 'P',   label: 'P — Planned',        swatch: '#fde047' },
-        { val: '✓',   label: '✓ — Done',           swatch: '#22c55e' },
-        { val: 'KIV', label: 'KIV — Pending',      swatch: '#fed7aa' },
-        { val: 'N/A', label: 'N/A — Not Appl.',    swatch: '#e2e8f0' }
+        { val: 'P',   label: 'P — Planned',     swatch: '#fde047' },
+        { val: '✓',   label: '✓ — Done',        swatch: '#22c55e' },
+        { val: 'KIV', label: 'KIV — Pending',   swatch: '#fed7aa' },
+        { val: 'N/A', label: 'N/A — Not Appl.', swatch: '#e2e8f0' }
       ];
       const allKnownVals = new Set([...intervalList, ...statusMarkers.map(m => m.val)]);
       bodyHtml = `
@@ -4234,6 +4643,9 @@
           </button>`).join('')}
         </div>
         <div class="pm-pop-custom"><input type="text" id="dp-custom-val" placeholder="Custom interval / code..." value="${allKnownVals.has(curVal) ? '' : esc(curVal)}"/><button type="button" class="plan-btn primary" id="dp-custom-apply">Set</button></div>
+        ${curVal && curVal !== 'N/A' && curVal !== '✓' && curVal !== 'DONE' && tabData.month === PLAN_COLUMN_OPTIONS.months[new Date().getMonth()] && String(tabData.year) === String(new Date().getFullYear()) && dayNum === new Date().getDate()
+          ? `<button type="button" class="plan-btn submit" id="dp-open-in-memo" style="width:100%;justify-content:center;margin-top:4px">📝 Create Memo in Memo Details</button>`
+          : ''}
         <div class="pm-pop-footer">
           <button type="button" class="plan-btn" id="dp-clear-cell" style="flex:1;justify-content:center;color:#dc2626;border-color:#fecaca">Clear Cell</button>
           ${tabId === 'BHS-ME3' ? `<button type="button" class="plan-btn" id="dp-fill-13d" style="flex:1;justify-content:center" title="Mark Planned every 13 days from Date ${dayNum}">↻ Every 13D</button>` : `<button type="button" class="plan-btn" id="dp-clear-row" style="flex:1;justify-content:center">Clear Row</button>`}
@@ -4258,7 +4670,7 @@
         </div>
         <div class="pm-pop-footer">
           <button type="button" class="plan-btn" id="dp-clear-cell" style="flex:1;justify-content:center;color:#dc2626;border-color:#fecaca">Clear</button>
-          <button type="button" class="plan-btn primary" id="dp-fill-shift-rot" style="flex:1.4;justify-content:center" title="Auto-fill A-D-C-B rotation across all 31 days">⚡ Fill A-D-C-B</button>
+          <button type="button" class="plan-btn primary" id="dp-fill-shift-rot" style="flex:1.4;justify-content:center" title="Auto-fill A-D-C-B rotation across all ${daysCount} days">⚡ Fill A-D-C-B</button>
         </div>`;
     }
 
@@ -4266,6 +4678,7 @@
     positionPlanPopover(pop, anchorEl);
 
     pop.querySelector('#pm-pop-close')?.addEventListener('click', closePlanPopover);
+    pop.querySelector('#dp-period-done')?.addEventListener('click', closePlanPopover);
 
     const searchEl = pop.querySelector('#pm-pop-search');
     if (searchEl) {
@@ -4276,8 +4689,18 @@
       setTimeout(() => searchEl.focus(), 25);
     }
 
-    pop.querySelectorAll('[data-dp-month]').forEach(b => b.addEventListener('click', () => { tabData.month = b.getAttribute('data-dp-month'); commit(false); }));
-    pop.querySelectorAll('[data-dp-year]').forEach(b => b.addEventListener('click', () => { tabData.year = b.getAttribute('data-dp-year'); commit(false); }));
+    pop.querySelectorAll('[data-dp-month]').forEach(b => b.addEventListener('click', () => {
+      tabData.month = b.getAttribute('data-dp-month');
+      commit(true);
+      const nextPeriodBtn = container.querySelector('#pmd-period-trigger');
+      if (nextPeriodBtn) openDetailCellDropdown(nextPeriodBtn, tabData, tabId, { kind: 'period' }, container);
+    }));
+    pop.querySelectorAll('[data-dp-year]').forEach(b => b.addEventListener('click', () => {
+      tabData.year = b.getAttribute('data-dp-year');
+      commit(true);
+      const nextPeriodBtn = container.querySelector('#pmd-period-trigger');
+      if (nextPeriodBtn) openDetailCellDropdown(nextPeriodBtn, tabData, tabId, { kind: 'period' }, container);
+    }));
 
     pop.querySelectorAll('[data-dp-cday]').forEach(b => b.addEventListener('click', () => {
       tabData.cycleDays[dayIdx] = Number(b.getAttribute('data-dp-cday'));
@@ -4331,15 +4754,31 @@
     }
 
     pop.querySelector('#dp-clear-cell')?.addEventListener('click', () => applyValue(''));
+    pop.querySelector('#dp-open-in-memo')?.addEventListener('click', async () => {
+      closePlanPopover();
+      if (!await wrapPlanningUnsaved(container, 'Create Memo')) return;
+      const pw = getTodaysPlannedWorks(new Date()).find(x => x.tabId === tabId && x.rowId === row.id && x.dayNum === dayNum);
+      if (!pw) return;
+      const nr = createMemoFromPlannedWork(pw);
+      state.records.unshift(nr);
+      state.activeId = nr.createdAt;
+      state.activeUnitIdx = 0;
+      state.showErrors = false;
+      state.isDirty = true;
+      state.tab = 'input';
+      saveRecords();
+      render();
+    });
     pop.querySelector('#dp-clear-row')?.addEventListener('click', () => { row.days = {}; commit(false); });
     pop.querySelector('#dp-fill-13d')?.addEventListener('click', () => {
       if (!row.days) row.days = {};
-      for (let d = dayNum; d <= 31; d += 13) row.days[d] = 'P';
+      for (let d = dayNum; d <= daysCount; d += 13) row.days[d] = 'P';
       for (let d = dayNum - 13; d >= 1; d -= 13) row.days[d] = 'P';
       commit(false);
     });
     pop.querySelector('#dp-fill-shift-rot')?.addEventListener('click', () => {
-      tabData.shift = [...DEFAULT_SHIFT_ROTATION];
+      const seq = ['A', 'D', 'C', 'B'];
+      tabData.shift = Array.from({ length: 31 }, (_, i) => seq[i % 4]);
       commit(false);
     });
   }
@@ -4348,6 +4787,9 @@
     const allDetails = ensurePlanDetails();
     const td = allDetails[tabId];
     if (!td) { state.planSubTab = 'overall'; renderPlanningRoot(container); return; }
+
+    const monthDates = getMonthDatesArray(td.month, td.year);
+    const daysCount = monthDates.length;
 
     const searchQ = (state.planDetSearch || '').trim().toLowerCase();
     const filterKey = state.planDetFilter || 'ALL';
@@ -4362,15 +4804,16 @@
       return true;
     });
 
-    // Live KPI calculations
+    // Live KPI calculations scoped to active month's days
     let markedCells = 0, doneMarks = 0;
     filteredRows.forEach(r => {
-      Object.values(r.days || {}).forEach(v => {
+      monthDates.forEach(d => {
+        const v = r.days && r.days[d];
         if (v) { markedCells++; if (v === '✓' || String(v).toUpperCase() === 'DONE') doneMarks++; }
       });
     });
-    const workDoneDays = (td.workDone || []).filter(v => String(v || '').trim() !== '').length;
-    const shiftAssignedDays = (td.shift || []).filter(v => String(v || '').trim() !== '').length;
+    const workDoneDays = monthDates.filter((_, i) => String((td.workDone && td.workDone[i]) || '').trim() !== '').length;
+    const shiftAssignedDays = monthDates.filter((_, i) => String((td.shift && td.shift[i]) || '').trim() !== '').length;
 
     const tabMetaMap = {
       'BHS-ME3':      { h1: 'SITE PATROL BHS-ME3', h2: 'Conveyor & Sorter Site Patrol Schedule (SAT & MTB)', sopBadge: 'BHS-ME3', extraFilter: [['ALL','All Locations'],['SAT','SAT'],['MTB','MTB']] },
@@ -4383,7 +4826,7 @@
     };
     const meta = tabMetaMap[tabId];
 
-    const renderDayCells = (r) => PLAN_DATES_31.map(d => {
+    const renderDayCells = (r) => monthDates.map(d => {
       const val = (r.days && r.days[d]) || '';
       return `<td class="pmd-day-cell ${getDetailDayCellClass(val)}" data-det-kind="dayCell" data-row-id="${r.id}" data-day="${d}" title="${esc(r.line || r.sorterName || '')} • Date ${d} — Click to select">${esc(val)}</td>`;
     }).join('');
@@ -4391,32 +4834,33 @@
     const renderFootRows = (labelColspan, leftStickWidth) => `
       <tr class="pmd-foot-done">
         <td colspan="${labelColspan}" class="pmd-foot-lbl pmd-stick-1" style="left:0;width:${leftStickWidth}px">WORK DONE</td>
-        ${PLAN_DATES_31.map((d, i) => `<td class="pmd-day-cell" data-det-kind="workDone" data-day-idx="${i}" title="WORK DONE Date ${d} — Click to select">${esc(td.workDone[i] || '')}</td>`).join('')}
+        ${monthDates.map((d, i) => `<td class="pmd-day-cell" data-det-kind="workDone" data-day-idx="${i}" title="WORK DONE Date ${d} — Click to select">${esc((td.workDone && td.workDone[i]) || '')}</td>`).join('')}
         <td class="pm-no-export" style="background:#f0fdf4"></td>
       </tr>
       <tr class="pmd-foot-shift">
         <td colspan="${labelColspan}" class="pmd-foot-lbl pmd-stick-1" style="left:0;width:${leftStickWidth}px">SHIFT</td>
-        ${PLAN_DATES_31.map((d, i) => `<td class="pmd-day-cell ${getShiftCellClass(td.shift[i])}" data-det-kind="shiftRow" data-day-idx="${i}" title="SHIFT Date ${d} — Click to select">${esc(td.shift[i] || '')}</td>`).join('')}
+        ${monthDates.map((d, i) => `<td class="pmd-day-cell ${getShiftCellClass(td.shift && td.shift[i])}" data-det-kind="shiftRow" data-day-idx="${i}" title="SHIFT Date ${d} — Click to select">${esc((td.shift && td.shift[i]) || '')}</td>`).join('')}
         <td class="pm-no-export" style="background:#eff6ff"></td>
       </tr>`;
 
     const opsCell = (r) => `<td class="pm-row-ops pm-no-export"><button type="button" class="pm-op-btn dup" data-det-dup="${r.id}" title="Duplicate row">⧉</button><button type="button" class="pm-op-btn" data-det-del="${r.id}" title="Delete row">✕</button></td>`;
 
-    // Build Exact Table Structure per SOP Tab (matching PPM - Details.pdf)
     let tableHtml = '';
-    const dateColsColgroup = PLAN_DATES_31.map(() => `<col style="width:34px"/>`).join('') + `<col class="pm-no-export" style="width:46px"/>`;
-    const dateThRow = PLAN_DATES_31.map(d => `<th class="pmd-th-sub">${d}</th>`).join('');
-    const periodSpanBtn = `<span class="pm-period-btn" id="pmd-period-trigger" title="Click to change Month & Year">${esc(td.month)} ${esc(td.year)} ▾</span>`;
+    const dateColsColgroup = monthDates.map(() => `<col style="width:34px"/>`).join('') + `<col class="pm-no-export" style="width:46px"/>`;
+    const dateThRow = monthDates.map(d => `<th class="pmd-th-sub">${d}</th>`).join('');
+    const periodSpanBtn = `<span class="pm-period-btn" id="pmd-period-trigger" title="Click to change Month & Year (${daysCount} Days)">${esc(td.month)} ${esc(td.year)} (${daysCount} Days) ▾</span>`;
+    const dayColsW = daysCount * 34 + 46;
 
     if (tabId === 'BHS-ME3') {
+      const cycleDaysSlice = Array.from({ length: daysCount }, (_, i) => (td.cycleDays && td.cycleDays[i] != null) ? td.cycleDays[i] : ((i % 13) + 1));
       tableHtml = `
-        <table class="pm-det-table" style="width:1328px">
+        <table class="pm-det-table" style="width:${228 + dayColsW}px">
           <colgroup><col style="width:84px"/><col style="width:76px"/><col style="width:68px"/>${dateColsColgroup}</colgroup>
           <thead>
             <tr>
               <th colspan="2" class="pmd-th-navy pmd-stick-1" style="left:0">SITE PATROL BHS-ME3</th>
               <th class="pmd-th-sub pmd-stick-3" style="left:160px">Month</th>
-              <th colspan="31" class="pmd-th-blue">${periodSpanBtn}</th>
+              <th colspan="${daysCount}" class="pmd-th-blue">${periodSpanBtn}</th>
               <th rowspan="3" class="pmd-th-sub pm-no-export">Act</th>
             </tr>
             <tr>
@@ -4427,7 +4871,7 @@
             </tr>
             <tr>
               <th class="pmd-th-day pmd-stick-3" style="left:160px">Day</th>
-              ${td.cycleDays.map((cd, i) => `<th class="pmd-th-day" data-det-kind="cycleDayCell" data-day-idx="${i}" title="Click to change 13-day cycle day">${cd}</th>`).join('')}
+              ${cycleDaysSlice.map((cd, i) => `<th class="pmd-th-day" data-det-kind="cycleDayCell" data-day-idx="${i}" title="Click to change 13-day cycle day">${cd}</th>`).join('')}
             </tr>
           </thead>
           <tbody>
@@ -4444,13 +4888,13 @@
     } else if (tabId === 'BHS-ME5') {
       const spanRows = Math.max(1, filteredRows.length);
       tableHtml = `
-        <table class="pm-det-table" style="width:1368px">
+        <table class="pm-det-table" style="width:${268 + dayColsW}px">
           <colgroup><col style="width:136px"/><col style="width:132px"/>${dateColsColgroup}</colgroup>
           <thead>
             <tr>
               <th rowspan="2" class="pmd-th-navy pmd-stick-1" style="left:0;font-size:12px">BHS-ME5</th>
               <th class="pmd-th-sub pmd-stick-2" style="left:136px">Month</th>
-              <th colspan="31" class="pmd-th-blue">${periodSpanBtn}</th>
+              <th colspan="${daysCount}" class="pmd-th-blue">${periodSpanBtn}</th>
               <th rowspan="2" class="pmd-th-sub pm-no-export">Act</th>
             </tr>
             <tr>
@@ -4470,13 +4914,13 @@
         </table>`;
     } else if (tabId === 'BHS-ME10-DAY') {
       tableHtml = `
-        <table class="pm-det-table" style="width:1314px">
+        <table class="pm-det-table" style="width:${214 + dayColsW}px">
           <colgroup><col style="width:128px"/><col style="width:86px"/>${dateColsColgroup}</colgroup>
           <thead>
             <tr>
               <th rowspan="2" class="pmd-th-sub pmd-stick-1" style="left:0">Conveyor Line</th>
               <th rowspan="2" class="pmd-th-sub pmd-stick-2" style="left:128px">Total Conv.</th>
-              <th colspan="31" class="pmd-th-blue">${periodSpanBtn}</th>
+              <th colspan="${daysCount}" class="pmd-th-blue">${periodSpanBtn}</th>
               <th rowspan="2" class="pmd-th-sub pm-no-export">Act</th>
             </tr>
             <tr>${dateThRow}</tr>
@@ -4493,13 +4937,13 @@
         </table>`;
     } else if (tabId === 'BHS-ME10-NGT') {
       tableHtml = `
-        <table class="pm-det-table" style="width:1310px">
+        <table class="pm-det-table" style="width:${210 + dayColsW}px">
           <colgroup><col style="width:132px"/><col style="width:78px"/>${dateColsColgroup}</colgroup>
           <thead>
             <tr>
               <th rowspan="2" class="pmd-th-sub pmd-stick-1" style="left:0">Conveyor Line</th>
               <th rowspan="2" class="pmd-th-sub pmd-stick-2" style="left:132px">Closure</th>
-              <th colspan="31" class="pmd-th-blue">${periodSpanBtn}</th>
+              <th colspan="${daysCount}" class="pmd-th-blue">${periodSpanBtn}</th>
               <th rowspan="2" class="pmd-th-sub pm-no-export">Act</th>
             </tr>
             <tr>${dateThRow}</tr>
@@ -4516,13 +4960,13 @@
         </table>`;
     } else if (tabId === 'BHS-ME24') {
       tableHtml = `
-        <table class="pm-det-table" style="width:1348px">
+        <table class="pm-det-table" style="width:${248 + dayColsW}px">
           <colgroup><col style="width:94px"/><col style="width:86px"/><col style="width:68px"/>${dateColsColgroup}</colgroup>
           <thead>
             <tr>
               <th colspan="2" class="pmd-th-navy pmd-stick-1" style="left:0">BHS-ME24</th>
               <th class="pmd-th-sub pmd-stick-3" style="left:180px">Month</th>
-              <th colspan="31" class="pmd-th-blue">${periodSpanBtn}</th>
+              <th colspan="${daysCount}" class="pmd-th-blue">${periodSpanBtn}</th>
               <th rowspan="2" class="pmd-th-sub pm-no-export">Act</th>
             </tr>
             <tr>
@@ -4545,13 +4989,13 @@
         </table>`;
     } else {
       tableHtml = `
-        <table class="pm-det-table" style="width:1350px">
+        <table class="pm-det-table" style="width:${250 + dayColsW}px">
           <colgroup><col style="width:164px"/><col style="width:86px"/>${dateColsColgroup}</colgroup>
           <thead>
             <tr>
               <th rowspan="2" class="pmd-th-sub pmd-stick-1" style="left:0">Conveyor Line</th>
               <th rowspan="2" class="pmd-th-sub pmd-stick-2" style="left:164px">Group ID</th>
-              <th colspan="31" class="pmd-th-blue">${periodSpanBtn}</th>
+              <th colspan="${daysCount}" class="pmd-th-blue">${periodSpanBtn}</th>
               <th rowspan="2" class="pmd-th-sub pm-no-export">Act</th>
             </tr>
             <tr>${dateThRow}</tr>
@@ -4580,7 +5024,7 @@
           <div>
             <div class="plan-hero-badge"><span class="plan-live-dot"></span> KLIA T1 • Planning Mode — ${esc(meta.sopBadge)} ${renderPlanSaveStatusBadge()}</div>
             <h2 class="plan-hero-title">${esc(meta.h1)}</h2>
-            <div class="plan-hero-sub">Click any cell (headers, equipment columns, dates <b>1–31</b>, <b>WORK DONE</b>, or <b>SHIFT</b>) to select from its dropdown list.</div>
+            <div class="plan-hero-sub">Click any cell (headers, equipment columns, dates <b>1–${daysCount}</b>, <b>WORK DONE</b>, or <b>SHIFT</b>) to select from its dropdown list.</div>
           </div>
           <div style="display:flex;gap:7px;flex-wrap:wrap">
             <button type="button" class="plan-btn primary" id="pmd-add-row">✚ Add Row</button>
@@ -4598,8 +5042,8 @@
         <div class="plan-kpi-grid">
           <div class="plan-kpi"><div class="lbl">Equipment / Lines</div><div class="val">${filteredRows.length}</div><div class="sub">${esc(totalCartsSub)}</div></div>
           <div class="plan-kpi"><div class="lbl">Scheduled Marks</div><div class="val">${markedCells}</div><div class="sub">${doneMarks} marked done (✓)</div></div>
-          <div class="plan-kpi"><div class="lbl">Work Done Logged</div><div class="val">${workDoneDays} / 31</div><div class="sub">Days updated in footer</div></div>
-          <div class="plan-kpi"><div class="lbl">Shift Coverage</div><div class="val">${shiftAssignedDays} / 31</div><div class="sub">${esc(td.month)} ${esc(td.year)}</div></div>
+          <div class="plan-kpi"><div class="lbl">Work Done Logged</div><div class="val">${workDoneDays} / ${daysCount}</div><div class="sub">Days updated in footer</div></div>
+          <div class="plan-kpi"><div class="lbl">Shift Coverage</div><div class="val">${shiftAssignedDays} / ${daysCount}</div><div class="sub">${esc(td.month)} ${esc(td.year)}</div></div>
         </div>
 
         <div class="pm-det-toolbar">
@@ -4728,7 +5172,7 @@
 
     // Export CSV
     container.querySelector('#pmd-export-csv')?.addEventListener('click', () => {
-      const dateHeaders = PLAN_DATES_31.map(String);
+      const dateHeaders = monthDates.map(String);
       let leadHeaders = ['Line'];
       let rowMapper = r => [r.line || ''];
       if (tabId === 'BHS-ME3') { leadHeaders = ['LINE','Location','Type']; rowMapper = r => [r.line, r.location, r.planType]; }
@@ -4738,10 +5182,10 @@
       else if (tabId === 'ARP-NIGHT' || tabId === 'ARP-PATROL') { leadHeaders = ['Conveyor Line','Group ID']; rowMapper = r => [r.line, r.groupId]; }
 
       const csv = [[...leadHeaders, ...dateHeaders]];
-      td.rows.forEach(r => csv.push([...rowMapper(r), ...PLAN_DATES_31.map(d => (r.days && r.days[d]) || '')]));
+      td.rows.forEach(r => csv.push([...rowMapper(r), ...monthDates.map(d => (r.days && r.days[d]) || '')]));
       const pad = Array(leadHeaders.length - 1).fill('');
-      csv.push([...pad, 'WORK DONE', ...td.workDone]);
-      csv.push([...pad, 'SHIFT', ...td.shift]);
+      csv.push([...pad, 'WORK DONE', ...monthDates.map((_, i) => td.workDone[i] || '')]);
+      csv.push([...pad, 'SHIFT', ...monthDates.map((_, i) => td.shift[i] || '')]);
       const link = document.createElement('a');
       link.href = URL.createObjectURL(new Blob(['\uFEFF' + csv.map(row => row.map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' }));
       link.download = `PPM_Details_${tabId}_${td.month}_${td.year}.csv`;
@@ -5212,7 +5656,7 @@
 <script>
 (function initAppUpdater() {
   // Bump APP_VERSION to match version.json and CACHE_NAME in sw.js on every release
-  const APP_VERSION = '1.0.3';
+  const APP_VERSION = '1.0.4';
   let waitingWorker = null;
   let swRegistration = null;
   let reloading = false;
