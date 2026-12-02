@@ -142,8 +142,6 @@
   @media (max-width:920px){#ppm-root .g5{grid-template-columns:repeat(3,minmax(0,1fr))}#ppm-root .g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media (max-width:720px){#ppm-root .g2,#ppm-root .g3,#ppm-root .g4,#ppm-root .g5{grid-template-columns:1fr}}
   #ppm-root label.f{display:flex;flex-direction:column;gap:4px;font-size:.75rem;color:var(--ink-light);font-weight:600;min-width:0}
-  #ppm-root .f-lbl-row{display:flex;align-items:center;justify-content:space-between;gap:4px}
-  #ppm-root .ppm-cycle-ref-tag{font-size:.62rem;font-weight:800;padding:1px 6px;border-radius:999px;background:#fef9c3;color:#854d0e;border:1px solid #fde047;letter-spacing:.02em;line-height:1.25}
   #ppm-root input[type=text],#ppm-root input[type=date],#ppm-root input[type=time],#ppm-root input[type=number],#ppm-root textarea,#ppm-root select{padding:7px 9px;border:1px solid var(--line);border-radius:7px;font-size:.75rem;font-family:inherit;color:var(--ink);background:var(--input-bg);transition:all .2s}
   #ppm-root .form-shell input[type=text],#ppm-root .form-shell input[type=date],#ppm-root .form-shell input[type=time],#ppm-root .form-shell input[type=number],#ppm-root .form-shell select{width:100%;min-width:0;min-height:34px}
   #ppm-root select.interval-selected{border-left-width:4px;font-weight:700}
@@ -2281,6 +2279,9 @@
       state.records.unshift(r); state.activeId = r.createdAt; state.activeUnitIdx = 0; state.isDirty = false;
     }
     normalizeRecord(r);
+    if (r.plannedWorkRef && !checkReq(r.maintenanceType)) {
+      r.maintenanceType = 'Preventive';
+    }
     if (state.activeUnitIdx >= r.units.length) state.activeUnitIdx = 0;
     if (!state.isDirty) state.cleanActiveRecord = JSON.parse(JSON.stringify(r));
 
@@ -2319,8 +2320,11 @@
         }).join('');
 
     const makeSelect = (lbl, attr, val, opts) => {
-      const list = (val && !opts.includes(val)) ? [val, ...opts] : opts;
-      return `<label class="f">${lbl}<select ${attr}><option value=""></option>${list.map(o => `<option value="${esc(o)}" ${val === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`;
+      const cleanVal = String(val || '').trim();
+      const matchedOpt = opts.find(o => o.toLowerCase() === cleanVal.toLowerCase());
+      const normVal = matchedOpt !== undefined ? matchedOpt : cleanVal;
+      const list = (normVal && !opts.includes(normVal)) ? [normVal, ...opts] : opts;
+      return `<label class="f">${lbl}<select ${attr}><option value=""></option>${list.map(o => `<option value="${esc(o)}" ${normVal === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`;
     };
 
     const intervalCycles = getOverallCycleIntervals();
@@ -2371,7 +2375,7 @@
         <div class="sec">
           <div class="sec-title">SOP No. &amp; Work Order</div>
           <div class="grid g5">
-            <label class="f"><span class="f-lbl-row"><span>SOP No.</span><span class="ppm-cycle-ref-tag" title="Synced with Planning Mode">Planning</span></span>
+            <label class="f">SOP No.
               <select data-field="sopNo" id="ppm-sop-select" class="${currentSop ? 'sop-selected' : ''}">
                 <option value=""></option>
                 ${planSopOpts.map(o => `<option value="${esc(o.code)}" ${currentSop === o.code ? 'selected' : ''}>${esc(o.activity ? `${o.code} — ${o.activity}` : o.code)}</option>`).join('')}
@@ -2380,7 +2384,7 @@
             <label class="f">Work Order No.<input type="text" data-field="workOrderNo" value="${esc(r.workOrderNo)}" placeholder="Enter work order no."/></label>
             <label class="f">Report No. (BHS/PPM)<input type="text" data-field="reportNo" value="${esc(r.reportNo)}" readonly class="locked-field"/></label>
             ${makeSelect('Maintenance Type', 'data-field="maintenanceType"', r.maintenanceType, ['Breakdown', 'Corrective', 'Preventive'])}
-            <label class="f"><span class="f-lbl-row"><span>Interval</span><span class="ppm-cycle-ref-tag" title="Synced with PPM Overall Cycle">PPM Cycle</span></span>
+            <label class="f">Interval
               <select data-field="interval" id="ppm-interval-select" class="${r.interval ? 'interval-selected' : ''}" style="${r.interval ? `border-left-color:${intervalAccent}` : ''}">
                 <option value=""></option>
                 ${intervalOpts.map(iv => `<option value="${esc(iv)}" ${r.interval === iv ? 'selected' : ''}>${esc(formatIntervalOptionLabel(iv))}</option>`).join('')}
@@ -2541,6 +2545,7 @@
       }
       if (!navigator.onLine) await notifyOfflineEntry(true);
       const nr = createMemoFromPlannedWork(picked);
+      nr.maintenanceType = 'Preventive';
       state.records.unshift(nr);
       state.activeId = nr.createdAt;
       state.activeUnitIdx = 0;
@@ -4434,25 +4439,34 @@
     return '#ddd6fe';
   }
 
+  // Formats Interval codes into "Code (Description)" labels for SOP No. & Work Order and Dashboard filters
   function formatIntervalOptionLabel(iv) {
-    const code = String(iv || '').trim().toUpperCase();
+    const raw = String(iv || '').trim();
+    const code = raw.toUpperCase();
     const descMap = {
-      'D':   'D — Daily',
-      '4D':  '4D — Every 4 Days',
-      '6D':  '6D — Every 6 Days',
-      '7D':  '7D — Every 7 Days',
-      '10D': '10D — Every 10 Days',
-      '12D': '12D — Every 12 Days',
-      '20D': '20D — Every 20 Days',
-      '1W':  '1W — Weekly (1 Week)',
-      '2W':  '2W — Bi-Weekly (2 Weeks)',
-      '1M':  '1M — Monthly (1 Month)',
-      '2M':  '2M — Bi-Monthly (2 Months)',
-      '3M':  '3M — Quarterly (3 Months)',
-      '4M':  '4M — Every 4 Months',
-      '6M':  '6M — Semi-Annual (6 Months)'
+      'D':   'D (Daily)',
+      '4D':  '4D (Every 4 Days)',
+      '6D':  '6D (Every 6 Days)',
+      '7D':  '7D (Every 7 Days)',
+      '10D': '10D (Every 10 Days)',
+      '12D': '12D (Every 12 Days)',
+      '20D': '20D (Every 20 Days)',
+      '1W':  '1W (Weekly)',
+      '2W':  '2W (Bi-Weekly)',
+      '1M':  '1M (Monthly)',
+      '2M':  '2M (Bi-Monthly)',
+      '3M':  '3M (Quarterly)',
+      '4M':  '4M (Every 4 Months)',
+      '6M':  '6M (Semi-Annual)'
     };
-    return descMap[code] || String(iv || '');
+    if (descMap[code]) return descMap[code];
+    const mDays = code.match(/^(\d+)D$/);
+    if (mDays) return `${raw} (Every ${mDays[1]} Days)`;
+    const mWeeks = code.match(/^(\d+)W$/);
+    if (mWeeks) return `${raw} (Every ${mWeeks[1]} Weeks)`;
+    const mMonths = code.match(/^(\d+)M$/);
+    if (mMonths) return `${raw} (Every ${mMonths[1]} Months)`;
+    return raw;
   }
 
   function getOverallCycleIntervals() {
@@ -5656,7 +5670,7 @@
 <script>
 (function initAppUpdater() {
   // Bump APP_VERSION to match version.json and CACHE_NAME in sw.js on every release
-  const APP_VERSION = '1.0.4';
+  const APP_VERSION = '1.0.5';
   let waitingWorker = null;
   let swRegistration = null;
   let reloading = false;
