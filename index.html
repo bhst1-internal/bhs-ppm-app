@@ -704,6 +704,7 @@
       beforeImage: '', beforeImageDate: '', beforeImageTime: '',
       cleaningImage: '', cleaningImageDate: '', cleaningImageTime: '', showCleaningBox: false,
       afterImage: '', afterImageDate: '', afterImageTime: '',
+      me3RefExpanded: false,
       inspectionMethod: '', taskPerformed: '', reasonDetail: '',
       resultCat: '', paramSpeed: '', paramTemp: '', paramCurrent: '', paramVoltage: '', resultDetail: ''
     };
@@ -783,7 +784,7 @@
     r.beforeImage = first.beforeImage || ''; r.beforeImageDate = first.beforeImageDate || ''; r.beforeImageTime = first.beforeImageTime || '';
     r.afterImage = first.afterImage || ''; r.afterImageDate = first.afterImageDate || ''; r.afterImageTime = first.afterImageTime || '';
     r.cleaningImage = first.cleaningImage || ''; r.cleaningImageDate = first.cleaningImageDate || ''; r.cleaningImageTime = first.cleaningImageTime || '';
-    r.inspectionMethod = Array.from(new Set(units.map(u => (u.inspectionMethod || '').trim()).filter(Boolean))).join(', ');
+    r.inspectionMethod = Array.from(new Set(units.flatMap(u => parseMultiList(u.inspectionMethod)))).join(', ');
     r.taskPerformed = Array.from(new Set(units.flatMap(u => parseMultiList(u.taskPerformed)))).join(', ');
     r.reasonDetail = first.reasonDetail || ''; r.resultCat = first.resultCat || '';
     r.paramSpeed = first.paramSpeed || ''; r.paramTemp = first.paramTemp || '';
@@ -823,7 +824,7 @@
 
   function getStatus(r) {
     const units = normalizeRecord(r).units;
-    const allUnitsComplete = units.every(u => checkReq(u.inspectionMethod) && parseMultiList(u.taskPerformed).length > 0 && checkReq(u.resultCat));
+    const allUnitsComplete = units.every(u => parseMultiList(u.inspectionMethod).length > 0 && parseMultiList(u.taskPerformed).length > 0 && checkReq(u.resultCat));
     const anyUnitProgress = units.some(u => parseMultiList(u.taskPerformed).length > 0 || checkReq(u.resultCat) || checkReq(u.afterImage));
     const doneValid = parseMultiList(r.doneByName).length > 0;
     const checkValid = (r.checkByName || '').trim().length >= 3;
@@ -843,7 +844,7 @@
     const multi = units.length > 1;
     units.forEach((u, idx) => {
       const miss = [];
-      if (!checkReq(u.inspectionMethod)) miss.push('Inspection Method');
+      if (parseMultiList(u.inspectionMethod).length === 0) miss.push('Inspection Method');
       if (parseMultiList(u.taskPerformed).length === 0) miss.push('Task Performed');
       if (!checkReq(u.resultCat)) miss.push('Result');
       if (miss.length > 0) {
@@ -1957,7 +1958,23 @@
     });
   }
 
-  function renderRefImageCard(slot, label, badgeCls, imgData, imgDate, imgTime, canHide = false) {
+  function renderRefImageCard(slot, label, badgeCls, imgData, imgDate, imgTime, canHide = false, notRequired = false) {
+    if (notRequired) {
+      return `<div class="ref-img-card" data-ref-card="${slot}" style="opacity:.82;background:#f8fafc">
+        <div class="ref-img-header">
+          <span class="ref-img-badge ${badgeCls}">${label}</span>
+          <span class="ref-img-meta">Not Required</span>
+        </div>
+        <div class="ref-img-stage" style="cursor:default;background:#f1f5f9">
+          <div class="ref-img-empty" style="cursor:default">
+            <div class="ref-cam-circle" style="background:#e5e7eb;color:#6b7280">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>
+            </div>
+            <div class="ref-img-empty-title" style="color:#6b7280">Not Required</div>
+          </div>
+        </div>
+      </div>`;
+    }
     const hasImg = Boolean(imgData);
     const metaText = hasImg ? `${imgDate || ''}${imgTime ? ' ' + imgTime : ''}`.trim() : 'Camera Only';
     return `<div class="ref-img-card" data-ref-card="${slot}">
@@ -1993,7 +2010,7 @@
   // ==================== MEMO DETAILS TAB ====================
   function isUnitComplete(u) {
     return checkReq(u.equipNo) && Object.keys(CATS2).some(k => u.cat2 && u.cat2[k]) &&
-           checkReq(u.inspectionMethod) && parseMultiList(u.taskPerformed).length > 0 && checkReq(u.resultCat);
+           parseMultiList(u.inspectionMethod).length > 0 && parseMultiList(u.taskPerformed).length > 0 && checkReq(u.resultCat);
   }
 
   function suggestNextEquipNo(r) {
@@ -2027,48 +2044,92 @@
     box.innerHTML = `<span style="font-weight:700;color:#475569">Status:</span>${renderStatusChipHtml(r, true)}${r.isDraft ? `<span class="status-chip chip-open" style="border:1px dashed #94a3b8">Draft</span>` : ''}${!r.isDraft && r.syncPending ? `<span class="chip-sync">Pending Cloud Sync</span>` : ''}`;
   }
 
-  // ==================== PLANNING MODE <-> MEMO DETAILS INTEGRATION ====================
   const SOP_OVERALL_BRIDGE = {
-    'BHS-ME3':      { sop: 'BHS-ME3',       sopBadge: 'BHS-ME3',       defaultActivity: 'Site Patrol (Conveyor & Sorter)',            defaultShift: 'M', defaultCat: 'M & E', defaultCycle: '7D',           defaultHours: ['10','11','12'] },
-    'BHS-ME5':      { sop: 'BHS-ME5',       sopBadge: 'BHS-ME5',       defaultActivity: 'Tunnel High Speed Conveyor Inspection',      defaultShift: 'M', defaultCat: 'M & E', defaultCycle: '4D, 6D & 12D', defaultHours: ['16','17'] },
-    'BHS-ME10-DAY': { sop: 'BHS-ME10',      sopBadge: 'BHS-ME10',      defaultActivity: 'Conveyor Line Maintenance',                  defaultShift: 'M', defaultCat: 'M',     defaultCycle: '4M',           defaultHours: ['10','11','12','13'] },
-    'BHS-ME10-NGT': { sop: 'BHS-ME10',      sopBadge: 'BHS-ME10',      defaultActivity: 'Conveyor Line Maintenance',                  defaultShift: 'N', defaultCat: 'M',     defaultCycle: '4M',           defaultHours: ['00','01','02','03'] },
-    'BHS-ME24':     { sop: 'BHS-ME24',      sopBadge: 'BHS-ME24',      defaultActivity: 'Sorter Condition Daily Inspection',          defaultShift: 'M', defaultCat: 'M',     defaultCycle: '10D & 20D',    defaultHours: ['17'] },
-    'ARP-NIGHT':    { sop: 'ARP Section 1', sopBadge: 'ARP Section 1', defaultActivity: 'Conveyor Line Maintenance',                  defaultShift: 'N', defaultCat: 'M & E', defaultCycle: '1M & 2M',      defaultHours: ['00','01','02','03'] },
-    'ARP-PATROL':   { sop: 'ARP Section 1', sopBadge: 'ARP Section 1', defaultActivity: 'Site Patrol',                                shift: 'M', defaultShift: 'M', defaultCat: 'M & E', defaultCycle: 'D',            defaultHours: ['10','11','12','13'] }
+    'BHS-ME3':      { sop: 'BHS-ME3',  sopBadge: 'BHS-ME3',       defaultActivity: 'Site Patrol (Conveyor & Sorter)',       defaultShift: 'M',     defaultCat: 'M & E', defaultCycle: '7D',           defaultHours: ['10','11','12'] },
+    'BHS-ME5':      { sop: 'BHS-ME5',  sopBadge: 'BHS-ME5',       defaultActivity: 'Tunnel High Speed Conveyor Inspection', defaultShift: 'M',     defaultCat: 'M & E', defaultCycle: '4D, 6D & 12D', defaultHours: ['16','17'] },
+    'BHS-ME10-DAY': { sop: 'BHS-ME10', sopBadge: 'BHS-ME10',      defaultActivity: 'Conveyor Line Maintenance',             defaultShift: 'M & N', defaultCat: 'M',     defaultCycle: '4M',           defaultHours: ['10','11','12','13'] },
+    'BHS-ME10-NGT': { sop: 'BHS-ME10', sopBadge: 'BHS-ME10',      defaultActivity: 'Conveyor Line Maintenance',             defaultShift: 'M & N', defaultCat: 'M',     defaultCycle: '4M',           defaultHours: ['00','01','02','03'] },
+    'BHS-ME24':     { sop: 'BHS-ME24', sopBadge: 'BHS-ME24',      defaultActivity: 'Sorter Condition Daily Inspection',     defaultShift: 'M',     defaultCat: 'M',     defaultCycle: '10D & 20D',    defaultHours: ['17'] },
+    'ARP-NIGHT':    { sop: '',         sopBadge: 'ARP Section 1', defaultActivity: 'Conveyor Line Maintenance',             defaultShift: 'N',     defaultCat: 'M & E', defaultCycle: '1M & 2M',      defaultHours: ['00','01','02','03'] },
+    'ARP-PATROL':   { sop: '',         sopBadge: 'ARP Section 1', defaultActivity: 'Site Patrol',                           defaultShift: 'M',     defaultCat: 'M & E', defaultCycle: 'D',            defaultHours: ['10','11','12','13'] }
   };
 
   function resolveEquipmentFromPlanRow(tabId, row) {
-    const rawLine = String(row.line || row.sorterName || '').trim();
-    if (tabId === 'BHS-ME3') {
-      if (EQUIP_DB[rawLine]) return { lineEquipment: rawLine, equipNo: '', conveyorItem: '' };
-      return { lineEquipment: rawLine, equipNo: row.location || '', conveyorItem: 'SITE PATROL' };
-    }
-    if (tabId === 'BHS-ME5') {
-      const mNorm = rawLine.match(/^([A-Z]+)0*(\d+)$/i);
-      if (mNorm) {
-        const lineCode = (mNorm[1] + mNorm[2]).toUpperCase();
-        return { lineEquipment: lineCode, equipNo: '', conveyorItem: '' };
-      }
-      const baseLine = rawLine.split('-')[0].trim().toUpperCase();
-      return { lineEquipment: EQUIP_DB[baseLine] ? baseLine : rawLine, equipNo: '', conveyorItem: '' };
-    }
-    if (tabId === 'BHS-ME10-DAY' || tabId === 'BHS-ME10-NGT') {
-      const baseLine = rawLine.split('-')[0].trim().toUpperCase();
-      return { lineEquipment: EQUIP_DB[baseLine] ? baseLine : rawLine, equipNo: '', conveyorItem: '' };
-    }
+    if (!row) return { lineEquipment: '', equipNo: '', conveyorItem: '' };
     if (tabId === 'BHS-ME24') {
       return {
-        lineEquipment: rawLine,
+        lineEquipment: row.sorterName || '',
         equipNo: '',
-        conveyorItem: row.carts ? `SORTER (${row.carts} CARTS)` : 'SORTER'
+        conveyorItem: row.carts ? `Sorter (${row.carts} Carts)` : 'Sorter'
       };
     }
-    // ARP-NIGHT / ARP-PATROL
+    if (tabId === 'ARP-NIGHT' || tabId === 'ARP-PATROL') {
+      return {
+        lineEquipment: row.groupId || '',
+        equipNo: '',
+        conveyorItem: row.line || ''
+      };
+    }
+    const rawLine = String(row.line || '').trim();
+    if (!rawLine) return { lineEquipment: '', equipNo: '', conveyorItem: '' };
+    const parts = rawLine.split('-');
+    let candidateLine = parts[0].toUpperCase();
+    if (!EQUIP_DB[candidateLine]) {
+      const noLeadingZero = candidateLine.replace(/^([A-Z]+)0+(\d+)$/, '$1$2');
+      if (EQUIP_DB[noLeadingZero]) candidateLine = noLeadingZero;
+    }
+    if (EQUIP_DB[candidateLine]) {
+      const singleNo = parts.length === 2 ? parts[1] : '';
+      const conv = (singleNo && EQUIP_DB[candidateLine][singleNo]) ? EQUIP_DB[candidateLine][singleNo] : '';
+      return {
+        lineEquipment: candidateLine,
+        equipNo: singleNo && EQUIP_DB[candidateLine][singleNo] ? singleNo : '',
+        conveyorItem: conv
+      };
+    }
+    return { lineEquipment: rawLine, equipNo: '', conveyorItem: '' };
+  }
+
+  function getMe3PhotoRules(r, unitIdx) {
+    const sopCode = String((r && (r.sopNo || r.notificationNo)) || '').trim().toUpperCase();
+    const totalUnits = (r && Array.isArray(r.units)) ? r.units.length : 1;
+    if (sopCode !== 'BHS-ME3' || totalUnits <= 1) {
+      return {
+        isMe3Multi: false,
+        beforeRequired: true,
+        beforeNotRequired: false,
+        afterRequired: false,
+        afterNotRequired: false,
+        collapseSection: false
+      };
+    }
+    if (unitIdx === 0) {
+      return {
+        isMe3Multi: true,
+        beforeRequired: true,
+        beforeNotRequired: false,
+        afterRequired: false,
+        afterNotRequired: true,
+        collapseSection: false
+      };
+    }
+    if (unitIdx === totalUnits - 1) {
+      return {
+        isMe3Multi: true,
+        beforeRequired: false,
+        beforeNotRequired: true,
+        afterRequired: true,
+        afterNotRequired: false,
+        collapseSection: false
+      };
+    }
     return {
-      lineEquipment: rawLine,
-      equipNo: String(row.groupId || '').trim(),
-      conveyorItem: 'BHS ARP SECTION 1'
+      isMe3Multi: true,
+      beforeRequired: false,
+      beforeNotRequired: true,
+      afterRequired: false,
+      afterNotRequired: true,
+      collapseSection: true
     };
   }
 
@@ -2255,6 +2316,7 @@
 
   function updateInputHighlights(container, r, u) {
     if (!state.showErrors) return;
+    const photoRules = getMe3PhotoRules(r, state.activeUnitIdx);
     container.querySelectorAll('.err-highlight, .err-sec').forEach(el => el.classList.remove('err-highlight', 'err-sec'));
     ['happeningDate', 'timeOfHappening', 'issuedBy', 'reportNo', 'maintenanceType', 'interval', 'title', 'lineEquipment'].forEach(k => {
       if (!checkReq(r[k])) container.querySelector(`[data-field="${k}"]`)?.classList.add('err-highlight');
@@ -2266,8 +2328,9 @@
     if (!checkReq(u.equipNo)) container.querySelector('[data-unit-field="equipNo"]')?.classList.add('err-highlight');
     if (!checkReq(u.conveyorItem)) container.querySelector('[data-unit-field="conveyorItem"]')?.classList.add('err-highlight');
     if (!Object.keys(CATS2).some(k => u.cat2 && u.cat2[k])) container.querySelector('#sec-category')?.classList.add('err-sec');
-    if (!u.beforeImage) container.querySelector('[data-ref-card="before"]')?.classList.add('err-highlight');
-    if (!checkReq(u.inspectionMethod)) container.querySelector('[data-unit-field="inspectionMethod"]')?.classList.add('err-highlight');
+    if (photoRules.beforeRequired && !u.beforeImage) container.querySelector('[data-ref-card="before"]')?.classList.add('err-highlight');
+    if (photoRules.afterRequired && !u.afterImage) container.querySelector('[data-ref-card="after"]')?.classList.add('err-highlight');
+    if (parseMultiList(u.inspectionMethod).length === 0) container.querySelector('#dd-insp-input-btn')?.classList.add('err-highlight');
     if (parseMultiList(u.taskPerformed).length === 0) container.querySelector('#dd-task-input-btn')?.classList.add('err-highlight');
     if ((u.reasonDetail || '').trim().split(/\s+/).filter(Boolean).length < 2) container.querySelector('[data-unit-field="reasonDetail"]')?.classList.add('err-highlight');
   }
@@ -2299,6 +2362,11 @@
     const lineEquipMap = (currentLine && EQUIP_DB[currentLine]) ? EQUIP_DB[currentLine] : null;
     const noOptions = lineEquipMap ? Object.keys(lineEquipMap).sort() : [];
     const cleaningVisible = Boolean(u.showCleaningBox || u.cleaningImage);
+    const photoRules = getMe3PhotoRules(r, state.activeUnitIdx);
+
+    const selectedInsp = parseMultiList(u.inspectionMethod);
+    const inspOptionList = Array.from(new Set([...INSPECTION_METHODS, ...selectedInsp]));
+    const inspBtnLabel = selectedInsp.length === 0 ? 'Select method(s)...' : selectedInsp.join(', ');
 
     const selectedTasks = parseMultiList(u.taskPerformed);
     const taskBtnLabel = selectedTasks.length === 0 ? 'Select task(s)...' : selectedTasks.join(', ');
@@ -2444,21 +2512,32 @@
         </div>
 
         <div class="sec" id="sec-ref-images">
-          <div class="ref-sec-header">
-            <div class="sec-title">Reference Image</div>
-            <button type="button" class="ref-cleaning-toggle-btn ${cleaningVisible ? 'active' : ''}" id="ppm-toggle-cleaning-btn">${cleaningVisible ? '✓ Cleaning Photo Box Shown' : '✚ Add Cleaning Photo (Optional)'}</button>
-          </div>
-          <div class="ref-img-grid">
-            ${renderRefImageCard('before', 'Before', 'badge-before', u.beforeImage, u.beforeImageDate, u.beforeImageTime)}
-            ${renderRefImageCard('after', 'After', 'badge-after', u.afterImage, u.afterImageDate, u.afterImageTime)}
-            ${cleaningVisible ? renderRefImageCard('cleaning', 'Cleaning', 'badge-cleaning', u.cleaningImage, u.cleaningImageDate, u.cleaningImageTime, !u.cleaningImage) : ''}
-          </div>
+          ${photoRules.collapseSection && !u.me3RefExpanded
+            ? `<div class="ref-sec-header" style="margin-bottom:0;cursor:pointer;user-select:none" id="ppm-ref-title-toggle" title="Click to expand Reference Image section">
+                <div class="sec-title">Reference Image</div>
+              </div>`
+            : `<div class="ref-sec-header">
+                <div class="sec-title" ${photoRules.collapseSection ? 'id="ppm-ref-title-toggle" style="cursor:pointer;user-select:none" title="Click to collapse Reference Image section"' : ''}>Reference Image</div>
+                <button type="button" class="ref-cleaning-toggle-btn ${cleaningVisible ? 'active' : ''}" id="ppm-toggle-cleaning-btn">${cleaningVisible ? '✓ Cleaning Photo Box Shown' : '✚ Add Cleaning Photo (Optional)'}</button>
+              </div>
+              <div class="ref-img-grid">
+                ${renderRefImageCard('before', 'Before', 'badge-before', u.beforeImage, u.beforeImageDate, u.beforeImageTime, false, photoRules.beforeNotRequired)}
+                ${renderRefImageCard('after', 'After', 'badge-after', u.afterImage, u.afterImageDate, u.afterImageTime, false, photoRules.afterNotRequired)}
+                ${cleaningVisible ? renderRefImageCard('cleaning', 'Cleaning', 'badge-cleaning', u.cleaningImage, u.cleaningImageDate, u.cleaningImageTime, !u.cleaningImage, false) : ''}
+              </div>`}
         </div>
 
         <div class="sec">
           <div class="sec-title">Remarks</div>
           <div class="grid g2" style="margin-bottom:10px">
-            ${makeSelect('Inspection Method', 'data-unit-field="inspectionMethod"', u.inspectionMethod, INSPECTION_METHODS)}
+            <label class="f">Inspection Method (Multiple Selection)
+              <div class="dd-wrapper" id="dd-insp-input-wrap">
+                <button type="button" class="dd-btn" id="dd-insp-input-btn"><span>${esc(inspBtnLabel)}</span></button>
+                <div class="dd-menu">
+                  ${inspOptionList.map(m => `<label class="chk"><input type="checkbox" name="unit-insp-chk" value="${esc(m)}" ${selectedInsp.includes(m) ? 'checked' : ''}/> <span>${esc(m)}</span></label>`).join('')}
+                </div>
+              </div>
+            </label>
             <label class="f">Task Performed (Multiple Selection)
               <div class="dd-wrapper" id="dd-task-input-wrap">
                 <button type="button" class="dd-btn" id="dd-task-input-btn"><span>${esc(taskBtnLabel)}</span></button>
@@ -2691,6 +2770,10 @@
         }
         syncParentSummary(r);
         saveRecords();
+        if (key === 'sopNo') {
+          renderInput(container);
+          return;
+        }
         refreshToolbarStatus(container, r);
         updateInputHighlights(container, r, u);
       });
@@ -2837,6 +2920,32 @@
       });
     });
 
+    // Multi-Select Inspection Method Dropdown
+    const inspWrap = container.querySelector('#dd-insp-input-wrap');
+    if (inspWrap) {
+      const iBtn = inspWrap.querySelector('.dd-btn');
+      const iMenu = inspWrap.querySelector('.dd-menu');
+      iBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = iMenu.classList.contains('open');
+        document.querySelectorAll('.dd-menu').forEach(m => m.classList.remove('open'));
+        if (!isOpen) iMenu.classList.add('open');
+      });
+      iMenu.addEventListener('click', e => e.stopPropagation());
+      iMenu.querySelectorAll('input[name="unit-insp-chk"]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          state.isDirty = true;
+          const sel = Array.from(iMenu.querySelectorAll('input[name="unit-insp-chk"]:checked')).map(c => c.value);
+          u.inspectionMethod = sel.join(', ');
+          iBtn.querySelector('span').textContent = sel.length ? u.inspectionMethod : 'Select method(s)...';
+          syncParentSummary(r);
+          saveRecords();
+          refreshToolbarStatus(container, r);
+          updateInputHighlights(container, r, u);
+        });
+      });
+    }
+
     // Multi-Select Task Performed Dropdown
     const taskWrap = container.querySelector('#dd-task-input-wrap');
     if (taskWrap) {
@@ -2896,7 +3005,12 @@
       });
     }
 
-    // Reference Images (Per Active Unit)
+    // Reference Images (Per Active Unit & BHS-ME3 Multi-Unit Rules)
+    container.querySelector('#ppm-ref-title-toggle')?.addEventListener('click', () => {
+      u.me3RefExpanded = !u.me3RefExpanded;
+      saveRecords();
+      renderInput(container);
+    });
     container.querySelector('#ppm-toggle-cleaning-btn')?.addEventListener('click', () => {
       if (u.cleaningImage) return openImageLightbox('Cleaning Reference Image', u.cleaningImage);
       u.showCleaningBox = !u.showCleaningBox;
@@ -2909,9 +3023,11 @@
 
     const slotTitles = { before: 'Before', cleaning: 'Cleaning', after: 'After' };
     const slotAccents = { before: '#f59e0b', cleaning: '#0284c7', after: '#10b981' };
+    const slotNotRequired = { before: photoRules.beforeNotRequired, cleaning: false, after: photoRules.afterNotRequired };
     const getSlotImg = s => s === 'before' ? u.beforeImage : (s === 'cleaning' ? u.cleaningImage : u.afterImage);
 
     ['before', 'cleaning', 'after'].forEach(slot => {
+      if (slotNotRequired[slot]) return;
       const fileInp = container.querySelector(`[data-cam-input="${slot}"]`);
       const triggerCam = () => { if (fileInp) { fileInp.value = ''; fileInp.click(); } };
       container.querySelector(`[data-cam-trigger="${slot}"]`)?.addEventListener('click', triggerCam);
@@ -2983,10 +3099,12 @@
 
       r.units.forEach((unit, idx) => {
         const tag = unit.equipNo ? `No. ${unit.equipNo}` : `Unit ${idx + 1}`;
+        const unitRules = getMe3PhotoRules(r, idx);
         if (!checkReq(unit.equipNo) || !checkReq(unit.conveyorItem)) errs.push(`[${tag}] No. and Conveyor/Item are required`);
         if (!Object.keys(CATS2).some(k => unit.cat2 && unit.cat2[k])) errs.push(`[${tag}] Select at least one Category`);
-        if (!unit.beforeImage) errs.push(`[${tag}] Capture 'Before' reference image`);
-        if (!checkReq(unit.inspectionMethod)) errs.push(`[${tag}] Select Inspection Method`);
+        if (unitRules.beforeRequired && !unit.beforeImage) errs.push(`[${tag}] Capture 'Before' reference image`);
+        if (unitRules.afterRequired && !unit.afterImage) errs.push(`[${tag}] Capture 'After' reference image`);
+        if (parseMultiList(unit.inspectionMethod).length === 0) errs.push(`[${tag}] Select at least one Inspection Method`);
         if (parseMultiList(unit.taskPerformed).length === 0) errs.push(`[${tag}] Select at least one Task Performed`);
         if ((unit.reasonDetail || '').trim().split(/\s+/).filter(Boolean).length < 2) errs.push(`[${tag}] Write at least 2 words in Remarks`);
       });
@@ -3213,12 +3331,15 @@
 
       const unitPhotoGroups = units.map((u, idx) => {
         const hasCleaning = Boolean(u.cleaningImage);
+        const uRules = getMe3PhotoRules(r, idx);
+        const beforeEmpty = uRules.beforeNotRequired ? 'Not Required' : 'No "Before" photo';
+        const afterEmpty = uRules.afterNotRequired ? 'Not Required' : 'No "After" photo';
         const subTitle = `${esc([r.lineEquipment, u.equipNo].filter(Boolean).join(' - ') || ('Unit ' + (idx + 1)))}${u.conveyorItem ? ' — ' + esc(u.conveyorItem) : ''}`;
         return `<div class="ppm-unit-photo-group">
           <div class="ppm-unit-photo-subhead"><span>${subTitle}</span><span style="font-size:8.5px;font-weight:600;color:#64748b">${hasCleaning ? 'Before • After • Cleaning' : 'Before • After'}</span></div>
           <div class="ppm-photo-grid ${hasCleaning ? 'cols-3' : 'cols-2'}">
-            ${buildDocPhotoBox(idx, 'before', 'Before', 'ppm-tag-before', u.beforeImage, u.beforeImageDate, u.beforeImageTime, 'No "Before" photo', stageH)}
-            ${buildDocPhotoBox(idx, 'after', 'After', 'ppm-tag-after', u.afterImage, u.afterImageDate, u.afterImageTime, 'No "After" photo', stageH)}
+            ${buildDocPhotoBox(idx, 'before', 'Before', 'ppm-tag-before', uRules.beforeNotRequired ? '' : u.beforeImage, uRules.beforeNotRequired ? '' : u.beforeImageDate, uRules.beforeNotRequired ? '' : u.beforeImageTime, beforeEmpty, stageH)}
+            ${buildDocPhotoBox(idx, 'after', 'After', 'ppm-tag-after', uRules.afterNotRequired ? '' : u.afterImage, uRules.afterNotRequired ? '' : u.afterImageDate, uRules.afterNotRequired ? '' : u.afterImageTime, afterEmpty, stageH)}
             ${hasCleaning ? buildDocPhotoBox(idx, 'cleaning', 'Cleaning', 'ppm-tag-cleaning', u.cleaningImage, u.cleaningImageDate, u.cleaningImageTime, '', stageH) : ''}
           </div>
         </div>`;
