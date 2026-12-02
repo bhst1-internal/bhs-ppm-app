@@ -728,9 +728,10 @@
 
   function normalizeRecord(r) {
     if (!r || typeof r !== 'object') return blankRecord();
-    if (r.sopNo === undefined) r.sopNo = r.notificationNo || '';
-    if (r.interval === undefined) r.interval = '';
-    if (r.plannedWorkRef === undefined) r.plannedWorkRef = null;
+    const u0Meta = (Array.isArray(r.units) && r.units[0] && r.units[0]._meta && typeof r.units[0]._meta === 'object') ? r.units[0]._meta : {};
+    if (r.sopNo === undefined || r.sopNo === '') r.sopNo = r.notificationNo || u0Meta.sopNo || '';
+    if (r.interval === undefined || r.interval === '') r.interval = u0Meta.interval || '';
+    if (r.plannedWorkRef === undefined || r.plannedWorkRef === null) r.plannedWorkRef = u0Meta.plannedWorkRef || null;
     if (!Array.isArray(r.units) || r.units.length === 0) {
       r.units = [{
         equipNo: r.equipNo || '', conveyorItem: r.conveyorItem || '',
@@ -775,12 +776,18 @@
 
   function syncParentSummary(r) {
     const units = normalizeRecord(r).units;
+    r.notificationNo = r.sopNo || r.notificationNo || '';
     r.equipNo = units.map(u => (u.equipNo || '').trim()).filter(Boolean).join(', ');
     r.conveyorItem = Array.from(new Set(units.map(u => (u.conveyorItem || '').trim()).filter(Boolean))).join(', ');
     const mergedCat = {};
     units.forEach(u => { Object.keys(CATS2).forEach(k => { if (u.cat2 && u.cat2[k]) mergedCat[k] = true; }); });
     r.cat2 = mergedCat;
     const first = units[0] || blankUnit();
+    first._meta = {
+      sopNo: r.sopNo || '',
+      interval: r.interval || '',
+      plannedWorkRef: r.plannedWorkRef || null
+    };
     r.beforeImage = first.beforeImage || ''; r.beforeImageDate = first.beforeImageDate || ''; r.beforeImageTime = first.beforeImageTime || '';
     r.afterImage = first.afterImage || ''; r.afterImageDate = first.afterImageDate || ''; r.afterImageTime = first.afterImageTime || '';
     r.cleaningImage = first.cleaningImage || ''; r.cleaningImageDate = first.cleaningImageDate || ''; r.cleaningImageTime = first.cleaningImageTime || '';
@@ -1090,15 +1097,20 @@
       const idKey = String(cloudRec.createdAt);
       if (localPendingMap.has(idKey)) return localPendingMap.get(idKey);
       const localMatch = state.records.find(r => String(r.createdAt) === idKey);
-      if (localMatch && Array.isArray(localMatch.units)) {
-        cloudRec.units.forEach((cu, idx) => {
-          const lu = localMatch.units[idx];
-          if (lu) {
-            if (!cu.beforeImage && lu.beforeImage) cu.beforeImage = lu.beforeImage;
-            if (!cu.cleaningImage && lu.cleaningImage) cu.cleaningImage = lu.cleaningImage;
-            if (!cu.afterImage && lu.afterImage) cu.afterImage = lu.afterImage;
-          }
-        });
+      if (localMatch) {
+        if (!cloudRec.interval && localMatch.interval) cloudRec.interval = localMatch.interval;
+        if (!cloudRec.sopNo && localMatch.sopNo) cloudRec.sopNo = localMatch.sopNo;
+        if (!cloudRec.plannedWorkRef && localMatch.plannedWorkRef) cloudRec.plannedWorkRef = localMatch.plannedWorkRef;
+        if (Array.isArray(localMatch.units)) {
+          cloudRec.units.forEach((cu, idx) => {
+            const lu = localMatch.units[idx];
+            if (lu) {
+              if (!cu.beforeImage && lu.beforeImage) cu.beforeImage = lu.beforeImage;
+              if (!cu.cleaningImage && lu.cleaningImage) cu.cleaningImage = lu.cleaningImage;
+              if (!cu.afterImage && lu.afterImage) cu.afterImage = lu.afterImage;
+            }
+          });
+        }
       }
       return cloudRec;
     });
@@ -1634,20 +1646,33 @@
     const doneCount = filtered.filter(r => getStatus(r) === 'done').length;
     const totalUnits = filtered.reduce((acc, r) => acc + normalizeRecord(r).units.length, 0);
 
-    const catCounts = {}, inspCounts = {};
+    const catCounts = {}, intervalCounts = {};
+    let intervalLoggedTotal = 0;
     filtered.forEach(r => {
+      const iv = String(r.interval || '').trim();
+      if (iv) {
+        intervalCounts[iv] = (intervalCounts[iv] || 0) + 1;
+        intervalLoggedTotal++;
+      }
       normalizeRecord(r).units.forEach(u => {
         if (u.cat2) Object.keys(CATS2).forEach(k => { if (u.cat2[k]) catCounts[CATS2[k]] = (catCounts[CATS2[k]] || 0) + 1; });
-        if (u.inspectionMethod) inspCounts[u.inspectionMethod] = (inspCounts[u.inspectionMethod] || 0) + 1;
       });
     });
-    const topInsp = Object.entries(inspCounts).sort((a, b) => b[1] - a[1])[0] || null;
+    const sortedIntervals = Object.entries(intervalCounts).sort((a, b) => b[1] - a[1]);
+    const topInterval = sortedIntervals[0] || null;
+    const secondInterval = sortedIntervals[1] || null;
+    const topIntervalDesc = topInterval
+      ? (formatIntervalOptionLabel(topInterval[0]).match(/\(([^)]+)\)/)?.[1] || topInterval[0])
+      : '';
+    const topIntervalPct = topInterval && intervalLoggedTotal > 0
+      ? Math.round((topInterval[1] / intervalLoggedTotal) * 100)
+      : 0;
     const topCat = Object.entries(catCounts).sort((a, b) => b[1] - a[1])[0] || null;
     const compRate = filtered.length === 0 ? null : Math.round((doneCount / filtered.length) * 100);
 
     const kpiCards = [
       { l: 'Open / In Progress', v: openCount, c: 'var(--crit)', s: `${filtered.length} total filtered`, p: openCount > 0 ? `<span class="kpi-pill pill-crit">Needs attention</span>` : `<span class="kpi-pill pill-ok">All clear</span>` },
-      { l: 'Inspection Method', v: topInsp ? topInsp[0] : '—', c: 'var(--warn)', s: topInsp ? `${topInsp[1]} unit(s) logged` : 'No inspection data', p: topInsp ? `<span class="kpi-pill pill-warn">Most used</span>` : '' },
+      { l: 'Top Interval', v: topInterval ? topInterval[0] : '—', c: 'var(--warn)', s: topInterval ? `${topIntervalDesc} • ${topInterval[1]} of ${intervalLoggedTotal} memo(s)` : 'No interval data', p: topInterval ? `<span class="kpi-pill pill-warn">${secondInterval ? `Most frequent (${topIntervalPct}%) • 2nd: ${esc(secondInterval[0])} (${secondInterval[1]})` : `Most frequent (${topIntervalPct}%)`}</span>` : '' },
       { l: 'Top Category', v: topCat ? topCat[0] : '—', c: 'var(--accent-2)', s: topCat ? `${topCat[1]} unit(s) logged` : 'No category data', p: '' },
       { l: 'Completion Rate', v: compRate === null ? '—' : (compRate + '%'), c: 'var(--accent)', s: `${doneCount} of ${filtered.length} report(s) done`, p: compRate === 100 ? `<span class="kpi-pill pill-ok">Perfect</span>` : '' },
       { l: 'Total Units Logged', v: totalUnits, c: 'var(--ok)', s: `Across ${filtered.length} report(s)`, p: '' }
@@ -2252,10 +2277,6 @@
     nr.units[0].equipNo = eq.equipNo;
     nr.units[0].conveyorItem = eq.conveyorItem;
 
-    const cats = parseMultiAmp(pw.catStr);
-    if (cats.includes('M')) nr.units[0].cat2.mech = true;
-    if (cats.includes('E')) nr.units[0].cat2.elec = true;
-
     nr.plannedWorkRef = {
       key: pw.key,
       tabId: pw.tabId,
@@ -2263,8 +2284,12 @@
       sopBadge: pw.sopBadge,
       rowId: pw.rowId,
       dayNum: pw.dayNum,
+      month: pw.month,
+      year: pw.year,
       dateDisplay: pw.dateDisplay,
+      activityName: pw.activityName,
       itemName: pw.itemName,
+      subMeta: pw.subMeta,
       timeWindow: pw.timeWindow
     };
 
@@ -2272,55 +2297,63 @@
     return nr;
   }
 
+  function syncPlannedWorkCompletion(r) {
+    const ref = r && r.plannedWorkRef;
+    if (!ref || !ref.tabId || !ref.rowId || !ref.dayNum) return;
+    const allDetails = ensurePlanDetails();
+    const td = allDetails[ref.tabId];
+    if (!td || !Array.isArray(td.rows)) return;
+    const row = td.rows.find(x => x.id === ref.rowId);
+    if (!row) return;
+    if (!row.days) row.days = {};
+    row.days[ref.dayNum] = '✓';
+    savePlanDetails();
+    cleanPlanDetailsData = JSON.parse(JSON.stringify(allDetails));
+  }
+
   function getPlanningSopOptions() {
     const pd = ensurePlanData();
     const seen = new Set();
     const list = [];
-    const addEntry = (code, activity = '', category = '', cycle = '') => {
-      const clean = String(code || '').trim();
-      if (!clean || seen.has(clean)) return;
-      seen.add(clean);
-      const tpl = PLAN_SOP_TEMPLATES[clean] || {};
-      list.push({
-        code: clean,
-        activity: activity || tpl.activity || (clean === 'ARP Section 1' ? 'BHS ARP Section 1 (M & E)' : ''),
-        category: category || tpl.category || (clean === 'ARP Section 1' ? 'M & E' : ''),
-        cycle: cycle || tpl.cycle || ''
-      });
-    };
     if (pd && Array.isArray(pd.rows)) {
       pd.rows.forEach(row => {
-        if (row.sop) addEntry(row.sop, row.activity, row.category, row.cycle);
+        const code = String(row.sop || '').trim();
+        if (!code || seen.has(code)) return;
+        seen.add(code);
+        list.push({
+          code,
+          activity: row.activity || '',
+          category: row.category || '',
+          cycle: row.cycle || ''
+        });
       });
     }
-    PLAN_COLUMN_OPTIONS.sop.forEach(code => {
-      if (code) addEntry(code);
+    Object.keys(PLAN_SOP_TEMPLATES).forEach(code => {
+      if (seen.has(code)) return;
+      seen.add(code);
+      const tpl = PLAN_SOP_TEMPLATES[code];
+      list.push({
+        code,
+        activity: tpl.activity || '',
+        category: tpl.category || '',
+        cycle: tpl.cycle || ''
+      });
     });
-    addEntry('ARP Section 1', 'BHS ARP Section 1 (M & E)', 'M & E', '');
+    if (!seen.has('ARP Section 1')) {
+      list.push({ code: 'ARP Section 1', activity: 'BHS ARP Section 1 (M & E)', category: 'M & E', cycle: '1M & 2M' });
+    }
     return list;
-  }
-
-  function syncPlannedWorkCompletion(ref) {
-    if (!ref || !ref.tabId || !ref.rowId || !ref.dayNum) return false;
-    const allDetails = ensurePlanDetails();
-    const td = allDetails[ref.tabId];
-    if (!td || !Array.isArray(td.rows)) return false;
-    const targetRow = td.rows.find(x => x.id === ref.rowId);
-    if (!targetRow) return false;
-    if (!targetRow.days) targetRow.days = {};
-    targetRow.days[ref.dayNum] = '✓';
-    savePlanDetails();
-    cleanPlanDetailsData = JSON.parse(JSON.stringify(planDetailsData));
-    return true;
   }
 
   function updateInputHighlights(container, r, u) {
     if (!state.showErrors) return;
-    const photoRules = getMe3PhotoRules(r, state.activeUnitIdx);
     container.querySelectorAll('.err-highlight, .err-sec').forEach(el => el.classList.remove('err-highlight', 'err-sec'));
-    ['happeningDate', 'timeOfHappening', 'issuedBy', 'reportNo', 'maintenanceType', 'interval', 'title', 'lineEquipment'].forEach(k => {
+    ['happeningDate', 'timeOfHappening', 'issuedBy', 'reportNo', 'maintenanceType', 'title', 'lineEquipment'].forEach(k => {
       if (!checkReq(r[k])) container.querySelector(`[data-field="${k}"]`)?.classList.add('err-highlight');
     });
+    if (r.maintenanceType === 'Preventive' && !checkReq(r.interval)) {
+      container.querySelector('[data-field="interval"]')?.classList.add('err-highlight');
+    }
     const ig = r.issuedGroup || '';
     if (!ig || (ig.toUpperCase().startsWith('VENDOR') && ig.trim().toUpperCase() === 'VENDOR')) {
       container.querySelectorAll('[data-calc-group="issuedGroup"]').forEach(el => el.classList.add('err-highlight'));
@@ -2328,8 +2361,11 @@
     if (!checkReq(u.equipNo)) container.querySelector('[data-unit-field="equipNo"]')?.classList.add('err-highlight');
     if (!checkReq(u.conveyorItem)) container.querySelector('[data-unit-field="conveyorItem"]')?.classList.add('err-highlight');
     if (!Object.keys(CATS2).some(k => u.cat2 && u.cat2[k])) container.querySelector('#sec-category')?.classList.add('err-sec');
+
+    const photoRules = getMe3PhotoRules(r, state.activeUnitIdx);
     if (photoRules.beforeRequired && !u.beforeImage) container.querySelector('[data-ref-card="before"]')?.classList.add('err-highlight');
     if (photoRules.afterRequired && !u.afterImage) container.querySelector('[data-ref-card="after"]')?.classList.add('err-highlight');
+
     if (parseMultiList(u.inspectionMethod).length === 0) container.querySelector('#dd-insp-input-btn')?.classList.add('err-highlight');
     if (parseMultiList(u.taskPerformed).length === 0) container.querySelector('#dd-task-input-btn')?.classList.add('err-highlight');
     if ((u.reasonDetail || '').trim().split(/\s+/).filter(Boolean).length < 2) container.querySelector('[data-unit-field="reasonDetail"]')?.classList.add('err-highlight');
@@ -2342,15 +2378,49 @@
       state.records.unshift(r); state.activeId = r.createdAt; state.activeUnitIdx = 0; state.isDirty = false;
     }
     normalizeRecord(r);
-    if (r.plannedWorkRef && !checkReq(r.maintenanceType)) {
-      r.maintenanceType = 'Preventive';
-    }
     if (state.activeUnitIdx >= r.units.length) state.activeUnitIdx = 0;
     if (!state.isDirty) state.cleanActiveRecord = JSON.parse(JSON.stringify(r));
 
     const u = r.units[state.activeUnitIdx];
     const options = state.records.slice().sort((a, b) => Number(b.createdAt) - Number(a.createdAt))
       .map(x => `<option value="${x.createdAt}" ${String(x.createdAt) === String(r.createdAt) ? 'selected' : ''}>${x.isDraft ? '[Draft] ' : (x.syncPending ? '[Pending Sync] ' : '')}BHS/PPM ${esc(x.reportNo || 'N/A')}</option>`).join('');
+
+    const todaysPlanned = getTodaysPlannedWorks(new Date());
+    const uncreatedCount = todaysPlanned.filter(p => !p.alreadyCreated).length;
+    const activePlanKey = r.plannedWorkRef ? r.plannedWorkRef.key : '';
+    const plannedOptionsHtml = todaysPlanned.length === 0
+      ? `<option value="">No planned SOP work scheduled for today</option>`
+      : `<option value="">Select Planned Work (${todaysPlanned.length} scheduled today)...</option>` +
+        todaysPlanned.map(pw => {
+          const statusPrefix = pw.alreadyCreated ? '✓ ' : (pw.isExactHour ? '⚡ ' : '• ');
+          const label = `${statusPrefix}${pw.sopBadge} | ${pw.itemName}${pw.subMeta ? ' (' + pw.subMeta + ')' : ''} — ${pw.timeTag}`;
+          return `<option value="${esc(pw.key)}" ${activePlanKey === pw.key ? 'selected' : ''}>${esc(label)}</option>`;
+        }).join('');
+
+    const sopOptionsList = getPlanningSopOptions();
+    const curSop = String(r.sopNo || '').trim();
+    const sopListForSelect = (curSop && !sopOptionsList.some(o => o.code === curSop))
+      ? [{ code: curSop, activity: '', category: '', cycle: '' }, ...sopOptionsList]
+      : sopOptionsList;
+    const sopSelectHtml = `<label class="f">SOP No.
+      <select data-field="sopNo" class="${curSop ? 'sop-selected' : ''}">
+        <option value=""></option>
+        ${sopListForSelect.map(o => `<option value="${esc(o.code)}" ${curSop === o.code ? 'selected' : ''}>${esc(o.activity ? `${o.code} — ${o.activity}` : o.code)}</option>`).join('')}
+      </select>
+    </label>`;
+
+    const cycleIntervals = getOverallCycleIntervals();
+    const curInterval = String(r.interval || '').trim();
+    const intervalList = (curInterval && !cycleIntervals.includes(curInterval))
+      ? [curInterval, ...cycleIntervals]
+      : cycleIntervals;
+    const intervalSwatch = curInterval ? getIntervalSwatchColor(curInterval) : '';
+    const intervalSelectHtml = `<label class="f">Interval
+      <select data-field="interval" class="${curInterval ? 'interval-selected' : ''}" style="${curInterval ? `border-left-color:${intervalSwatch};background:${intervalSwatch}26` : ''}">
+        <option value=""></option>
+        ${intervalList.map(iv => `<option value="${esc(iv)}" ${curInterval === iv ? 'selected' : ''}>${esc(formatIntervalOptionLabel(iv))}</option>`).join('')}
+      </select>
+    </label>`;
 
     let igBase = r.issuedGroup || '', igVendor = '';
     if (igBase.toUpperCase().startsWith('VENDOR')) {
@@ -2362,10 +2432,11 @@
     const lineEquipMap = (currentLine && EQUIP_DB[currentLine]) ? EQUIP_DB[currentLine] : null;
     const noOptions = lineEquipMap ? Object.keys(lineEquipMap).sort() : [];
     const cleaningVisible = Boolean(u.showCleaningBox || u.cleaningImage);
+
     const photoRules = getMe3PhotoRules(r, state.activeUnitIdx);
+    const refSectionCollapsed = photoRules.collapseSection && !u.me3RefExpanded;
 
     const selectedInsp = parseMultiList(u.inspectionMethod);
-    const inspOptionList = Array.from(new Set([...INSPECTION_METHODS, ...selectedInsp]));
     const inspBtnLabel = selectedInsp.length === 0 ? 'Select method(s)...' : selectedInsp.join(', ');
 
     const selectedTasks = parseMultiList(u.taskPerformed);
@@ -2374,36 +2445,10 @@
     const selectedDoneBy = parseMultiList(r.doneByName);
     const doneByBtnLabel = selectedDoneBy.length === 0 ? 'Select Technician(s)...' : (selectedDoneBy.length <= 2 ? selectedDoneBy.join(', ') : `${selectedDoneBy.length} Technicians selected`);
 
-    const nowObj = new Date();
-    const todaysPlanned = getTodaysPlannedWorks(nowObj);
-    const todayDateShort = `${String(nowObj.getDate()).padStart(2, '0')}/${String(nowObj.getMonth() + 1).padStart(2, '0')}/${nowObj.getFullYear()}`;
-    const activePlanKey = (r.plannedWorkRef && r.plannedWorkRef.key) || '';
-    const plannedOptionsHtml = todaysPlanned.length === 0
-      ? `<option value="">— No Planned Work scheduled for today (${esc(todayDateShort)}) —</option>`
-      : `<option value="">Select Planned Work (${todaysPlanned.length} due today)...</option>` +
-        todaysPlanned.map(pw => {
-          const doneTag = pw.alreadyCreated ? ' [Added]' : '';
-          const label = `[${pw.sopBadge}] ${pw.itemName}${pw.subMeta ? ' (' + pw.subMeta + ')' : ''} • ${pw.timeTag}${doneTag}`;
-          return `<option value="${esc(pw.key)}" ${activePlanKey === pw.key ? 'selected' : ''}>${esc(label)}</option>`;
-        }).join('');
-
     const makeSelect = (lbl, attr, val, opts) => {
-      const cleanVal = String(val || '').trim();
-      const matchedOpt = opts.find(o => o.toLowerCase() === cleanVal.toLowerCase());
-      const normVal = matchedOpt !== undefined ? matchedOpt : cleanVal;
-      const list = (normVal && !opts.includes(normVal)) ? [normVal, ...opts] : opts;
-      return `<label class="f">${lbl}<select ${attr}><option value=""></option>${list.map(o => `<option value="${esc(o)}" ${normVal === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`;
+      const list = (val && !opts.includes(val)) ? [val, ...opts] : opts;
+      return `<label class="f">${lbl}<select ${attr}><option value=""></option>${list.map(o => `<option value="${esc(o)}" ${val === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`;
     };
-
-    const intervalCycles = getOverallCycleIntervals();
-    const intervalOpts = (r.interval && !intervalCycles.includes(r.interval)) ? [r.interval, ...intervalCycles] : intervalCycles;
-    const intervalAccent = r.interval ? getIntervalSwatchColor(r.interval) : '';
-
-    const currentSop = r.sopNo || r.notificationNo || '';
-    const planSopOpts = getPlanningSopOptions();
-    if (currentSop && !planSopOpts.some(o => o.code === currentSop)) {
-      planSopOpts.unshift({ code: currentSop, activity: '', category: '', cycle: '' });
-    }
 
     const unitPillsHtml = r.units.map((item, idx) => {
       const isAct = idx === state.activeUnitIdx;
@@ -2413,14 +2458,23 @@
       return `<div class="unit-pill ${isAct ? 'active' : ''} ${done ? 'done' : ''}" data-unit-tab="${idx}"><span>${icon} ${lbl}</span>${r.units.length > 1 ? `<button type="button" class="u-rm" data-unit-rm="${idx}" title="Remove unit">×</button>` : ''}</div>`;
     }).join('');
 
+    const plannedBannerHtml = r.plannedWorkRef ? `
+      <div class="planned-work-banner" id="ppm-planned-banner">
+        <div>
+          <strong>📅 Linked Planned Work:</strong> ${esc(r.plannedWorkRef.sopBadge)} — ${esc(r.plannedWorkRef.activityName)}
+          (<b>${esc(r.plannedWorkRef.itemName)}</b>${r.plannedWorkRef.subMeta ? ' • ' + esc(r.plannedWorkRef.subMeta) : ''} • ${esc(r.plannedWorkRef.dateDisplay)}${r.plannedWorkRef.timeWindow ? ' • ' + esc(r.plannedWorkRef.timeWindow) : ''})
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="ppm-jump-plan-btn" style="background:#ffffff;border:1px solid #f59e0b;color:#78350f">View in Planning Mode ↗</button>
+      </div>` : '';
+
     container.innerHTML = `
       <div class="form-shell">
         <div class="form-toolbar">
           <div class="rec-select">
             <span style="font-weight:700">Report No.:</span>
             <select class="recpick" id="ppm-recpick">${options}</select>
-            <span style="font-weight:700;margin-left:4px;display:inline-flex;align-items:center;gap:5px">Planned Work: <span class="planned-count-pill ${todaysPlanned.length > 0 ? 'has-items' : ''}" title="${todaysPlanned.length} planned task(s) scheduled for today">${todaysPlanned.length}</span></span>
-            <select class="recpick planned-pick ${todaysPlanned.length > 0 ? 'has-items' : ''}" id="ppm-planned-pick" title="Scheduled PPM items from Planning Mode SOP NO. tabs for today (${esc(todayDateShort)})">${plannedOptionsHtml}</select>
+            <span style="font-weight:700;margin-left:4px;display:inline-flex;align-items:center;gap:5px">Planned Work: <span class="planned-count-pill ${uncreatedCount > 0 ? 'has-items' : ''}" title="${todaysPlanned.length} planned work item(s) scheduled today">${todaysPlanned.length}</span></span>
+            <select class="recpick planned-pick ${todaysPlanned.length > 0 ? 'has-items' : ''}" id="ppm-planned-pick" title="Select scheduled SOP work for today's date & time">${plannedOptionsHtml}</select>
             <div class="toolbar-status-box" id="ppm-toolbar-status"></div>
           </div>
           <div class="btn-row">
@@ -2431,33 +2485,16 @@
           </div>
         </div>
 
-        ${r.plannedWorkRef ? `
-        <div class="planned-work-banner">
-          <div>
-            <strong>📋 Planned Work Loaded:</strong> ${esc(r.plannedWorkRef.sopBadge)} — ${esc(r.plannedWorkRef.itemName)} (${esc(r.plannedWorkRef.dateDisplay)}${r.plannedWorkRef.timeWindow ? ' • ' + esc(r.plannedWorkRef.timeWindow) : ''})
-            <span style="display:block;font-size:.71rem;color:#92400e;margin-top:2px">New <b>BHS/PPM ${esc(r.reportNo)}</b> generated. Please complete the remaining fields (Issued By, Group, Before/After Photos, Remarks, Result &amp; Sign-off) and tap <b>Submit ✔</b>.</span>
-          </div>
-          ${state.planningUnlocked ? `<button type="button" class="btn btn-ghost btn-sm" id="ppm-open-plan-source">View in Planning Mode</button>` : ''}
-        </div>` : ''}
+        ${plannedBannerHtml}
 
         <div class="sec">
           <div class="sec-title">SOP No. &amp; Work Order</div>
           <div class="grid g5">
-            <label class="f">SOP No.
-              <select data-field="sopNo" id="ppm-sop-select" class="${currentSop ? 'sop-selected' : ''}">
-                <option value=""></option>
-                ${planSopOpts.map(o => `<option value="${esc(o.code)}" ${currentSop === o.code ? 'selected' : ''}>${esc(o.activity ? `${o.code} — ${o.activity}` : o.code)}</option>`).join('')}
-              </select>
-            </label>
-            <label class="f">Work Order No.<input type="text" data-field="workOrderNo" value="${esc(r.workOrderNo)}" placeholder="Enter work order no."/></label>
+            ${sopSelectHtml}
+            <label class="f">Work Order No.<input type="text" data-field="workOrderNo" value="${esc(r.workOrderNo)}"/></label>
             <label class="f">Report No. (BHS/PPM)<input type="text" data-field="reportNo" value="${esc(r.reportNo)}" readonly class="locked-field"/></label>
             ${makeSelect('Maintenance Type', 'data-field="maintenanceType"', r.maintenanceType, ['Breakdown', 'Corrective', 'Preventive'])}
-            <label class="f">Interval
-              <select data-field="interval" id="ppm-interval-select" class="${r.interval ? 'interval-selected' : ''}" style="${r.interval ? `border-left-color:${intervalAccent}` : ''}">
-                <option value=""></option>
-                ${intervalOpts.map(iv => `<option value="${esc(iv)}" ${r.interval === iv ? 'selected' : ''}>${esc(formatIntervalOptionLabel(iv))}</option>`).join('')}
-              </select>
-            </label>
+            ${intervalSelectHtml}
           </div>
           <div class="grid g4" style="margin-top:10px">
             <label class="f">Date<input type="date" data-field="happeningDate" value="${esc(r.happeningDate)}" readonly class="locked-field" tabindex="-1"/></label>
@@ -2512,19 +2549,18 @@
         </div>
 
         <div class="sec" id="sec-ref-images">
-          ${photoRules.collapseSection && !u.me3RefExpanded
-            ? `<div class="ref-sec-header" style="margin-bottom:0;cursor:pointer;user-select:none" id="ppm-ref-title-toggle" title="Click to expand Reference Image section">
-                <div class="sec-title">Reference Image</div>
-              </div>`
-            : `<div class="ref-sec-header">
-                <div class="sec-title" ${photoRules.collapseSection ? 'id="ppm-ref-title-toggle" style="cursor:pointer;user-select:none" title="Click to collapse Reference Image section"' : ''}>Reference Image</div>
-                <button type="button" class="ref-cleaning-toggle-btn ${cleaningVisible ? 'active' : ''}" id="ppm-toggle-cleaning-btn">${cleaningVisible ? '✓ Cleaning Photo Box Shown' : '✚ Add Cleaning Photo (Optional)'}</button>
-              </div>
-              <div class="ref-img-grid">
-                ${renderRefImageCard('before', 'Before', 'badge-before', u.beforeImage, u.beforeImageDate, u.beforeImageTime, false, photoRules.beforeNotRequired)}
-                ${renderRefImageCard('after', 'After', 'badge-after', u.afterImage, u.afterImageDate, u.afterImageTime, false, photoRules.afterNotRequired)}
-                ${cleaningVisible ? renderRefImageCard('cleaning', 'Cleaning', 'badge-cleaning', u.cleaningImage, u.cleaningImageDate, u.cleaningImageTime, !u.cleaningImage, false) : ''}
-              </div>`}
+          <div class="ref-sec-header" id="ppm-ref-sec-header" style="${photoRules.collapseSection ? 'cursor:pointer;margin-bottom:' + (refSectionCollapsed ? '0' : '10px') : ''}" title="${photoRules.collapseSection ? 'Click title to toggle Reference Image boxes' : ''}">
+            <div class="sec-title" style="display:flex;align-items:center;gap:6px">
+              <span>Reference Image</span>
+              ${photoRules.collapseSection ? `<span style="font-size:.68rem;font-weight:700;color:var(--text-sec);text-transform:none;letter-spacing:0">(${refSectionCollapsed ? 'Click title to expand • Not Required' : 'Click title to collapse'})</span>` : ''}
+            </div>
+            ${!refSectionCollapsed ? `<button type="button" class="ref-cleaning-toggle-btn ${cleaningVisible ? 'active' : ''}" id="ppm-toggle-cleaning-btn">${cleaningVisible ? '✓ Cleaning Photo Box Shown' : '✚ Add Cleaning Photo (Optional)'}</button>` : ''}
+          </div>
+          ${!refSectionCollapsed ? `<div class="ref-img-grid">
+            ${renderRefImageCard('before', 'Before', 'badge-before', u.beforeImage, u.beforeImageDate, u.beforeImageTime, false, photoRules.beforeNotRequired)}
+            ${renderRefImageCard('after', 'After', 'badge-after', u.afterImage, u.afterImageDate, u.afterImageTime, false, photoRules.afterNotRequired)}
+            ${cleaningVisible ? renderRefImageCard('cleaning', 'Cleaning', 'badge-cleaning', u.cleaningImage, u.cleaningImageDate, u.cleaningImageTime, !u.cleaningImage, false) : ''}
+          </div>` : ''}
         </div>
 
         <div class="sec">
@@ -2534,7 +2570,7 @@
               <div class="dd-wrapper" id="dd-insp-input-wrap">
                 <button type="button" class="dd-btn" id="dd-insp-input-btn"><span>${esc(inspBtnLabel)}</span></button>
                 <div class="dd-menu">
-                  ${inspOptionList.map(m => `<label class="chk"><input type="checkbox" name="unit-insp-chk" value="${esc(m)}" ${selectedInsp.includes(m) ? 'checked' : ''}/> <span>${esc(m)}</span></label>`).join('')}
+                  ${INSPECTION_METHODS.map(m => `<label class="chk"><input type="checkbox" name="unit-insp-chk" value="${esc(m)}" ${selectedInsp.includes(m) ? 'checked' : ''}/> <span>${esc(m)}</span></label>`).join('')}
                 </div>
               </div>
             </label>
@@ -2612,19 +2648,18 @@
       }
     });
 
-    // Planned Work Picker (Creates a new Report No. pre-populated from today's SOP NO. schedule)
+    // Planned Work Picker (Auto-creates new Report No. and pre-fills SOP, Maintenance Type, Interval, Title & Equipment)
     container.querySelector('#ppm-planned-pick')?.addEventListener('change', async (e) => {
-      const selectedKey = String(e.target.value || '');
-      if (!selectedKey) return;
-      const picked = getTodaysPlannedWorks(new Date()).find(x => x.key === selectedKey);
-      if (!picked) { e.target.value = ''; return; }
+      const selKey = String(e.target.value || '');
+      if (!selKey) return;
+      const pw = todaysPlanned.find(x => x.key === selKey);
+      if (!pw) return;
       if (!await wrapUnsaved()) {
-        e.target.value = (r.plannedWorkRef && r.plannedWorkRef.key) || '';
+        e.target.value = activePlanKey;
         return;
       }
       if (!navigator.onLine) await notifyOfflineEntry(true);
-      const nr = createMemoFromPlannedWork(picked);
-      nr.maintenanceType = 'Preventive';
+      const nr = createMemoFromPlannedWork(pw);
       state.records.unshift(nr);
       state.activeId = nr.createdAt;
       state.activeUnitIdx = 0;
@@ -2634,10 +2669,20 @@
       render();
     });
 
-    container.querySelector('#ppm-open-plan-source')?.addEventListener('click', async () => {
-      if (!r.plannedWorkRef || !state.planningUnlocked) return;
+    // Jump to linked SOP tab in Planning Mode
+    container.querySelector('#ppm-jump-plan-btn')?.addEventListener('click', async () => {
+      if (!r.plannedWorkRef) return;
       if (!await wrapUnsaved()) return;
-      state.planSubTab = r.plannedWorkRef.tabId;
+      if (!state.planningUnlocked) {
+        const pwd = await showModal('Planning Mode Authorization', 'Please enter password to display Planning Mode:', 'prompt');
+        if (pwd === null) return;
+        if (pwd !== 'KLIA123!') {
+          await showModal('Access Denied', 'Incorrect password. Unable to open Planning Mode.', { errorMode: true });
+          return;
+        }
+        state.planningUnlocked = true;
+      }
+      state.planSubTab = r.plannedWorkRef.tabId || 'overall';
       state.tab = 'planning';
       render();
     });
@@ -2692,7 +2737,7 @@
     container.querySelector('#ppm-view-btn').addEventListener('click', goViewMemo);
     container.querySelector('#ppm-view-btn-bottom').addEventListener('click', goViewMemo);
 
-    // Parent Field Listeners (including Confirmed By 6-digit PIN)
+    // Parent Field Listeners (including SOP No., Interval, and Confirmed By 6-digit PIN)
     container.querySelectorAll('[data-field]').forEach(el => {
       const evType = el.tagName === 'SELECT' ? 'change' : 'input';
       el.addEventListener(evType, async () => {
@@ -2710,50 +2755,27 @@
         r[key] = newVal;
         if (key === 'sopNo') {
           r.notificationNo = newVal;
-          el.classList.toggle('sop-selected', Boolean(newVal));
-          const matchedSop = getPlanningSopOptions().find(o => o.code === newVal);
+          const matchedSop = sopOptionsList.find(o => o.code === newVal);
           if (matchedSop) {
-            if (!checkReq(r.maintenanceType)) {
-              r.maintenanceType = 'Preventive';
-              const mtEl = container.querySelector('[data-field="maintenanceType"]');
-              if (mtEl) mtEl.value = 'Preventive';
-            }
+            if (!checkReq(r.maintenanceType)) r.maintenanceType = 'Preventive';
             if (!checkReq(r.interval) && matchedSop.cycle) {
-              const singleCycles = parseMultiAmp(matchedSop.cycle);
-              if (singleCycles.length === 1) {
-                r.interval = singleCycles[0];
-                const ivEl = container.querySelector('#ppm-interval-select');
-                if (ivEl) {
-                  ivEl.value = r.interval;
-                  ivEl.classList.add('interval-selected');
-                  ivEl.style.borderLeftColor = getIntervalSwatchColor(r.interval);
-                }
-              }
+              const firstCycle = parseMultiAmp(matchedSop.cycle)[0] || '';
+              if (firstCycle) r.interval = firstCycle;
             }
             if (!checkReq(r.title) && matchedSop.activity) {
               r.title = `${matchedSop.code}: ${matchedSop.activity}`;
-              const titleEl = container.querySelector('[data-field="title"]');
-              if (titleEl) titleEl.value = r.title;
-            }
-            if (matchedSop.category && !Object.keys(CATS2).some(k => u.cat2 && u.cat2[k])) {
-              const cats = parseMultiAmp(matchedSop.category);
-              if (!u.cat2) u.cat2 = {};
-              if (cats.includes('M')) {
-                u.cat2.mech = true;
-                const mChk = container.querySelector('[data-unit-cat="mech"]');
-                if (mChk) mChk.checked = true;
-              }
-              if (cats.includes('E')) {
-                u.cat2.elec = true;
-                const eChk = container.querySelector('[data-unit-cat="elec"]');
-                if (eChk) eChk.checked = true;
-              }
             }
           }
+          syncParentSummary(r);
+          saveRecords();
+          renderInput(container);
+          return;
         }
         if (key === 'interval') {
+          const sw = newVal ? getIntervalSwatchColor(newVal) : '';
           el.classList.toggle('interval-selected', Boolean(newVal));
-          el.style.borderLeftColor = newVal ? getIntervalSwatchColor(newVal) : '';
+          el.style.borderLeftColor = sw;
+          el.style.background = newVal ? `${sw}26` : '';
         }
         if (key === 'lineEquipment') {
           const dl = container.querySelector('#dl-equip-no');
@@ -2770,10 +2792,6 @@
         }
         syncParentSummary(r);
         saveRecords();
-        if (key === 'sopNo') {
-          renderInput(container);
-          return;
-        }
         refreshToolbarStatus(container, r);
         updateInputHighlights(container, r, u);
       });
@@ -2883,7 +2901,7 @@
       });
     });
 
-    // Active Unit Fields (in-place update without destroying DOM focus)
+    // Active Unit Fields
     container.querySelectorAll('[data-unit-field]').forEach(el => {
       const evType = (el.type === 'radio' || el.tagName === 'SELECT') ? 'change' : 'input';
       el.addEventListener(evType, () => {
@@ -3005,13 +3023,18 @@
       });
     }
 
-    // Reference Images (Per Active Unit & BHS-ME3 Multi-Unit Rules)
-    container.querySelector('#ppm-ref-title-toggle')?.addEventListener('click', () => {
-      u.me3RefExpanded = !u.me3RefExpanded;
-      saveRecords();
-      renderInput(container);
-    });
-    container.querySelector('#ppm-toggle-cleaning-btn')?.addEventListener('click', () => {
+    // Reference Images (Per Active Unit, including BHS-ME3 Multi-Unit Expandable Header & Not Required Rules)
+    if (photoRules.collapseSection) {
+      container.querySelector('#ppm-ref-sec-header')?.addEventListener('click', (e) => {
+        if (e.target.closest('#ppm-toggle-cleaning-btn')) return;
+        u.me3RefExpanded = !u.me3RefExpanded;
+        saveRecords();
+        renderInput(container);
+      });
+    }
+
+    container.querySelector('#ppm-toggle-cleaning-btn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
       if (u.cleaningImage) return openImageLightbox('Cleaning Reference Image', u.cleaningImage);
       u.showCleaningBox = !u.showCleaningBox;
       saveRecords();
@@ -3023,11 +3046,11 @@
 
     const slotTitles = { before: 'Before', cleaning: 'Cleaning', after: 'After' };
     const slotAccents = { before: '#f59e0b', cleaning: '#0284c7', after: '#10b981' };
-    const slotNotRequired = { before: photoRules.beforeNotRequired, cleaning: false, after: photoRules.afterNotRequired };
     const getSlotImg = s => s === 'before' ? u.beforeImage : (s === 'cleaning' ? u.cleaningImage : u.afterImage);
 
     ['before', 'cleaning', 'after'].forEach(slot => {
-      if (slotNotRequired[slot]) return;
+      if (slot === 'before' && photoRules.beforeNotRequired) return;
+      if (slot === 'after' && photoRules.afterNotRequired) return;
       const fileInp = container.querySelector(`[data-cam-input="${slot}"]`);
       const triggerCam = () => { if (fileInp) { fileInp.value = ''; fileInp.click(); } };
       container.querySelector(`[data-cam-trigger="${slot}"]`)?.addEventListener('click', triggerCam);
@@ -3094,16 +3117,16 @@
       const ig = r.issuedGroup || '';
       if (!ig || (ig.toUpperCase().startsWith('VENDOR') && ig.trim().toUpperCase() === 'VENDOR')) errs.push("[SOP No. & Work Order] Group");
       if (!checkReq(r.maintenanceType)) errs.push("[SOP No. & Work Order] Maintenance Type");
-      if (!checkReq(r.interval)) errs.push("[SOP No. & Work Order] Interval");
+      if (r.maintenanceType === 'Preventive' && !checkReq(r.interval)) errs.push("[SOP No. & Work Order] Interval");
       if (!checkReq(r.title) || !checkReq(r.lineEquipment)) errs.push("[Title & Equipment] Title & Line/Equipment are required");
 
       r.units.forEach((unit, idx) => {
         const tag = unit.equipNo ? `No. ${unit.equipNo}` : `Unit ${idx + 1}`;
-        const unitRules = getMe3PhotoRules(r, idx);
+        const uRules = getMe3PhotoRules(r, idx);
         if (!checkReq(unit.equipNo) || !checkReq(unit.conveyorItem)) errs.push(`[${tag}] No. and Conveyor/Item are required`);
         if (!Object.keys(CATS2).some(k => unit.cat2 && unit.cat2[k])) errs.push(`[${tag}] Select at least one Category`);
-        if (unitRules.beforeRequired && !unit.beforeImage) errs.push(`[${tag}] Capture 'Before' reference image`);
-        if (unitRules.afterRequired && !unit.afterImage) errs.push(`[${tag}] Capture 'After' reference image`);
+        if (uRules.beforeRequired && !unit.beforeImage) errs.push(`[${tag}] Capture 'Before' reference image`);
+        if (uRules.afterRequired && !unit.afterImage) errs.push(`[${tag}] Capture 'After' reference image`);
         if (parseMultiList(unit.inspectionMethod).length === 0) errs.push(`[${tag}] Select at least one Inspection Method`);
         if (parseMultiList(unit.taskPerformed).length === 0) errs.push(`[${tag}] Select at least one Task Performed`);
         if ((unit.reasonDetail || '').trim().split(/\s+/).filter(Boolean).length < 2) errs.push(`[${tag}] Write at least 2 words in Remarks`);
@@ -3116,13 +3139,10 @@
       }
 
       r.status = getStatusLabel(getStatus(r));
-      r.notificationNo = r.sopNo || r.notificationNo || '';
       r.isDraft = false;
       r.syncPending = true;
       r.updatedAt = Date.now();
-      if (r.plannedWorkRef) {
-        syncPlannedWorkCompletion(r.plannedWorkRef);
-      }
+      syncPlannedWorkCompletion(r);
       state.showErrors = false;
       state.isDirty = false;
       state.cleanActiveRecord = JSON.parse(JSON.stringify(r));
@@ -3138,7 +3158,15 @@
       const submitBtns = [container.querySelector('#ppm-submit-btn'), container.querySelector('#ppm-submit-btn-bottom')].filter(Boolean);
       submitBtns.forEach(b => { b.textContent = 'Saving... ⏳'; b.disabled = true; });
       try {
-        await postPayloadWithTimeout({ ...r, syncPending: false }, 25000);
+        const submitPayload = {
+          ...r,
+          sopNo: r.sopNo || '',
+          notificationNo: r.sopNo || r.notificationNo || '',
+          interval: r.interval || '',
+          intervalLabel: r.interval ? formatIntervalOptionLabel(r.interval) : '',
+          syncPending: false
+        };
+        await postPayloadWithTimeout(submitPayload, 25000);
         r.syncPending = false;
         await saveRecords();
         setTimeout(() => fetchCloudRecords(true), 1200);
@@ -3309,7 +3337,8 @@
           </div>
         </div>`;
     } else {
-      const stageH = units.length <= 2 ? 132 : (units.length === 3 ? 102 : (units.length === 4 ? 86 : 74));
+      const isMe3Multi = String(r.sopNo || r.notificationNo || '').trim().toUpperCase() === 'BHS-ME3' && units.length > 1;
+      const stageH = isMe3Multi ? 178 : (units.length <= 2 ? 132 : (units.length === 3 ? 102 : (units.length === 4 ? 86 : 74)));
       const matrixRows = units.map(u => {
         const cats = Object.keys(CATS2).filter(k => u.cat2 && u.cat2[k]).map(k => CATS2[k]).join(', ') || '—';
         const resLbl = RESULT_CAT[u.resultCat] || '—';
@@ -3329,21 +3358,73 @@
         </tr>`;
       }).join('');
 
-      const unitPhotoGroups = units.map((u, idx) => {
-        const hasCleaning = Boolean(u.cleaningImage);
-        const uRules = getMe3PhotoRules(r, idx);
-        const beforeEmpty = uRules.beforeNotRequired ? 'Not Required' : 'No "Before" photo';
-        const afterEmpty = uRules.afterNotRequired ? 'Not Required' : 'No "After" photo';
-        const subTitle = `${esc([r.lineEquipment, u.equipNo].filter(Boolean).join(' - ') || ('Unit ' + (idx + 1)))}${u.conveyorItem ? ' — ' + esc(u.conveyorItem) : ''}`;
-        return `<div class="ppm-unit-photo-group">
-          <div class="ppm-unit-photo-subhead"><span>${subTitle}</span><span style="font-size:8.5px;font-weight:600;color:#64748b">${hasCleaning ? 'Before • After • Cleaning' : 'Before • After'}</span></div>
-          <div class="ppm-photo-grid ${hasCleaning ? 'cols-3' : 'cols-2'}">
-            ${buildDocPhotoBox(idx, 'before', 'Before', 'ppm-tag-before', uRules.beforeNotRequired ? '' : u.beforeImage, uRules.beforeNotRequired ? '' : u.beforeImageDate, uRules.beforeNotRequired ? '' : u.beforeImageTime, beforeEmpty, stageH)}
-            ${buildDocPhotoBox(idx, 'after', 'After', 'ppm-tag-after', uRules.afterNotRequired ? '' : u.afterImage, uRules.afterNotRequired ? '' : u.afterImageDate, uRules.afterNotRequired ? '' : u.afterImageTime, afterEmpty, stageH)}
-            ${hasCleaning ? buildDocPhotoBox(idx, 'cleaning', 'Cleaning', 'ppm-tag-cleaning', u.cleaningImage, u.cleaningImageDate, u.cleaningImageTime, '', stageH) : ''}
+      let unitPhotoGroups = '';
+      if (isMe3Multi) {
+        const firstIdx = 0;
+        const lastIdx = units.length - 1;
+        const firstUnit = units[firstIdx];
+        const lastUnit = units[lastIdx];
+        const firstLineNo = [r.lineEquipment, firstUnit.equipNo].filter(Boolean).join(' - ') || 'Unit 1';
+        const lastLineNo = [r.lineEquipment, lastUnit.equipNo].filter(Boolean).join(' - ') || `Unit ${units.length}`;
+        const tsBefore = [firstUnit.beforeImageDate, firstUnit.beforeImageTime].filter(Boolean).join(' ');
+        const tsAfter = [lastUnit.afterImageDate, lastUnit.afterImageTime].filter(Boolean).join(' ');
+
+        const buildMe3CombinedBox = (uidx, slot, badgeTxt, tagCls, unitLineNo, imgSrc, tsStr, emptyMsg) => `
+          <div class="ppm-photo-box">
+            <div class="ppm-photo-head" style="background:#eef2ff;border-bottom:1px solid #cbd5e1">
+              <span style="font-weight:800;color:#1e3a8a;font-size:9.5px">${esc(unitLineNo)}</span>
+              <span class="ppm-photo-tag ${tagCls}">${badgeTxt}</span>
+            </div>
+            <div class="ppm-photo-head" style="padding:2px 6px;background:#f8fafc">
+              <span style="font-size:8.5px;font-weight:700;color:#475569">${uidx === 0 ? 'Start Point (First No.)' : 'End Point (Last No.)'}</span>
+              <span class="ppm-photo-ts">${esc(tsStr) || '—'}</span>
+            </div>
+            <div class="ppm-photo-stage" style="height:${stageH}px">
+              ${imgSrc ? `<img src="${esc(imgSrc)}" alt="${esc(badgeTxt)}" data-doc-uidx="${uidx}" data-doc-slot="${slot}" title="Click to enlarge"/>` : `<div class="ppm-photo-empty">${esc(emptyMsg)}</div>`}
+            </div>
+          </div>`;
+
+        const cleaningUnits = units
+          .map((u, idx) => ({ u, idx }))
+          .filter(x => Boolean(x.u.cleaningImage));
+
+        unitPhotoGroups = `
+          <div class="ppm-unit-photo-group">
+            <div class="ppm-unit-photo-subhead">
+              <span>${esc(firstLineNo)} (Before) &amp; ${esc(lastLineNo)} (After)</span>
+              <span style="font-size:8.5px;font-weight:600;color:#64748b">BHS-ME3 Combined Before • After</span>
+            </div>
+            <div class="ppm-photo-grid cols-2">
+              ${buildMe3CombinedBox(firstIdx, 'before', 'Before', 'ppm-tag-before', firstLineNo, firstUnit.beforeImage, tsBefore, 'No "Before" photo')}
+              ${buildMe3CombinedBox(lastIdx, 'after', 'After', 'ppm-tag-after', lastLineNo, lastUnit.afterImage, tsAfter, 'No "After" photo')}
+            </div>
           </div>
-        </div>`;
-      }).join('');
+          ${cleaningUnits.length ? `<div class="ppm-unit-photo-group">
+            <div class="ppm-unit-photo-subhead"><span>Optional Cleaning Reference Photo(s)</span><span style="font-size:8.5px;font-weight:600;color:#64748b">Cleaning</span></div>
+            <div class="ppm-photo-grid ${cleaningUnits.length >= 3 ? 'cols-3' : 'cols-2'}">
+              ${cleaningUnits.map(({ u, idx }) => {
+                const cLineNo = [r.lineEquipment, u.equipNo].filter(Boolean).join(' - ') || `Unit ${idx + 1}`;
+                return buildDocPhotoBox(idx, 'cleaning', `${cLineNo} • Cleaning`, 'ppm-tag-cleaning', u.cleaningImage, u.cleaningImageDate, u.cleaningImageTime, '', 130);
+              }).join('')}
+            </div>
+          </div>` : ''}`;
+      } else {
+        unitPhotoGroups = units.map((u, idx) => {
+          const hasCleaning = Boolean(u.cleaningImage);
+          const uRules = getMe3PhotoRules(r, idx);
+          const beforeEmpty = uRules.beforeNotRequired ? 'Not Required' : 'No "Before" photo';
+          const afterEmpty = uRules.afterNotRequired ? 'Not Required' : 'No "After" photo';
+          const subTitle = `${esc([r.lineEquipment, u.equipNo].filter(Boolean).join(' - ') || ('Unit ' + (idx + 1)))}${u.conveyorItem ? ' — ' + esc(u.conveyorItem) : ''}`;
+          return `<div class="ppm-unit-photo-group">
+            <div class="ppm-unit-photo-subhead"><span>${subTitle}</span><span style="font-size:8.5px;font-weight:600;color:#64748b">${hasCleaning ? 'Before • After • Cleaning' : 'Before • After'}</span></div>
+            <div class="ppm-photo-grid ${hasCleaning ? 'cols-3' : 'cols-2'}">
+              ${buildDocPhotoBox(idx, 'before', 'Before', 'ppm-tag-before', uRules.beforeNotRequired ? '' : u.beforeImage, uRules.beforeNotRequired ? '' : u.beforeImageDate, uRules.beforeNotRequired ? '' : u.beforeImageTime, beforeEmpty, stageH)}
+              ${buildDocPhotoBox(idx, 'after', 'After', 'ppm-tag-after', uRules.afterNotRequired ? '' : u.afterImage, uRules.afterNotRequired ? '' : u.afterImageDate, uRules.afterNotRequired ? '' : u.afterImageTime, afterEmpty, stageH)}
+              ${hasCleaning ? buildDocPhotoBox(idx, 'cleaning', 'Cleaning', 'ppm-tag-cleaning', u.cleaningImage, u.cleaningImageDate, u.cleaningImageTime, '', stageH) : ''}
+            </div>
+          </div>`;
+        }).join('');
+      }
 
       bodyHtml = `
         <div class="ppm-sec">
@@ -3468,7 +3549,8 @@
         const unit = units[uIdx];
         if (!unit) return;
         const src = slot === 'before' ? unit.beforeImage : (slot === 'cleaning' ? unit.cleaningImage : unit.afterImage);
-        openImageLightbox(`${r.lineEquipment || ''} ${unit.equipNo || ''} — ${slot.toUpperCase()}`, src);
+        const locTitle = [r.lineEquipment, unit.equipNo].filter(Boolean).join(' - ') || 'Not Specified';
+        openImageLightbox(`${locTitle} — ${slot.toUpperCase()}`, src);
       });
     });
 
@@ -5791,7 +5873,7 @@
 <script>
 (function initAppUpdater() {
   // Bump APP_VERSION to match version.json and CACHE_NAME in sw.js on every release
-  const APP_VERSION = '1.0.5';
+  const APP_VERSION = '1.0.6';
   let waitingWorker = null;
   let swRegistration = null;
   let reloading = false;
