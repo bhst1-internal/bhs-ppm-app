@@ -69,7 +69,6 @@
   #ppm-root .comp-gran-btn{border:none;background:transparent;padding:3px 8px;border-radius:5px;font-size:.66rem;font-weight:700;color:var(--text-sec);cursor:pointer;transition:all .15s;line-height:1.2}
   #ppm-root .comp-gran-btn:hover:not(.active){color:var(--ink)}
   #ppm-root .comp-gran-btn.active{background:var(--paper);color:var(--accent);box-shadow:0 1px 2px rgba(0,0,0,.1)}
-
   /* Full Screen Chart Popup Modal */
   #ppm-root #ppm-comp-fs-overlay{position:fixed;inset:0;background:rgba(15,23,42,.78);z-index:99997;display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;pointer-events:none;transition:opacity .2s ease;backdrop-filter:blur(2px)}
   #ppm-root #ppm-comp-fs-overlay.active{opacity:1;pointer-events:auto}
@@ -77,7 +76,12 @@
   #ppm-root .ppm-fs-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:8px}
   #ppm-root .ppm-fs-title-grp{display:inline-flex;align-items:center;gap:10px;flex-wrap:nowrap;min-width:0}
   #ppm-root .ppm-fs-title{margin:0;font-size:1.05rem;font-weight:800;color:var(--ink);white-space:nowrap}
-  #ppm-root .ppm-fs-range{font-size:.72rem;font-weight:700;color:var(--accent);background:#eff6ff;border:1px solid #bfdbfe;padding:2px 9px;border-radius:999px;white-space:nowrap}
+  #ppm-root .kpi-dual-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+  #ppm-root .kpi-dual-item{display:flex;flex-direction:column;gap:4px;min-width:0}
+  #ppm-root .kpi-dual-item + .kpi-dual-item{border-left:1px solid var(--line);padding-left:10px}
+  #ppm-root .kpi-dual-label{font-size:.64rem;text-transform:uppercase;letter-spacing:.05em;color:var(--text-sec);font-weight:700;line-height:1.2}
+  #ppm-root .kpi-dual-val{font-size:1.28rem;font-weight:800;color:var(--ink);line-height:1.05;margin-top:2px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace}
+  #ppm-root .kpi-dual-sub{font-size:.68rem;color:var(--text-sec);line-height:1.25}
   #ppm-root .ppm-fs-scroll{flex:1;min-height:0;width:100%;overflow-x:auto;overflow-y:hidden;position:relative}
   #ppm-root .ppm-fs-canvas-wrap{height:100%;min-width:100%;position:relative}
 
@@ -1773,9 +1777,6 @@
       };
 
       recsList.forEach(r => {
-        const st = getStatus(r);
-        const units = normalizeRecord(r).units;
-        const hasCarryOver = units.some(u => ['pending', 'kiv', 'temporary2', 'forceRun'].includes(u.resultCat || ''));
         let plannedIso = '';
         const ref = r.plannedWorkRef;
         if (ref && typeof ref === 'object' && ref.year && ref.month && ref.dayNum) {
@@ -1793,8 +1794,7 @@
         if (!bucket) return;
         bucket.planned += 1;
 
-        const isCompletedOnTime = (st === 'done') && !hasCarryOver && !(plannedIso && actualIso && actualIso > plannedIso);
-        if (isCompletedOnTime) bucket.onTime += 1;
+        if (isRecordOnTimeCompliant(r)) bucket.onTime += 1;
       });
 
       const buckets = Array.from(bucketMap.values());
@@ -1914,14 +1914,8 @@
         }
       };
 
-      const fmtShortRangeDate = iso => {
-        const p = String(iso || '').split('-');
-        return p.length === 3 ? `${p[2].padStart(2, '0')}/${p[1].padStart(2, '0')}/${p[0].slice(-2)}` : iso;
-      };
-
       return {
         bucketCount: buckets.length,
-        rangeText: `${fmtShortRangeDate(startIso)} – ${fmtShortRangeDate(endIso)}`,
         config: {
           type: 'bar',
           plugins: [customBgPlugin, complianceOverlayPlugin],
@@ -2184,8 +2178,6 @@
     }
 
     const built = window._ppmBuildComplianceChart(recs, true);
-    const rangeBadge = overlay.querySelector('#ppm-fs-range-badge');
-    if (rangeBadge) rangeBadge.textContent = built.rangeText;
 
     // Expand horizontal canvas width automatically when many Daily points are plotted
     const wrapEl = overlay.querySelector('#ppm-fs-canvas-wrap');
@@ -2210,7 +2202,6 @@
           <div class="ppm-fs-head">
             <div class="ppm-fs-title-grp">
               <h3 class="ppm-fs-title">On-Time Compliance</h3>
-              <span class="ppm-fs-range" id="ppm-fs-range-badge"></span>
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
               <div class="comp-gran-group" role="group" aria-label="Full Screen On-Time Compliance Grouping">
@@ -2276,10 +2267,29 @@
     requestAnimationFrame(() => renderComplianceFullScreenChart(getFilteredDashboardRecords()));
   }
 
+  function isRecordOnTimeCompliant(r) {
+    if (getStatus(r) !== 'done') return false;
+    const units = normalizeRecord(r).units;
+    const hasCarryOver = units.some(u => ['pending', 'kiv', 'temporary2', 'forceRun'].includes(u.resultCat || ''));
+    if (hasCarryOver) return false;
+    let plannedIso = '';
+    const ref = r.plannedWorkRef;
+    if (ref && typeof ref === 'object' && ref.year && ref.month && ref.dayNum) {
+      const mIdx = PLAN_COLUMN_OPTIONS.months.indexOf(String(ref.month).trim().toUpperCase());
+      if (mIdx !== -1) {
+        plannedIso = `${ref.year}-${String(mIdx + 1).padStart(2, '0')}-${String(ref.dayNum).padStart(2, '0')}`;
+      }
+    }
+    const actualIso = normalizeDateStr(r.happeningDate) || '';
+    if (plannedIso && actualIso && actualIso > plannedIso) return false;
+    return true;
+  }
+
   function updateDashboardUI(container) {
     const filtered = getFilteredDashboardRecords().sort((a, b) => Number(b.createdAt) - Number(a.createdAt));
     const openCount = filtered.filter(r => getStatus(r) !== 'done').length;
     const doneCount = filtered.filter(r => getStatus(r) === 'done').length;
+    const onTimeCount = filtered.filter(r => isRecordOnTimeCompliant(r)).length;
     const totalUnits = filtered.reduce((acc, r) => acc + normalizeRecord(r).units.length, 0);
 
     const catCounts = {}, intervalCounts = {};
@@ -2305,18 +2315,43 @@
       : 0;
     const topCat = Object.entries(catCounts).sort((a, b) => b[1] - a[1])[0] || null;
     const compRate = filtered.length === 0 ? null : Math.round((doneCount / filtered.length) * 100);
+    const complianceRate = filtered.length === 0 ? null : Math.round((onTimeCount / filtered.length) * 100);
+
+    const dualRatePill = complianceRate === null
+      ? ''
+      : (complianceRate >= 95
+        ? `<span class="kpi-pill pill-ok">On-Time Target ≥ 95%</span>`
+        : `<span class="kpi-pill pill-warn">Target: 95% On-Time</span>`);
+
+    const dualRateBody = `
+      <div class="kpi-dual-grid">
+        <div class="kpi-dual-item">
+          <div class="kpi-dual-label">Completion Rate</div>
+          <div class="kpi-dual-val">${compRate === null ? '—' : (compRate + '%')}</div>
+          <div class="kpi-dual-sub">${doneCount}/${filtered.length} done</div>
+        </div>
+        <div class="kpi-dual-item">
+          <div class="kpi-dual-label">Compliance Rate</div>
+          <div class="kpi-dual-val" style="color:${complianceRate === null ? 'var(--ink)' : (complianceRate >= 95 ? 'var(--ok)' : 'var(--warn)')}">${complianceRate === null ? '—' : (complianceRate + '%')}</div>
+          <div class="kpi-dual-sub">${onTimeCount}/${filtered.length} on-time</div>
+        </div>
+      </div>
+      ${dualRatePill}`;
 
     const kpiCards = [
       { l: 'Open / In Progress', v: openCount, c: 'var(--crit)', s: `${filtered.length} total filtered`, p: openCount > 0 ? `<span class="kpi-pill pill-crit">Needs attention</span>` : `<span class="kpi-pill pill-ok">All clear</span>` },
       { l: 'Top Interval', v: topInterval ? topInterval[0] : '—', c: 'var(--warn)', s: topInterval ? `${topIntervalDesc} • ${topInterval[1]} of ${intervalLoggedTotal} report(s)` : 'No interval data', p: topInterval ? `<span class="kpi-pill pill-warn">${secondInterval ? `Most frequent (${topIntervalPct}%) • 2nd: ${esc(secondInterval[0])} (${secondInterval[1]})` : `Most frequent (${topIntervalPct}%)`}</span>` : '' },
       { l: 'Top Category', v: topCat ? topCat[0] : '—', c: 'var(--accent-2)', s: topCat ? `${topCat[1]} unit(s) logged` : 'No category data', p: '' },
-      { l: 'Completion Rate', v: compRate === null ? '—' : (compRate + '%'), c: 'var(--accent)', s: `${doneCount} of ${filtered.length} report(s) done`, p: compRate === 100 ? `<span class="kpi-pill pill-ok">Perfect</span>` : '' },
+      { dualHtml: dualRateBody, c: 'var(--accent)' },
       { l: 'Total Units Logged', v: totalUnits, c: 'var(--ok)', s: `Across ${filtered.length} report(s)`, p: '' }
     ];
 
     const gridEl = container.querySelector('#dash-kpi-grid');
     if (gridEl) {
-      gridEl.innerHTML = kpiCards.map(c => `<div class="kpi-card"><div class="bar" style="background:${c.c}"></div><div class="kpi-label">${c.l}</div><div class="kpi-value">${c.v}</div><div class="kpi-sub">${c.s}</div>${c.p}</div>`).join('');
+      gridEl.innerHTML = kpiCards.map(c => c.dualHtml
+        ? `<div class="kpi-card"><div class="bar" style="background:${c.c}"></div>${c.dualHtml}</div>`
+        : `<div class="kpi-card"><div class="bar" style="background:${c.c}"></div><div class="kpi-label">${c.l}</div><div class="kpi-value">${c.v}</div><div class="kpi-sub">${c.s}</div>${c.p}</div>`
+      ).join('');
     }
 
     renderDashboardCharts(container, filtered);
@@ -6537,7 +6572,7 @@
 <script>
 (function initAppUpdater() {
   // Bump APP_VERSION to match version.json and CACHE_NAME in sw.js on every release
-  const APP_VERSION = '1.0.6';
+  const APP_VERSION = '1.0.7';
   let waitingWorker = null;
   let swRegistration = null;
   let reloading = false;

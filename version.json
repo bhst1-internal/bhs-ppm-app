@@ -1,4 +1,4 @@
 {
-  "version": "1.0.6",
-  "notes": "Adding 2 monitoring Charts in the Dashboard tab"
+  "version": "1.0.7",
+  "notes": "Adding Compliance Rate in KPI"
 }
