@@ -1,6 +1,6 @@
 // BHS Maintenance PPM Dashboard — Service Worker
 // Bump CACHE_NAME alongside APP_VERSION (index.html) and version.json on every release.
-const CACHE_NAME = 'bhs-ppm-v1.0.7';
+const CACHE_NAME = 'bhs-ppm-v1.0.8';
 const APP_SHELL_ASSETS = [
   './',
   './index.html',

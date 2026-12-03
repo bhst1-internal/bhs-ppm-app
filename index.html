@@ -378,6 +378,9 @@
   #ppm-root td.pm-cell:hover{box-shadow:inset 0 0 0 2px #eab308!important;z-index:2}
   #ppm-root td.pm-cell.pm-cell-editing,#ppm-root td.pm-hr-cell.pm-cell-editing{box-shadow:inset 0 0 0 2.5px #ca8a04!important;z-index:3}
   #ppm-root td.pm-cell.pm-cell-editing{background:#fef9c3!important;color:#0f172a!important}
+  #ppm-root td.pm-cell-drag-selected{box-shadow:inset 0 0 0 2.5px #ca8a04,0 0 0 1px #fde047!important;outline:2px solid rgba(202,138,4,.55);outline-offset:-2px;z-index:5!important}
+  #ppm-root td.pm-day-cell.pm-cell-drag-selected:not([class*="pmd-val-"]):not([class*="pmd-sh-"]){background:#fef9c3!important}
+  #ppm-root td.pm-hr-cell.pm-cell-drag-selected:not(.pm-hr-on-m):not(.pm-hr-on-n){background:#fef08a!important}
   #ppm-root td.pm-sop{background:#ff6600;color:#0f172a;font-weight:800;text-align:center;font-size:10.5px;white-space:nowrap;padding:4px 12px 4px 5px!important}
   #ppm-root td.pm-act-name{background:#ffffff;color:#0f172a;font-weight:600;text-align:left;font-size:10.5px;white-space:normal;min-width:145px;padding:4px 13px 4px 6px!important}
   #ppm-root td.pm-center{background:#ffffff;color:#0f172a;font-weight:700;text-align:center;font-size:10.5px;white-space:nowrap;padding:4px 12px 4px 5px!important}
@@ -4718,7 +4721,99 @@
   function closePlanPopover() {
     const pop = document.getElementById('ppm-plan-popover');
     if (pop) pop.classList.remove('open');
-    ROOT.querySelectorAll('.pm-cell-editing').forEach(el => el.classList.remove('pm-cell-editing'));
+    ROOT.querySelectorAll('.pm-cell-editing, .pm-cell-drag-selected').forEach(el => {
+      el.classList.remove('pm-cell-editing', 'pm-cell-drag-selected');
+    });
+  }
+
+  function attachTableDragSelect(scrollEl, config) {
+    if (!scrollEl) return;
+    let activeDrag = null;
+    let autoScrollRaf = null;
+    let lastClientX = 0;
+    let lastClientY = 0;
+
+    const stopAutoScroll = () => {
+      if (autoScrollRaf) {
+        cancelAnimationFrame(autoScrollRaf);
+        autoScrollRaf = null;
+      }
+    };
+
+    const updateSelectionAtPoint = (clientX, clientY) => {
+      if (!activeDrag) return;
+      const el = document.elementFromPoint(clientX, clientY);
+      const coord = config.getCellCoords(el);
+      if (coord && coord.group === activeDrag.start.group) {
+        if (coord.rIdx !== activeDrag.start.rIdx || coord.cIdx !== activeDrag.start.cIdx) {
+          activeDrag.moved = true;
+        }
+        activeDrag.end = coord;
+        config.highlightRange(activeDrag.start, activeDrag.end);
+      }
+    };
+
+    const runAutoScroll = () => {
+      if (!activeDrag) return;
+      const rect = scrollEl.getBoundingClientRect();
+      const edge = 36;
+      const step = 14;
+      let dx = 0;
+      let dy = 0;
+      if (lastClientX < rect.left + edge) dx = -step;
+      else if (lastClientX > rect.right - edge) dx = step;
+      if (lastClientY < rect.top + edge) dy = -step;
+      else if (lastClientY > rect.bottom - edge) dy = step;
+      if (dx !== 0 || dy !== 0) {
+        scrollEl.scrollLeft += dx;
+        scrollEl.scrollTop += dy;
+        updateSelectionAtPoint(lastClientX, lastClientY);
+      }
+      autoScrollRaf = requestAnimationFrame(runAutoScroll);
+    };
+
+    scrollEl.addEventListener('mousedown', e => {
+      if (e.button !== 0) return;
+      const coord = config.getCellCoords(e.target);
+      if (!coord) return;
+      const isTouch = Boolean(e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents);
+      if (!isTouch) e.preventDefault();
+      e.stopPropagation();
+
+      closePlanPopover();
+      activeDrag = { start: coord, end: coord, moved: false };
+      lastClientX = e.clientX;
+      lastClientY = e.clientY;
+      config.highlightRange(coord, coord);
+
+      const onMouseMove = mv => {
+        if (!activeDrag) return;
+        lastClientX = mv.clientX;
+        lastClientY = mv.clientY;
+        updateSelectionAtPoint(mv.clientX, mv.clientY);
+      };
+
+      const onMouseUp = () => {
+        document.removeEventListener('mousemove', onMouseMove);
+        document.removeEventListener('mouseup', onMouseUp);
+        stopAutoScroll();
+        if (!activeDrag) return;
+        const { start, end, moved } = activeDrag;
+        activeDrag = null;
+        window._ppmSuppressDocClickUntil = Date.now() + 260;
+        const cells = config.getCellsInRange(start, end);
+        if (cells.length > 0) {
+          config.onComplete(cells, start, end, moved);
+        }
+      };
+
+      document.addEventListener('mousemove', onMouseMove);
+      document.addEventListener('mouseup', onMouseUp);
+      if (!isTouch) {
+        stopAutoScroll();
+        autoScrollRaf = requestAnimationFrame(runAutoScroll);
+      }
+    });
   }
 
   function positionPlanPopover(pop, anchorEl) {
@@ -4745,8 +4840,24 @@
     return pop;
   }
 
-  function openPlanCellDropdown(anchorEl, row, colKey, clickedHour = null, container) {
+  function openPlanCellDropdown(anchorEl, row, colKey, clickedHour = null, container, multiOpts = null) {
     closePlanPopover();
+    const selectedRows = (multiOpts && Array.isArray(multiOpts.selectedRows) && multiOpts.selectedRows.length > 0)
+      ? multiOpts.selectedRows
+      : (row ? [row] : []);
+    const selectedTimeCells = (multiOpts && Array.isArray(multiOpts.selectedTimeCells) && multiOpts.selectedTimeCells.length > 0)
+      ? multiOpts.selectedTimeCells
+      : [];
+    const isMultiRows = selectedRows.length > 1;
+    const isMultiTime = selectedTimeCells.length > 1;
+
+    if (isMultiTime) {
+      selectedTimeCells.forEach(item => item.el?.classList.add('pm-cell-drag-selected'));
+    } else if (isMultiRows) {
+      selectedRows.forEach(rItem => {
+        container.querySelector(`[data-row-id="${rItem.id}"][data-col="${colKey}"]`)?.classList.add('pm-cell-drag-selected');
+      });
+    }
     anchorEl.classList.add('pm-cell-editing');
     const pop = getPlanPopover();
 
@@ -4754,17 +4865,35 @@
       markPlanDirty();
       if (!keepOpen) closePlanPopover();
       renderPlanning(container);
-      if (keepOpen && row) {
-        let sel = `[data-row-id="${row.id}"][data-col="${colKey}"]`;
-        if (colKey === 'time' && clickedHour) sel += `[data-hr="${clickedHour}"]`;
-        container.querySelector(sel)?.classList.add('pm-cell-editing');
+      if (keepOpen && selectedRows.length > 0) {
+        selectedRows.forEach(rItem => {
+          let sel = `[data-row-id="${rItem.id}"][data-col="${colKey}"]`;
+          if (colKey === 'time' && clickedHour) sel += `[data-hr="${clickedHour}"]`;
+          const el = container.querySelector(sel);
+          if (el) el.classList.add(selectedRows.length > 1 ? 'pm-cell-drag-selected' : 'pm-cell-editing');
+        });
       }
     };
 
+    const targetTimeRows = isMultiTime
+      ? Array.from(new Set(selectedTimeCells.map(x => x.row)))
+      : selectedRows;
+
+    const multiSuffix = isMultiRows ? ` (${selectedRows.length} Rows)` : '';
+    const timeTitle = isMultiTime
+      ? (targetTimeRows.length === 1
+        ? `Select Time (${selectedTimeCells.length} Hrs Selected)`
+        : `Select Time (${targetTimeRows.length} Rows • ${selectedTimeCells.length} Cells)`)
+      : (clickedHour ? `Select Time (Hr: ${clickedHour}:00)` : 'Select Scheduled Time');
+
     const titles = {
-      sop: 'Select SOP NO.', activity: 'Select Maintenance Activity', shift: 'Select Shift (Multi-Select)',
-      manpower: 'Select Min. Manpower', category: 'Select Category (Multi-Select)', cycle: 'Select Cycle (Multi-Select)',
-      time: clickedHour ? `Select Time (Hr: ${clickedHour}:00)` : 'Select Scheduled Time',
+      sop: 'Select SOP NO.' + multiSuffix,
+      activity: 'Select Maintenance Activity' + multiSuffix,
+      shift: 'Select Shift (Multi-Select)' + multiSuffix,
+      manpower: 'Select Min. Manpower' + multiSuffix,
+      category: 'Select Category (Multi-Select)' + multiSuffix,
+      cycle: 'Select Cycle (Multi-Select)' + multiSuffix,
+      time: timeTitle,
       period: 'Select Month & Year', sign_prepared: 'Edit Prepared By', sign_checked: 'Edit Checked By', sign_approved: 'Edit Approved By'
     };
 
@@ -4786,7 +4915,7 @@
         <input type="text" class="pm-pop-search" id="pm-pop-search" placeholder="Search SOP No..."/>
         <div style="display:flex;flex-direction:column;gap:4px">${PLAN_COLUMN_OPTIONS.sop.map(s => {
           const tpl = PLAN_SOP_TEMPLATES[s], disp = s || '(Blank — ARP Section)';
-          return `<div class="pm-pop-opt ${(row.sop || '') === s ? 'selected' : ''}" data-opt-val="${esc(s)}" data-search-txt="${esc((disp + ' ' + (tpl ? tpl.activity : '')).toLowerCase())}">
+          return `<div class="pm-pop-opt ${!isMultiRows && (row.sop || '') === s ? 'selected' : ''}" data-opt-val="${esc(s)}" data-search-txt="${esc((disp + ' ' + (tpl ? tpl.activity : '')).toLowerCase())}">
             <div><span>${esc(disp)}</span>${tpl ? `<span class="pm-pop-sub">${esc(tpl.activity)}</span>` : '<span class="pm-pop-sub">No SOP code</span>'}</div>
             ${tpl ? `<button type="button" class="pm-pop-autofill" data-sop-autofill="${esc(s)}">⚡ Auto-Fill</button>` : ''}
           </div>`;
@@ -4795,12 +4924,12 @@
     } else if (colKey === 'activity') {
       bodyHtml = `
         <input type="text" class="pm-pop-search" id="pm-pop-search" placeholder="Search Maintenance Activity..."/>
-        <div style="display:flex;flex-direction:column;gap:4px">${PLAN_COLUMN_OPTIONS.activity.map(act => `<button type="button" class="pm-pop-opt ${row.activity === act ? 'selected' : ''}" data-opt-val="${esc(act)}" data-search-txt="${esc(act.toLowerCase())}"><span>${esc(act)}</span><span>${row.activity === act ? '✓' : ''}</span></button>`).join('')}</div>
+        <div style="display:flex;flex-direction:column;gap:4px">${PLAN_COLUMN_OPTIONS.activity.map(act => `<button type="button" class="pm-pop-opt ${!isMultiRows && row.activity === act ? 'selected' : ''}" data-opt-val="${esc(act)}" data-search-txt="${esc(act.toLowerCase())}"><span>${esc(act)}</span><span>${!isMultiRows && row.activity === act ? '✓' : ''}</span></button>`).join('')}</div>
         <div class="pm-pop-custom"><input type="text" id="pm-custom-val" placeholder="Custom Activity..."/><button type="button" class="plan-btn primary" id="pm-custom-apply">Set</button></div>`;
     } else if (colKey === 'shift' || colKey === 'category') {
       const selectedSet = new Set(parseMultiAmp(row[colKey]));
       bodyHtml = `
-        <div style="font-size:.68rem;font-weight:700;color:#854d0e;margin-bottom:2px">Select one or more options:</div>
+        <div style="font-size:.68rem;font-weight:700;color:#854d0e;margin-bottom:2px">Select one or more options${isMultiRows ? ` (applies to ${selectedRows.length} rows)` : ''}:</div>
         <div style="display:flex;flex-direction:column;gap:5px">
           ${PLAN_COLUMN_OPTIONS[colKey].map(item => {
             const isSel = selectedSet.has(item.val);
@@ -4819,15 +4948,15 @@
         </div>`;
     } else if (colKey === 'manpower') {
       bodyHtml = `
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px">${PLAN_COLUMN_OPTIONS.manpower.map(mp => `<button type="button" class="pm-pop-opt ${String(row.manpower) === mp ? 'selected' : ''}" data-opt-val="${mp}" style="justify-content:center;padding:8px 4px">${mp}</button>`).join('')}</div>
-        <div class="pm-pop-custom"><input type="number" min="1" max="50" id="pm-custom-val" placeholder="Custom..." value="${esc(row.manpower)}"/><button type="button" class="plan-btn primary" id="pm-custom-apply">Set</button></div>`;
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px">${PLAN_COLUMN_OPTIONS.manpower.map(mp => `<button type="button" class="pm-pop-opt ${!isMultiRows && String(row.manpower) === mp ? 'selected' : ''}" data-opt-val="${mp}" style="justify-content:center;padding:8px 4px">${mp}</button>`).join('')}</div>
+        <div class="pm-pop-custom"><input type="number" min="1" max="50" id="pm-custom-val" placeholder="Custom..." value="${isMultiRows ? '' : esc(row.manpower)}"/><button type="button" class="plan-btn primary" id="pm-custom-apply">Set</button></div>`;
     } else if (colKey === 'cycle') {
       const selectedItems = parseMultiAmp(row.cycle);
       const selectedSet = new Set(selectedItems);
       const allCycles = Array.from(new Set([...PLAN_COLUMN_OPTIONS.cycle, ...selectedItems]));
       bodyHtml = `
         <label class="chk" style="padding:5px 7px;background:#fefce8;border:1px solid #fde047;border-radius:6px;margin-bottom:4px"><input type="checkbox" id="pm-cycle-hl-chk" ${row.highlightCycle ? 'checked' : ''}/><span style="color:#713f12;font-weight:800">Highlight Cycle Cell (Yellow)</span></label>
-        <div style="font-size:.68rem;font-weight:700;color:#854d0e;margin-bottom:2px">Select one or more individual cycles:</div>
+        <div style="font-size:.68rem;font-weight:700;color:#854d0e;margin-bottom:2px">Select one or more individual cycles${isMultiRows ? ` (applies to ${selectedRows.length} rows)` : ''}:</div>
         <div class="pm-pop-multi-grid">
           ${allCycles.map(cy => {
             const isSel = selectedSet.has(cy);
@@ -4848,14 +4977,19 @@
       const hrSet = new Set(row.hours || []);
       const isClickedOn = clickedHour && hrSet.has(clickedHour);
       bodyHtml = `
-        ${clickedHour ? `<button type="button" class="plan-btn primary" id="pm-toggle-clicked-hr" style="width:100%;justify-content:center;padding:7px">${isClickedOn ? `✕ Clear Hour ${clickedHour}:00` : `✓ Schedule Hour ${clickedHour}:00 (${PLAN_MORNING_SET.has(clickedHour) ? 'Morning' : 'Night'})`}</button>` : ''}
-        <div style="font-size:.68rem;font-weight:800;color:#15803d;margin-top:4px">MORNING SHIFT (09 – 20) — Tap to toggle</div>
-        <div class="pm-hr-grid">${PLAN_HOURS.slice(0, 12).map(h => `<div class="pm-hr-chip ${hrSet.has(h) ? 'on-m' : ''}" data-hr-chip="${h}">${h}</div>`).join('')}</div>
-        <div style="font-size:.68rem;font-weight:800;color:#1d4ed8;margin-top:2px">NIGHT SHIFT (21 – 08) — Tap to toggle</div>
-        <div class="pm-hr-grid">${PLAN_HOURS.slice(12).map(h => `<div class="pm-hr-chip ${hrSet.has(h) ? 'on-n' : ''}" data-hr-chip="${h}">${h}</div>`).join('')}</div>
+        ${isMultiTime
+          ? `<div style="display:flex;gap:6px">
+              <button type="button" class="plan-btn primary" id="pm-schedule-selected-hrs" style="flex:1;justify-content:center;padding:7px">✓ Schedule (${selectedTimeCells.length})</button>
+              <button type="button" class="plan-btn" id="pm-clear-selected-hrs" style="flex:1;justify-content:center;padding:7px;color:#dc2626;border-color:#fecaca">✕ Clear (${selectedTimeCells.length})</button>
+            </div>`
+          : (clickedHour ? `<button type="button" class="plan-btn primary" id="pm-toggle-clicked-hr" style="width:100%;justify-content:center;padding:7px">${isClickedOn ? `✕ Clear Hour ${clickedHour}:00` : `✓ Schedule Hour ${clickedHour}:00 (${PLAN_MORNING_SET.has(clickedHour) ? 'Morning' : 'Night'})`}</button>` : '')}
+        <div style="font-size:.68rem;font-weight:800;color:#15803d;margin-top:4px">MORNING SHIFT (09 – 20) — Tap to toggle${targetTimeRows.length > 1 ? ` (${targetTimeRows.length} rows)` : ''}</div>
+        <div class="pm-hr-grid">${PLAN_HOURS.slice(0, 12).map(h => `<div class="pm-hr-chip ${!isMultiTime && hrSet.has(h) ? 'on-m' : ''}" data-hr-chip="${h}">${h}</div>`).join('')}</div>
+        <div style="font-size:.68rem;font-weight:800;color:#1d4ed8;margin-top:2px">NIGHT SHIFT (21 – 08) — Tap to toggle${targetTimeRows.length > 1 ? ` (${targetTimeRows.length} rows)` : ''}</div>
+        <div class="pm-hr-grid">${PLAN_HOURS.slice(12).map(h => `<div class="pm-hr-chip ${!isMultiTime && hrSet.has(h) ? 'on-n' : ''}" data-hr-chip="${h}">${h}</div>`).join('')}</div>
         <div style="font-size:.68rem;font-weight:800;color:#713f12;margin-top:4px">PPM - Overall Preset Time Windows</div>
         <div style="display:flex;flex-direction:column;gap:4px">${PLAN_COLUMN_OPTIONS.timePresets.map((pr, idx) => `<button type="button" class="pm-pop-opt" data-time-preset="${idx}"><span>${esc(pr.label)}</span></button>`).join('')}</div>
-        <div style="display:flex;gap:6px;margin-top:4px;padding-top:6px;border-top:1px solid #e5e7eb"><button type="button" class="plan-btn" id="pm-clear-hrs" style="flex:1;justify-content:center;color:#dc2626;border-color:#fecaca">Clear All</button><button type="button" class="plan-btn primary" id="pm-done-hrs" style="flex:1;justify-content:center">Done ✓</button></div>`;
+        <div style="display:flex;gap:6px;margin-top:4px;padding-top:6px;border-top:1px solid #e5e7eb"><button type="button" class="plan-btn" id="pm-clear-hrs" style="flex:1;justify-content:center;color:#dc2626;border-color:#fecaca">${targetTimeRows.length > 1 ? 'Clear Rows' : 'Clear All'}</button><button type="button" class="plan-btn primary" id="pm-done-hrs" style="flex:1;justify-content:center">Done ✓</button></div>`;
     }
 
     pop.innerHTML = `<div class="pm-pop-head"><span class="pm-pop-title">${esc(titles[colKey] || 'Select')}</span><button type="button" class="pm-pop-close" id="pm-pop-close">✕</button></div><div class="pm-pop-body">${bodyHtml}</div>`;
@@ -4882,9 +5016,18 @@
     pop.querySelectorAll('[data-sop-autofill]').forEach(btn => btn.addEventListener('click', e => {
       e.stopPropagation();
       const code = btn.getAttribute('data-sop-autofill'), tpl = PLAN_SOP_TEMPLATES[code];
-      if (tpl) { Object.assign(row, { sop: code, activity: tpl.activity, shift: tpl.shift, manpower: tpl.manpower, category: tpl.category, cycle: tpl.cycle, highlightCycle: tpl.highlightCycle, hours: [...tpl.hours] }); commitAndRefresh(false); }
+      if (tpl) {
+        selectedRows.forEach(rItem => {
+          Object.assign(rItem, { sop: code, activity: tpl.activity, shift: tpl.shift, manpower: tpl.manpower, category: tpl.category, cycle: tpl.cycle, highlightCycle: tpl.highlightCycle, hours: [...tpl.hours] });
+        });
+        commitAndRefresh(false);
+      }
     }));
-    pop.querySelectorAll('[data-opt-val]').forEach(el => el.addEventListener('click', () => { row[colKey] = el.getAttribute('data-opt-val'); commitAndRefresh(false); }));
+    pop.querySelectorAll('[data-opt-val]').forEach(el => el.addEventListener('click', () => {
+      const v = el.getAttribute('data-opt-val');
+      selectedRows.forEach(rItem => { rItem[colKey] = v; });
+      commitAndRefresh(false);
+    }));
 
     const multiOrderMap = {
       shift: PLAN_COLUMN_OPTIONS.shift.map(x => x.val),
@@ -4894,15 +5037,16 @@
     pop.querySelectorAll('[data-multi-val]').forEach(el => el.addEventListener('click', () => {
       const val = el.getAttribute('data-multi-val');
       const set = new Set(parseMultiAmp(row[colKey]));
-      if (set.has(val)) set.delete(val);
-      else set.add(val);
-      row[colKey] = formatMultiAmp(Array.from(set), multiOrderMap[colKey] || []);
-      const isNowSel = set.has(val);
-      el.classList.toggle('selected', isNowSel);
+      const adding = !set.has(val);
+      if (adding) set.add(val);
+      else set.delete(val);
+      const nextVal = formatMultiAmp(Array.from(set), multiOrderMap[colKey] || []);
+      selectedRows.forEach(rItem => { rItem[colKey] = nextVal; });
+      el.classList.toggle('selected', adding);
       const chk = el.querySelector('.pm-pop-chk');
-      if (chk) chk.checked = isNowSel;
+      if (chk) chk.checked = adding;
       const tick = el.lastElementChild;
-      if (tick && tick.tagName === 'SPAN') tick.textContent = isNowSel ? '✓' : '';
+      if (tick && tick.tagName === 'SPAN') tick.textContent = adding ? '✓' : '';
       commitAndRefresh(true);
     }));
     const cmInp = pop.querySelector('#pm-custom-multi-val'), cmBtn = pop.querySelector('#pm-custom-multi-add');
@@ -4912,41 +5056,81 @@
         if (!v) return;
         const set = new Set(parseMultiAmp(row[colKey]));
         parseMultiAmp(v).forEach(part => set.add(part));
-        row[colKey] = formatMultiAmp(Array.from(set), multiOrderMap[colKey] || []);
+        const nextVal = formatMultiAmp(Array.from(set), multiOrderMap[colKey] || []);
+        selectedRows.forEach(rItem => { rItem[colKey] = nextVal; });
         commitAndRefresh(false);
       };
       cmBtn.addEventListener('click', addCustomMulti);
       cmInp.addEventListener('keydown', e => { if (e.key === 'Enter') addCustomMulti(); });
     }
     pop.querySelector('#pm-multi-clear')?.addEventListener('click', () => {
-      row[colKey] = '';
+      selectedRows.forEach(rItem => { rItem[colKey] = ''; });
       commitAndRefresh(false);
     });
     pop.querySelector('#pm-multi-done')?.addEventListener('click', closePlanPopover);
 
-    pop.querySelector('#pm-cycle-hl-chk')?.addEventListener('change', e => { row.highlightCycle = e.target.checked; commitAndRefresh(true); });
+    pop.querySelector('#pm-cycle-hl-chk')?.addEventListener('change', e => {
+      selectedRows.forEach(rItem => { rItem.highlightCycle = e.target.checked; });
+      commitAndRefresh(true);
+    });
     const cInp = pop.querySelector('#pm-custom-val'), cBtn = pop.querySelector('#pm-custom-apply');
     if (cInp && cBtn) {
-      const applyC = () => { const v = cInp.value.trim(); if (v) { row[colKey] = v; commitAndRefresh(false); } };
+      const applyC = () => {
+        const v = cInp.value.trim();
+        if (v) {
+          selectedRows.forEach(rItem => { rItem[colKey] = v; });
+          commitAndRefresh(false);
+        }
+      };
       cBtn.addEventListener('click', applyC);
       cInp.addEventListener('keydown', e => { if (e.key === 'Enter') applyC(); });
     }
+    pop.querySelector('#pm-schedule-selected-hrs')?.addEventListener('click', () => {
+      selectedTimeCells.forEach(({ row: rItem, hr }) => {
+        const set = new Set(rItem.hours || []);
+        set.add(hr);
+        rItem.hours = PLAN_HOURS.filter(h => set.has(h));
+      });
+      commitAndRefresh(false);
+    });
+    pop.querySelector('#pm-clear-selected-hrs')?.addEventListener('click', () => {
+      selectedTimeCells.forEach(({ row: rItem, hr }) => {
+        const set = new Set(rItem.hours || []);
+        set.delete(hr);
+        rItem.hours = PLAN_HOURS.filter(h => set.has(h));
+      });
+      commitAndRefresh(false);
+    });
     pop.querySelector('#pm-toggle-clicked-hr')?.addEventListener('click', () => {
       const set = new Set(row.hours || []);
       if (set.has(clickedHour)) set.delete(clickedHour); else set.add(clickedHour);
       row.hours = PLAN_HOURS.filter(h => set.has(h)); commitAndRefresh(false);
     });
     pop.querySelectorAll('[data-hr-chip]').forEach(chip => chip.addEventListener('click', () => {
-      const h = chip.getAttribute('data-hr-chip'), set = new Set(row.hours || []);
-      if (set.has(h)) { set.delete(h); chip.classList.remove('on-m', 'on-n'); }
-      else { set.add(h); chip.classList.add(PLAN_MORNING_SET.has(h) ? 'on-m' : 'on-n'); }
-      row.hours = PLAN_HOURS.filter(x => set.has(x)); commitAndRefresh(true);
+      const h = chip.getAttribute('data-hr-chip');
+      const set = new Set(row.hours || []);
+      const turningOn = !set.has(h);
+      chip.classList.toggle('on-m', turningOn && PLAN_MORNING_SET.has(h));
+      chip.classList.toggle('on-n', turningOn && !PLAN_MORNING_SET.has(h));
+      targetTimeRows.forEach(rItem => {
+        const rSet = new Set(rItem.hours || []);
+        if (turningOn) rSet.add(h);
+        else rSet.delete(h);
+        rItem.hours = PLAN_HOURS.filter(x => rSet.has(x));
+      });
+      commitAndRefresh(true);
     }));
     pop.querySelectorAll('[data-time-preset]').forEach(btn => btn.addEventListener('click', () => {
       const pr = PLAN_COLUMN_OPTIONS.timePresets[Number(btn.getAttribute('data-time-preset'))];
-      if (pr) { row.hours = [...pr.hours]; commitAndRefresh(false); }
+      if (pr) {
+        targetTimeRows.forEach(rItem => { rItem.hours = [...pr.hours]; });
+        commitAndRefresh(false);
+      }
     }));
-    pop.querySelector('#pm-clear-hrs')?.addEventListener('click', () => { row.hours = []; commitAndRefresh(false); });
+    pop.querySelector('#pm-clear-hrs')?.addEventListener('click', () => {
+      targetTimeRows.forEach(rItem => { rItem.hours = []; });
+      commitAndRefresh(false);
+    });
     pop.querySelector('#pm-done-hrs')?.addEventListener('click', closePlanPopover);
   }
 
@@ -4975,21 +5159,23 @@
     const peakEntry = Object.entries(hourLoad).sort((a, b) => b[1] - a[1])[0];
 
     let tbodyHtml = '';
+    let flatRowIdx = 0;
     PLAN_SECTIONS.forEach(sec => {
       const secRows = filteredRows.filter(r => r.sec === sec.id);
       if (sec.title) {
         tbodyHtml += `<tr class="pm-sec-row"><td colspan="30">${esc(sec.title)}</td><td class="pm-no-export" style="text-align:center;padding:3px!important"><button type="button" class="pm-sec-add" data-add-sec="${sec.id}">+ Row</button></td></tr>`;
       }
       secRows.forEach(r => {
+        const rIdx = flatRowIdx++;
         const hrSet = new Set(r.hours || []);
-        const hrsHtml = PLAN_HOURS.map(h => `<td class="pm-hr-cell ${hrSet.has(h) ? (PLAN_MORNING_SET.has(h) ? 'pm-hr-on-m' : 'pm-hr-on-n') : ''}" data-row-id="${r.id}" data-col="time" data-hr="${h}" title="${esc(r.sop || r.activity)} • Hour ${h}:00 — Click for Time dropdown"></td>`).join('');
+        const hrsHtml = PLAN_HOURS.map((h, hIdx) => `<td class="pm-hr-cell ${hrSet.has(h) ? (PLAN_MORNING_SET.has(h) ? 'pm-hr-on-m' : 'pm-hr-on-n') : ''}" data-row-id="${r.id}" data-ridx="${rIdx}" data-col="time" data-hr="${h}" data-hidx="${hIdx}" title="${esc(r.sop || r.activity)} • Hour ${h}:00 — Click or drag to select"></td>`).join('');
         tbodyHtml += `<tr>
-          <td class="pm-cell pm-sop" data-row-id="${r.id}" data-col="sop" title="Click to select SOP NO.">${r.sop ? esc(r.sop) : '&nbsp;'}<span class="pm-caret">▾</span></td>
-          <td class="pm-cell pm-act-name" data-row-id="${r.id}" data-col="activity" title="Click to select Maintenance Activity">${esc(r.activity || '—')}<span class="pm-caret">▾</span></td>
-          <td class="pm-cell pm-center" data-row-id="${r.id}" data-col="shift" title="Click to select Shift">${esc(r.shift || '—')}<span class="pm-caret">▾</span></td>
-          <td class="pm-cell pm-center" data-row-id="${r.id}" data-col="manpower" title="Click to select Min. Manpower">${esc(r.manpower || '—')}<span class="pm-caret">▾</span></td>
-          <td class="pm-cell pm-center" data-row-id="${r.id}" data-col="category" title="Click to select Category">${esc(r.category || '—')}<span class="pm-caret">▾</span></td>
-          <td class="pm-cell pm-center pm-cycle ${r.highlightCycle ? 'pm-cycle-hl' : ''}" data-row-id="${r.id}" data-col="cycle" title="Click to select Cycle">${esc(r.cycle || '—')}<span class="pm-caret">▾</span></td>
+          <td class="pm-cell pm-sop" data-row-id="${r.id}" data-ridx="${rIdx}" data-col="sop" title="Click or drag to select SOP NO.">${r.sop ? esc(r.sop) : '&nbsp;'}<span class="pm-caret">▾</span></td>
+          <td class="pm-cell pm-act-name" data-row-id="${r.id}" data-ridx="${rIdx}" data-col="activity" title="Click or drag to select Maintenance Activity">${esc(r.activity || '—')}<span class="pm-caret">▾</span></td>
+          <td class="pm-cell pm-center" data-row-id="${r.id}" data-ridx="${rIdx}" data-col="shift" title="Click or drag to select Shift">${esc(r.shift || '—')}<span class="pm-caret">▾</span></td>
+          <td class="pm-cell pm-center" data-row-id="${r.id}" data-ridx="${rIdx}" data-col="manpower" title="Click or drag to select Min. Manpower">${esc(r.manpower || '—')}<span class="pm-caret">▾</span></td>
+          <td class="pm-cell pm-center" data-row-id="${r.id}" data-ridx="${rIdx}" data-col="category" title="Click or drag to select Category">${esc(r.category || '—')}<span class="pm-caret">▾</span></td>
+          <td class="pm-cell pm-center pm-cycle ${r.highlightCycle ? 'pm-cycle-hl' : ''}" data-row-id="${r.id}" data-ridx="${rIdx}" data-col="cycle" title="Click or drag to select Cycle">${esc(r.cycle || '—')}<span class="pm-caret">▾</span></td>
           ${hrsHtml}
           <td class="pm-row-ops pm-no-export"><button type="button" class="pm-op-btn dup" data-dup-row="${r.id}" title="Duplicate row">⧉</button><button type="button" class="pm-op-btn" data-del-row="${r.id}" title="Delete row">✕</button></td>
         </tr>`;
@@ -5002,7 +5188,7 @@
           <div>
             <div class="plan-hero-badge"><span class="plan-live-dot"></span> KLIA T1 • Interactive Planning Mode ${renderPlanSaveStatusBadge()}</div>
             <h2 class="plan-hero-title">BHS Daily PPM Master Schedule Planner</h2>
-            <div class="plan-hero-sub">Click any cell in <b>SOP NO.</b>, <b>Maintenance Activity</b>, <b>Shift</b>, <b>Min. Manpower</b>, <b>Category</b>, <b>Cycle</b>, or <b>Time</b> to select from its dropdown list.</div>
+            <div class="plan-hero-sub">Click or drag across cells in <b>SOP NO.</b>, <b>Maintenance Activity</b>, <b>Shift</b>, <b>Min. Manpower</b>, <b>Category</b>, <b>Cycle</b>, or <b>Time</b> to select from its dropdown list.</div>
           </div>
           <div style="display:flex;gap:7px;flex-wrap:wrap">
             <button type="button" class="plan-btn primary" id="pm-add-top-row">✚ Add Activity Row</button>
@@ -5083,11 +5269,76 @@
 
     bindPlanSubtabs(container);
 
-    container.querySelectorAll('[data-row-id][data-col]').forEach(cell => cell.addEventListener('click', e => {
-      e.stopPropagation();
-      const targetRow = pd.rows.find(x => x.id === cell.getAttribute('data-row-id'));
-      if (targetRow) openPlanCellDropdown(cell, targetRow, cell.getAttribute('data-col'), cell.getAttribute('data-hr') || null, container);
-    }));
+    const overallScrollEl = container.querySelector('.plan-sheet-scroll');
+    attachTableDragSelect(overallScrollEl, {
+      getCellCoords: target => {
+        const td = target?.closest?.('[data-row-id][data-col]');
+        if (!td || !overallScrollEl.contains(td)) return null;
+        const col = td.getAttribute('data-col');
+        const rIdx = Number(td.getAttribute('data-ridx'));
+        if (col === 'time') return { group: 'time', rIdx, cIdx: Number(td.getAttribute('data-hidx')) };
+        return { group: 'col_' + col, rIdx, cIdx: 0 };
+      },
+      getCellsInRange: (start, end) => {
+        const minR = Math.min(start.rIdx, end.rIdx), maxR = Math.max(start.rIdx, end.rIdx);
+        const minC = Math.min(start.cIdx, end.cIdx), maxC = Math.max(start.cIdx, end.cIdx);
+        if (start.group === 'time') {
+          return Array.from(overallScrollEl.querySelectorAll('td[data-col="time"]'))
+            .filter(td => {
+              const r = Number(td.getAttribute('data-ridx'));
+              const h = Number(td.getAttribute('data-hidx'));
+              return r >= minR && r <= maxR && h >= minC && h <= maxC;
+            })
+            .sort((a, b) => Number(a.getAttribute('data-ridx')) - Number(b.getAttribute('data-ridx')) || Number(a.getAttribute('data-hidx')) - Number(b.getAttribute('data-hidx')));
+        }
+        const col = start.group.slice(4);
+        return Array.from(overallScrollEl.querySelectorAll(`td[data-col="${col}"]`))
+          .filter(td => {
+            const r = Number(td.getAttribute('data-ridx'));
+            return r >= minR && r <= maxR;
+          })
+          .sort((a, b) => Number(a.getAttribute('data-ridx')) - Number(b.getAttribute('data-ridx')));
+      },
+      highlightRange: (start, end) => {
+        overallScrollEl.querySelectorAll('.pm-cell-drag-selected').forEach(el => el.classList.remove('pm-cell-drag-selected'));
+        const cells = [];
+        const minR = Math.min(start.rIdx, end.rIdx), maxR = Math.max(start.rIdx, end.rIdx);
+        const minC = Math.min(start.cIdx, end.cIdx), maxC = Math.max(start.cIdx, end.cIdx);
+        if (start.group === 'time') {
+          overallScrollEl.querySelectorAll('td[data-col="time"]').forEach(td => {
+            const r = Number(td.getAttribute('data-ridx'));
+            const h = Number(td.getAttribute('data-hidx'));
+            if (r >= minR && r <= maxR && h >= minC && h <= maxC) cells.push(td);
+          });
+        } else {
+          const col = start.group.slice(4);
+          overallScrollEl.querySelectorAll(`td[data-col="${col}"]`).forEach(td => {
+            const r = Number(td.getAttribute('data-ridx'));
+            if (r >= minR && r <= maxR) cells.push(td);
+          });
+        }
+        cells.forEach(td => td.classList.add('pm-cell-drag-selected'));
+      },
+      onComplete: (cells, start) => {
+        const anchorEl = cells[cells.length - 1];
+        if (start.group === 'time') {
+          const selectedTimeCells = cells
+            .map(c => ({ el: c, row: pd.rows.find(x => x.id === c.getAttribute('data-row-id')), hr: c.getAttribute('data-hr') }))
+            .filter(x => x.row && x.hr);
+          if (selectedTimeCells.length > 0) {
+            openPlanCellDropdown(anchorEl, selectedTimeCells[0].row, 'time', selectedTimeCells[0].hr, container, { selectedTimeCells });
+          }
+        } else {
+          const colKey = start.group.slice(4);
+          const selectedRows = cells
+            .map(c => pd.rows.find(x => x.id === c.getAttribute('data-row-id')))
+            .filter(Boolean);
+          if (selectedRows.length > 0) {
+            openPlanCellDropdown(anchorEl, selectedRows[0], colKey, null, container, { selectedRows });
+          }
+        }
+      }
+    });
     const pBtn = container.querySelector('#pm-period-trigger');
     pBtn?.addEventListener('click', e => { e.stopPropagation(); openPlanCellDropdown(pBtn, null, 'period', null, container); });
     container.querySelectorAll('[data-edit-sign]').forEach(el => el.addEventListener('click', e => {
@@ -5423,6 +5674,14 @@
 
   function openDetailCellDropdown(anchorEl, tabData, tabId, opts, container) {
     closePlanPopover();
+    const { kind, row, colKey, dayNum, dayIdx } = opts;
+    const selectedItems = (Array.isArray(opts.selectedItems) && opts.selectedItems.length > 0)
+      ? opts.selectedItems
+      : (kind === 'dayCell' && row ? [{ el: anchorEl, row, dayNum }] : ((kind === 'workDone' || kind === 'shiftRow') ? [{ el: anchorEl, dayIdx }] : []));
+    const isMulti = selectedItems.length > 1;
+    if (isMulti) {
+      selectedItems.forEach(item => item.el?.classList.add('pm-cell-drag-selected'));
+    }
     anchorEl.classList.add('pm-cell-editing');
     const pop = getPlanPopover();
 
@@ -5433,13 +5692,15 @@
       if (keepOpen) {
         if (opts.kind === 'period') {
           container.querySelector('#pmd-period-trigger')?.classList.add('pm-cell-editing');
-        } else if (opts.kind === 'dayCell' && opts.row) {
-          container.querySelector(`[data-det-kind="dayCell"][data-row-id="${opts.row.id}"][data-day="${opts.dayNum}"]`)?.classList.add('pm-cell-editing');
+        } else if (opts.kind === 'dayCell' && selectedItems.length > 0) {
+          selectedItems.forEach(item => {
+            const el = container.querySelector(`[data-det-kind="dayCell"][data-row-id="${item.row.id}"][data-day="${item.dayNum}"]`);
+            if (el) el.classList.add(isMulti ? 'pm-cell-drag-selected' : 'pm-cell-editing');
+          });
         }
       }
     };
 
-    const { kind, row, colKey, dayNum, dayIdx } = opts;
     const daysCount = getDaysInPlanMonth(tabData.month, tabData.year);
     let title = 'Select Value';
     let bodyHtml = '';
@@ -5534,8 +5795,17 @@
         <div class="pm-pop-custom"><input type="text" id="dp-custom-val" placeholder="Custom value..." value="${options.includes(curVal) ? '' : esc(curVal)}"/><button type="button" class="plan-btn primary" id="dp-custom-apply">Set</button></div>`;
     } else if (kind === 'dayCell') {
       const rowName = row.line || row.sorterName || 'Row';
-      const curVal = (row.days && row.days[dayNum]) || '';
-      title = `${rowName} — Date ${dayNum} ${tabData.month.slice(0,3)}`;
+      const distinctVals = Array.from(new Set(selectedItems.map(x => (x.row.days && x.row.days[x.dayNum]) || '')));
+      const curVal = distinctVals.length === 1 ? distinctVals[0] : '';
+      const uniqueRowNames = Array.from(new Set(selectedItems.map(x => x.row.line || x.row.sorterName || 'Row')));
+      const minD = Math.min(...selectedItems.map(x => x.dayNum));
+      const maxD = Math.max(...selectedItems.map(x => x.dayNum));
+      const monShort = tabData.month.slice(0, 3);
+      title = !isMulti
+        ? `${rowName} — Date ${dayNum} ${monShort}`
+        : (uniqueRowNames.length === 1
+          ? `${uniqueRowNames[0]} — ${selectedItems.length} Dates (${minD}–${maxD} ${monShort})`
+          : `${uniqueRowNames.length} Rows • ${selectedItems.length} Cells (${minD}–${maxD} ${monShort})`);
       const intervalList = getOverallCycleIntervals();
       const statusMarkers = [
         { val: 'P',   label: 'P — Planned',     swatch: '#fde047' },
@@ -5545,7 +5815,7 @@
       ];
       const allKnownVals = new Set([...intervalList, ...statusMarkers.map(m => m.val)]);
       bodyHtml = `
-        <div class="pm-pop-sec-lbl" style="margin-top:0">Interval (PPM Overall Cycle)</div>
+        <div class="pm-pop-sec-lbl" style="margin-top:0">Interval (PPM Overall Cycle)${isMulti ? ` • ${selectedItems.length} Cells` : ''}</div>
         <div class="pm-pop-interval-grid">
           ${intervalList.map(iv => `<button type="button" class="pm-pop-opt pm-pop-interval-btn ${curVal === iv ? 'selected' : ''}" data-dp-set="${esc(iv)}" title="Set interval ${esc(iv)}">
             <span class="pmd-leg-swatch" style="background:${getIntervalSwatchColor(iv)};width:10px;height:10px;flex-shrink:0"></span>
@@ -5559,33 +5829,41 @@
           </button>`).join('')}
         </div>
         <div class="pm-pop-custom"><input type="text" id="dp-custom-val" placeholder="Custom interval / code..." value="${allKnownVals.has(curVal) ? '' : esc(curVal)}"/><button type="button" class="plan-btn primary" id="dp-custom-apply">Set</button></div>
-        ${curVal && curVal !== 'N/A' && curVal !== '✓' && curVal !== 'DONE' && tabData.month === PLAN_COLUMN_OPTIONS.months[new Date().getMonth()] && String(tabData.year) === String(new Date().getFullYear()) && dayNum === new Date().getDate()
+        ${!isMulti && curVal && curVal !== 'N/A' && curVal !== '✓' && curVal !== 'DONE' && tabData.month === PLAN_COLUMN_OPTIONS.months[new Date().getMonth()] && String(tabData.year) === String(new Date().getFullYear()) && dayNum === new Date().getDate()
           ? `<button type="button" class="plan-btn submit" id="dp-open-in-memo" style="width:100%;justify-content:center;margin-top:4px">📝 Create Memo in Memo Details</button>`
           : ''}
         <div class="pm-pop-footer">
-          <button type="button" class="plan-btn" id="dp-clear-cell" style="flex:1;justify-content:center;color:#dc2626;border-color:#fecaca">Clear Cell</button>
-          ${tabId === 'BHS-ME3' ? `<button type="button" class="plan-btn" id="dp-fill-13d" style="flex:1;justify-content:center" title="Mark Planned every 13 days from Date ${dayNum}">↻ Every 13D</button>` : `<button type="button" class="plan-btn" id="dp-clear-row" style="flex:1;justify-content:center">Clear Row</button>`}
+          <button type="button" class="plan-btn" id="dp-clear-cell" style="flex:1;justify-content:center;color:#dc2626;border-color:#fecaca">${isMulti ? `Clear Selected (${selectedItems.length})` : 'Clear Cell'}</button>
+          ${tabId === 'BHS-ME3'
+            ? `<button type="button" class="plan-btn" id="dp-fill-13d" style="flex:1;justify-content:center" title="Mark Planned every 13 days">↻ Every 13D</button>`
+            : (!isMulti ? `<button type="button" class="plan-btn" id="dp-clear-row" style="flex:1;justify-content:center">Clear Row</button>` : '')}
         </div>`;
     } else if (kind === 'workDone') {
-      const curVal = tabData.workDone[dayIdx] || '';
-      title = `WORK DONE — Date ${dayIdx + 1}`;
+      const distinctVals = Array.from(new Set(selectedItems.map(x => tabData.workDone[x.dayIdx] || '')));
+      const curVal = distinctVals.length === 1 ? distinctVals[0] : '';
+      const minD = Math.min(...selectedItems.map(x => x.dayIdx + 1));
+      const maxD = Math.max(...selectedItems.map(x => x.dayIdx + 1));
+      title = isMulti ? `WORK DONE — ${selectedItems.length} Days (${minD}–${maxD})` : `WORK DONE — Date ${dayIdx + 1}`;
       const wdOpts = ['✓', 'DONE', 'PARTIAL', 'PENDING', 'N/A'];
       bodyHtml = `
         <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:5px">
           ${wdOpts.map(o => `<button type="button" class="pm-pop-opt ${curVal === o ? 'selected' : ''}" data-dp-set="${esc(o)}" style="justify-content:center;padding:7px">${esc(o)}</button>`).join('')}
         </div>
         <div class="pm-pop-custom"><input type="text" id="dp-custom-val" placeholder="Custom status..." value="${wdOpts.includes(curVal) ? '' : esc(curVal)}"/><button type="button" class="plan-btn primary" id="dp-custom-apply">Set</button></div>
-        <div class="pm-pop-footer"><button type="button" class="plan-btn" id="dp-clear-cell" style="flex:1;justify-content:center;color:#dc2626;border-color:#fecaca">Clear</button></div>`;
+        <div class="pm-pop-footer"><button type="button" class="plan-btn" id="dp-clear-cell" style="flex:1;justify-content:center;color:#dc2626;border-color:#fecaca">${isMulti ? `Clear (${selectedItems.length})` : 'Clear'}</button></div>`;
     } else if (kind === 'shiftRow') {
-      const curVal = tabData.shift[dayIdx] || '';
-      title = `SHIFT — Date ${dayIdx + 1}`;
+      const distinctVals = Array.from(new Set(selectedItems.map(x => tabData.shift[x.dayIdx] || '')));
+      const curVal = distinctVals.length === 1 ? distinctVals[0] : '';
+      const minD = Math.min(...selectedItems.map(x => x.dayIdx + 1));
+      const maxD = Math.max(...selectedItems.map(x => x.dayIdx + 1));
+      title = isMulti ? `SHIFT — ${selectedItems.length} Days (${minD}–${maxD})` : `SHIFT — Date ${dayIdx + 1}`;
       const shOpts = ['A', 'B', 'C', 'D', 'A/B', 'C/D', 'OH'];
       bodyHtml = `
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px">
           ${shOpts.map(o => `<button type="button" class="pm-pop-opt ${curVal === o ? 'selected' : ''}" data-dp-set="${esc(o)}" style="justify-content:center;padding:7px">${esc(o)}</button>`).join('')}
         </div>
         <div class="pm-pop-footer">
-          <button type="button" class="plan-btn" id="dp-clear-cell" style="flex:1;justify-content:center;color:#dc2626;border-color:#fecaca">Clear</button>
+          <button type="button" class="plan-btn" id="dp-clear-cell" style="flex:1;justify-content:center;color:#dc2626;border-color:#fecaca">${isMulti ? `Clear (${selectedItems.length})` : 'Clear'}</button>
           <button type="button" class="plan-btn primary" id="dp-fill-shift-rot" style="flex:1.4;justify-content:center" title="Auto-fill A-D-C-B rotation across all ${daysCount} days">⚡ Fill A-D-C-B</button>
         </div>`;
     }
@@ -5632,11 +5910,16 @@
       if (kind === 'cycleHeader') tabData.cycleLabel = val;
       else if (kind === 'metaCol') row[colKey] = val;
       else if (kind === 'dayCell') {
-        if (!row.days) row.days = {};
-        if (val === '') delete row.days[dayNum];
-        else row.days[dayNum] = val;
-      } else if (kind === 'workDone') tabData.workDone[dayIdx] = val;
-      else if (kind === 'shiftRow') tabData.shift[dayIdx] = val;
+        selectedItems.forEach(({ row: rItem, dayNum: dNum }) => {
+          if (!rItem.days) rItem.days = {};
+          if (val === '') delete rItem.days[dNum];
+          else rItem.days[dNum] = val;
+        });
+      } else if (kind === 'workDone') {
+        selectedItems.forEach(({ dayIdx: dIdx }) => { tabData.workDone[dIdx] = val; });
+      } else if (kind === 'shiftRow') {
+        selectedItems.forEach(({ dayIdx: dIdx }) => { tabData.shift[dIdx] = val; });
+      }
       commit(false);
     };
 
@@ -5687,9 +5970,11 @@
     });
     pop.querySelector('#dp-clear-row')?.addEventListener('click', () => { row.days = {}; commit(false); });
     pop.querySelector('#dp-fill-13d')?.addEventListener('click', () => {
-      if (!row.days) row.days = {};
-      for (let d = dayNum; d <= daysCount; d += 13) row.days[d] = 'P';
-      for (let d = dayNum - 13; d >= 1; d -= 13) row.days[d] = 'P';
+      selectedItems.forEach(({ row: rItem, dayNum: startD }) => {
+        if (!rItem.days) rItem.days = {};
+        for (let d = startD; d <= daysCount; d += 13) rItem.days[d] = 'P';
+        for (let d = startD - 13; d >= 1; d -= 13) rItem.days[d] = 'P';
+      });
       commit(false);
     });
     pop.querySelector('#dp-fill-shift-rot')?.addEventListener('click', () => {
@@ -5742,9 +6027,9 @@
     };
     const meta = tabMetaMap[tabId];
 
-    const renderDayCells = (r) => monthDates.map(d => {
+    const renderDayCells = (r, rIdx) => monthDates.map(d => {
       const val = (r.days && r.days[d]) || '';
-      return `<td class="pmd-day-cell ${getDetailDayCellClass(val)}" data-det-kind="dayCell" data-row-id="${r.id}" data-day="${d}" title="${esc(r.line || r.sorterName || '')} • Date ${d} — Click to select">${esc(val)}</td>`;
+      return `<td class="pmd-day-cell ${getDetailDayCellClass(val)}" data-det-kind="dayCell" data-row-id="${r.id}" data-ridx="${rIdx}" data-day="${d}" title="${esc(r.line || r.sorterName || '')} • Date ${d} — Click or drag to select">${esc(val)}</td>`;
     }).join('');
 
     const renderFootRows = (labelColspan, leftStickWidth) => `
@@ -5791,11 +6076,11 @@
             </tr>
           </thead>
           <tbody>
-            ${filteredRows.map(r => `<tr>
+            ${filteredRows.map((r, rIdx) => `<tr>
               <td class="pmd-cell pmd-has-caret pmd-stick-1" style="left:0" data-det-kind="metaCol" data-row-id="${r.id}" data-col="line" title="Click to select LINE">${esc(r.line || '—')}<span class="pm-caret">▾</span></td>
               <td class="pmd-cell pmd-has-caret pmd-stick-2 ${r.location === 'SAT' ? 'pmd-loc-sat' : 'pmd-loc-mtb'}" style="left:84px" data-det-kind="metaCol" data-row-id="${r.id}" data-col="location" title="Click to select Location">${esc(r.location || '—')}<span class="pm-caret">▾</span></td>
               <td class="pmd-cell pmd-has-caret pmd-plan-tag pmd-stick-3" style="left:160px" data-det-kind="metaCol" data-row-id="${r.id}" data-col="planType" title="Click to select Type">${esc(r.planType || 'PLAN')}<span class="pm-caret">▾</span></td>
-              ${renderDayCells(r)}
+              ${renderDayCells(r, rIdx)}
               ${opsCell(r)}
             </tr>`).join('')}
             ${renderFootRows(3, 228)}
@@ -5822,7 +6107,7 @@
             ${filteredRows.map((r, idx) => `<tr>
               ${idx === 0 ? `<td rowspan="${spanRows}" class="pmd-side-title pmd-stick-1" style="left:0">Tunnel High Speed<br/>Conveyor Inspection</td>` : ''}
               <td class="pmd-cell pmd-left pmd-stick-2" style="left:136px" data-det-kind="metaCol" data-row-id="${r.id}" data-col="line" title="Click to select Line">${esc(r.line || '—')}<span class="pm-caret">▾</span></td>
-              ${renderDayCells(r)}
+              ${renderDayCells(r, idx)}
               ${opsCell(r)}
             </tr>`).join('')}
             ${renderFootRows(2, 268)}
@@ -5842,10 +6127,10 @@
             <tr>${dateThRow}</tr>
           </thead>
           <tbody>
-            ${filteredRows.map(r => `<tr>
+            ${filteredRows.map((r, rIdx) => `<tr>
               <td class="pmd-cell pmd-left pmd-stick-1" style="left:0" data-det-kind="metaCol" data-row-id="${r.id}" data-col="line" title="Click to select Conveyor Line">${esc(r.line || '—')}<span class="pm-caret">▾</span></td>
               <td class="pmd-cell pmd-has-caret pmd-stick-2 mono-font" style="left:128px" data-det-kind="metaCol" data-row-id="${r.id}" data-col="totalConv" title="Click to select Total Conv.">${r.totalConv ? esc(r.totalConv) : '—'}<span class="pm-caret">▾</span></td>
-              ${renderDayCells(r)}
+              ${renderDayCells(r, rIdx)}
               ${opsCell(r)}
             </tr>`).join('')}
             ${renderFootRows(2, 214)}
@@ -5865,10 +6150,10 @@
             <tr>${dateThRow}</tr>
           </thead>
           <tbody>
-            ${filteredRows.map(r => `<tr>
+            ${filteredRows.map((r, rIdx) => `<tr>
               <td class="pmd-cell pmd-left pmd-stick-1" style="left:0" data-det-kind="metaCol" data-row-id="${r.id}" data-col="line" title="Click to select Conveyor Line">${esc(r.line || '—')}<span class="pm-caret">▾</span></td>
               <td class="pmd-cell pmd-has-caret pmd-stick-2 ${r.clouser === 'MS1' ? 'pmd-cls-ms1' : (r.clouser === 'MS2' ? 'pmd-cls-ms2' : '')}" style="left:132px" data-det-kind="metaCol" data-row-id="${r.id}" data-col="clouser" title="Click to select Closure">${esc(r.clouser || '—')}<span class="pm-caret">▾</span></td>
-              ${renderDayCells(r)}
+              ${renderDayCells(r, rIdx)}
               ${opsCell(r)}
             </tr>`).join('')}
             ${renderFootRows(2, 210)}
@@ -5893,11 +6178,11 @@
             </tr>
           </thead>
           <tbody>
-            ${filteredRows.map(r => `<tr>
+            ${filteredRows.map((r, rIdx) => `<tr>
               <td class="pmd-cell pmd-has-caret pmd-stick-1" style="left:0;background:#fff7ed" data-det-kind="metaCol" data-row-id="${r.id}" data-col="sorterName" title="Click to select Sorter Name">${esc(r.sorterName || '—')}<span class="pm-caret">▾</span></td>
               <td class="pmd-cell pmd-has-caret pmd-stick-2 mono-font" style="left:94px" data-det-kind="metaCol" data-row-id="${r.id}" data-col="carts" title="Click to select No.of Carts">${esc(r.carts || '—')}<span class="pm-caret">▾</span></td>
               <td class="pmd-cell pmd-has-caret pmd-plan-tag pmd-stick-3" style="left:180px" data-det-kind="metaCol" data-row-id="${r.id}" data-col="planType" title="Click to select Type">${esc(r.planType || 'PLAN')}<span class="pm-caret">▾</span></td>
-              ${renderDayCells(r)}
+              ${renderDayCells(r, rIdx)}
               ${opsCell(r)}
             </tr>`).join('')}
             ${renderFootRows(3, 248)}
@@ -5917,10 +6202,10 @@
             <tr>${dateThRow}</tr>
           </thead>
           <tbody>
-            ${filteredRows.map(r => `<tr>
+            ${filteredRows.map((r, rIdx) => `<tr>
               <td class="pmd-cell pmd-left pmd-stick-1" style="left:0" data-det-kind="metaCol" data-row-id="${r.id}" data-col="line" title="Click to select Conveyor Line">${esc(r.line || '—')}<span class="pm-caret">▾</span></td>
               <td class="pmd-cell pmd-has-caret pmd-stick-2 mono-font" style="left:164px;background:#fefce8" data-det-kind="metaCol" data-row-id="${r.id}" data-col="groupId" title="Click to select Group ID">${esc(r.groupId || '—')}<span class="pm-caret">▾</span></td>
-              ${renderDayCells(r)}
+              ${renderDayCells(r, rIdx)}
               ${opsCell(r)}
             </tr>`).join('')}
             ${renderFootRows(2, 250)}
@@ -5940,7 +6225,7 @@
           <div>
             <div class="plan-hero-badge"><span class="plan-live-dot"></span> KLIA T1 • Planning Mode — ${esc(meta.sopBadge)} ${renderPlanSaveStatusBadge()}</div>
             <h2 class="plan-hero-title">${esc(meta.h1)}</h2>
-            <div class="plan-hero-sub">Click any cell (headers, equipment columns, dates <b>1–${daysCount}</b>, <b>WORK DONE</b>, or <b>SHIFT</b>) to select from its dropdown list.</div>
+            <div class="plan-hero-sub">Click or drag across cells (dates <b>1–${daysCount}</b>, <b>WORK DONE</b>, or <b>SHIFT</b>) to select from its dropdown list.</div>
           </div>
           <div style="display:flex;gap:7px;flex-wrap:wrap">
             <button type="button" class="plan-btn primary" id="pmd-add-row">✚ Add Row</button>
@@ -6021,8 +6306,8 @@
     const cycleEl = container.querySelector('#pmd-cycle-trigger');
     cycleEl?.addEventListener('click', e => { e.stopPropagation(); openDetailCellDropdown(cycleEl, td, tabId, { kind: 'cycleHeader' }, container); });
 
-    // Cell dropdown triggers
-    container.querySelectorAll('[data-det-kind]').forEach(cell => {
+    // Single-click dropdown triggers for non-drag header/metadata cells
+    container.querySelectorAll('[data-det-kind="metaCol"], [data-det-kind="cycleDayCell"]').forEach(cell => {
       cell.addEventListener('click', e => {
         e.stopPropagation();
         const kind = cell.getAttribute('data-det-kind');
@@ -6032,10 +6317,95 @@
           kind,
           row: targetRow,
           colKey: cell.getAttribute('data-col') || null,
-          dayNum: cell.getAttribute('data-day') ? Number(cell.getAttribute('data-day')) : null,
+          dayNum: null,
           dayIdx: cell.getAttribute('data-day-idx') !== null ? Number(cell.getAttribute('data-day-idx')) : null
         }, container);
       });
+    });
+
+    // Click & cursor drag multi-selection for date grid, WORK DONE, and SHIFT cells
+    const detScrollEl = container.querySelector('.pm-det-scroll');
+    attachTableDragSelect(detScrollEl, {
+      getCellCoords: target => {
+        const cell = target?.closest?.('[data-det-kind]');
+        if (!cell || !detScrollEl.contains(cell)) return null;
+        const kind = cell.getAttribute('data-det-kind');
+        if (kind === 'dayCell') {
+          return { group: 'dayCell', rIdx: Number(cell.getAttribute('data-ridx')), cIdx: Number(cell.getAttribute('data-day')) };
+        }
+        if (kind === 'workDone' || kind === 'shiftRow') {
+          return { group: kind, rIdx: 0, cIdx: Number(cell.getAttribute('data-day-idx')) };
+        }
+        return null;
+      },
+      getCellsInRange: (start, end) => {
+        const minR = Math.min(start.rIdx, end.rIdx), maxR = Math.max(start.rIdx, end.rIdx);
+        const minC = Math.min(start.cIdx, end.cIdx), maxC = Math.max(start.cIdx, end.cIdx);
+        if (start.group === 'dayCell') {
+          return Array.from(detScrollEl.querySelectorAll('td[data-det-kind="dayCell"]'))
+            .filter(c => {
+              const r = Number(c.getAttribute('data-ridx'));
+              const d = Number(c.getAttribute('data-day'));
+              return r >= minR && r <= maxR && d >= minC && d <= maxC;
+            })
+            .sort((a, b) => Number(a.getAttribute('data-ridx')) - Number(b.getAttribute('data-ridx')) || Number(a.getAttribute('data-day')) - Number(b.getAttribute('data-day')));
+        }
+        return Array.from(detScrollEl.querySelectorAll(`td[data-det-kind="${start.group}"]`))
+          .filter(c => {
+            const idx = Number(c.getAttribute('data-day-idx'));
+            return idx >= minC && idx <= maxC;
+          })
+          .sort((a, b) => Number(a.getAttribute('data-day-idx')) - Number(b.getAttribute('data-day-idx')));
+      },
+      highlightRange: (start, end) => {
+        detScrollEl.querySelectorAll('.pm-cell-drag-selected').forEach(el => el.classList.remove('pm-cell-drag-selected'));
+        const minR = Math.min(start.rIdx, end.rIdx), maxR = Math.max(start.rIdx, end.rIdx);
+        const minC = Math.min(start.cIdx, end.cIdx), maxC = Math.max(start.cIdx, end.cIdx);
+        if (start.group === 'dayCell') {
+          detScrollEl.querySelectorAll('td[data-det-kind="dayCell"]').forEach(c => {
+            const r = Number(c.getAttribute('data-ridx'));
+            const d = Number(c.getAttribute('data-day'));
+            if (r >= minR && r <= maxR && d >= minC && d <= maxC) c.classList.add('pm-cell-drag-selected');
+          });
+        } else {
+          detScrollEl.querySelectorAll(`td[data-det-kind="${start.group}"]`).forEach(c => {
+            const idx = Number(c.getAttribute('data-day-idx'));
+            if (idx >= minC && idx <= maxC) c.classList.add('pm-cell-drag-selected');
+          });
+        }
+      },
+      onComplete: (cells, start) => {
+        const anchorEl = cells[cells.length - 1];
+        if (start.group === 'dayCell') {
+          const selectedItems = cells
+            .map(c => ({
+              el: c,
+              row: td.rows.find(x => x.id === c.getAttribute('data-row-id')),
+              dayNum: Number(c.getAttribute('data-day'))
+            }))
+            .filter(x => x.row);
+          if (selectedItems.length > 0) {
+            openDetailCellDropdown(anchorEl, td, tabId, {
+              kind: 'dayCell',
+              row: selectedItems[0].row,
+              dayNum: selectedItems[0].dayNum,
+              selectedItems
+            }, container);
+          }
+        } else {
+          const selectedItems = cells.map(c => ({
+            el: c,
+            dayIdx: Number(c.getAttribute('data-day-idx'))
+          }));
+          if (selectedItems.length > 0) {
+            openDetailCellDropdown(anchorEl, td, tabId, {
+              kind: start.group,
+              dayIdx: selectedItems[0].dayIdx,
+              selectedItems
+            }, container);
+          }
+        }
+      }
     });
 
     // Add / Duplicate / Delete Row
@@ -6221,6 +6591,7 @@
   }
 
   document.addEventListener('click', () => {
+    if (Date.now() < (window._ppmSuppressDocClickUntil || 0)) return;
     document.querySelectorAll('.dd-menu').forEach(m => m.classList.remove('open'));
     closePlanPopover();
   });
@@ -6572,7 +6943,7 @@
 <script>
 (function initAppUpdater() {
   // Bump APP_VERSION to match version.json and CACHE_NAME in sw.js on every release
-  const APP_VERSION = '1.0.7';
+  const APP_VERSION = '1.0.8';
   let waitingWorker = null;
   let swRegistration = null;
   let reloading = false;
