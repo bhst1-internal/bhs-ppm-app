@@ -103,7 +103,7 @@
   #ppm-root table.list td{font-size:.72rem;color:var(--ink-light);padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
   #ppm-root table.list tr.grp-first td{border-top:1px solid #cbd5e1}
   #ppm-root table.list tr.grp-sub td{border-top:1px dashed #e5e7eb;background:#fcfdff}
-  #ppm-root table.list td.grp-anchor{border-left:3px solid var(--accent);background:#ffffff;vertical-align:top;padding-top:9px}
+  #ppm-root table.list td.grp-anchor{background:#ffffff;vertical-align:top;padding-top:9px}
   #ppm-root table.list td.grp-merged{background:#ffffff;vertical-align:top;padding-top:9px}
   #ppm-root table.list tr:hover td:not(.grp-anchor):not(.grp-merged){background:#f8fafc}
   #ppm-root .unit-count-sub{font-size:.62rem;color:var(--text-sec);font-weight:600;margin-top:2px}
@@ -515,10 +515,32 @@
 
   /* Mobile Polish */
   @media (max-width:720px){
-    #ppm-root .wrap{padding:12px 10px 48px}
-    #ppm-root .form-shell{padding:14px 12px 18px}
+    #ppm-root{overflow-x:clip}
+    #ppm-root .wrap{padding:12px 10px 48px;width:100%;max-width:100%}
+    #ppm-root .topbar{gap:10px;margin-bottom:14px}
+    #ppm-root .brand .t{font-size:1rem;line-height:1.3}
     #ppm-root .tabs{width:100%;justify-content:space-between}
     #ppm-root .tab-btn{flex:1;text-align:center;padding:8px 6px;font-size:.8rem}
+    #ppm-root .form-shell{padding:14px 12px 18px;width:100%;max-width:100%;min-width:0}
+    #ppm-root .sec{padding:12px;width:100%;max-width:100%;min-width:0}
+    #ppm-root .form-toolbar{flex-direction:column;align-items:stretch;gap:10px;width:100%}
+    #ppm-root .form-toolbar .rec-select{width:100%;flex-wrap:wrap;gap:6px 8px}
+    #ppm-root select.recpick,#ppm-root .form-shell select.recpick{flex:1 1 150px;min-width:0;max-width:100%;text-overflow:ellipsis}
+    #ppm-root .toolbar-status-box{flex-wrap:wrap;white-space:normal;max-width:100%}
+    #ppm-root .btn-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;flex-shrink:1}
+    #ppm-root .btn-row .btn{width:100%;min-width:0;padding:9px 8px;font-size:.78rem;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+    #ppm-root .planned-work-row{flex-direction:column;align-items:stretch;gap:8px;width:100%}
+    #ppm-root .planned-work-select-grp{display:flex;flex-direction:column;align-items:stretch;gap:5px;width:100%;min-width:0;flex-shrink:1}
+    #ppm-root select.recpick.planned-pick,#ppm-root .form-shell select.recpick.planned-pick{width:100%;max-width:100%;min-width:0;flex:0 0 auto;text-overflow:ellipsis}
+    #ppm-root .planned-work-banner{flex:1 1 auto;width:100%;max-width:100%}
+    #ppm-root .unit-bar-wrap{padding:9px 10px;min-width:0;max-width:100%}
+    #ppm-root .unit-bar-actions{width:100%}
+    #ppm-root .unit-bar-actions .btn{flex:1 1 auto;text-align:center;justify-content:center}
+    #ppm-root .active-unit-banner{flex-direction:column;align-items:flex-start;gap:4px}
+    #ppm-root .ref-sec-header{flex-direction:column;align-items:stretch;gap:8px}
+    #ppm-root .ref-cleaning-toggle-btn{justify-content:center;width:100%}
+    #ppm-root .ref-img-grid{grid-template-columns:minmax(0,1fr)}
+    #ppm-root .form-shell select{text-overflow:ellipsis}
     #ppm-root input[type=text],#ppm-root input[type=date],#ppm-root input[type=time],
     #ppm-root input[type=number],#ppm-root textarea,#ppm-root select,
     #ppm-root .dd-btn,#ppm-root .dd-search,#ppm-root select.recpick,#ppm-root #ppm-modal-input{font-size:16px}
