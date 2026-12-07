@@ -1,136 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f2937'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-size='22' font-weight='800'%3EPPM%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#1f2937">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>BHS Maintenance : Planned Preventative Maintenance (PPM)</title>
-<meta name="application-name" content="BHS PPM"/>
-<meta name="apple-mobile-web-app-title" content="BHS PPM"/>
-<meta name="apple-mobile-web-app-capable" content="yes"/>
-<meta name="mobile-web-app-capable" content="yes"/>
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
-<meta name="theme-color" content="#1f2937"/>
-<meta name="msapplication-TileColor" content="#1f2937"/>
-<link id="ppm-manifest-link" rel="manifest" href="manifest.json"/>
-<link id="ppm-favicon-svg" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f2937'/%3E%3Crect x='14' y='49' width='36' height='4' rx='2' fill='%232563eb'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-size='21' font-weight='800'%3EPPM%3C/text%3E%3C/svg%3E"/>
-<link id="ppm-favicon-png" rel="icon" type="image/png" sizes="32x32" href=""/>
-<link id="ppm-favicon-192" rel="icon" type="image/png" sizes="192x192" href=""/>
-<link id="ppm-shortcut-icon" rel="shortcut icon" type="image/png" href=""/>
-<link id="ppm-apple-icon" rel="apple-touch-icon" sizes="180x180" href=""/>
-<script>
-(function initMobileAppIcons() {
-  function renderPpmIconPng(size, isMaskable) {
-    try {
-      const canvas = document.createElement('canvas');
-      canvas.width = size;
-      canvas.height = size;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return '';
-
-      // Full-bleed dark slate background (#1f2937) prevents black corners on iOS & Android masks
-      const grad = ctx.createLinearGradient(0, 0, size, size);
-      grad.addColorStop(0, '#1f2937');
-      grad.addColorStop(1, '#111827');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, size, size);
-
-      // Subtle inner frame for standard icons
-      if (!isMaskable) {
-        const inset = Math.round(size * 0.055);
-        const rad = Math.round(size * 0.18);
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
-        ctx.lineWidth = Math.max(2, Math.round(size * 0.014));
-        ctx.beginPath();
-        if (ctx.roundRect) ctx.roundRect(inset, inset, size - inset * 2, size - inset * 2, rad);
-        else ctx.rect(inset, inset, size - inset * 2, size - inset * 2);
-        ctx.stroke();
-      }
-
-      // Safe-zone scaling (maskable icons keep text/accent inside central 60% safe circle)
-      const scale = isMaskable ? 0.72 : 1.0;
-      const centerX = size / 2;
-      const centerY = size / 2;
-
-      // Primary "PPM" label
-      const mainFontSize = Math.round(size * 0.31 * scale);
-      ctx.font = `900 ${mainFontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif`;
-      ctx.fillStyle = '#ffffff';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('PPM', centerX, centerY - Math.round(size * 0.03 * scale));
-
-      // BHS blue accent underline bar
-      const barW = Math.round(size * 0.52 * scale);
-      const barH = Math.max(3, Math.round(size * 0.042 * scale));
-      const barX = Math.round(centerX - barW / 2);
-      const barY = Math.round(centerY + size * 0.165 * scale);
-      ctx.fillStyle = '#2563eb';
-      ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(barX, barY, barW, barH, Math.round(barH / 2));
-      else ctx.rect(barX, barY, barW, barH);
-      ctx.fill();
-
-      // Secondary "BHS T1" caption below accent bar
-      const subFontSize = Math.max(8, Math.round(size * 0.095 * scale));
-      ctx.font = `700 ${subFontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif`;
-      ctx.fillStyle = '#93c5fd';
-      ctx.fillText('BHS T1', centerX, barY + barH + Math.round(size * 0.075 * scale));
-
-      return canvas.toDataURL('image/png');
-    } catch (_) {
-      return '';
-    }
-  }
-
-  try {
-    const png32 = renderPpmIconPng(32, false);
-    const png180 = renderPpmIconPng(180, false);
-    const png192 = renderPpmIconPng(192, false);
-    const png512 = renderPpmIconPng(512, false);
-    const mask192 = renderPpmIconPng(192, true);
-    const mask512 = renderPpmIconPng(512, true);
-
-    if (png32) {
-      const fav32 = document.getElementById('ppm-favicon-png');
-      const shortIcon = document.getElementById('ppm-shortcut-icon');
-      if (fav32) fav32.href = png32;
-      if (shortIcon) shortIcon.href = png32;
-    }
-    if (png192) {
-      const fav192 = document.getElementById('ppm-favicon-192');
-      if (fav192) fav192.href = png192;
-    }
-    if (png180) {
-      const appleIcon = document.getElementById('ppm-apple-icon');
-      if (appleIcon) appleIcon.href = png180;
-    }
-
-    if (png192 && png512 && typeof Blob !== 'undefined' && window.URL && typeof URL.createObjectURL === 'function') {
-      const manifestData = {
-        name: 'BHS Maintenance : Planned Preventative Maintenance (PPM)',
-        short_name: 'BHS PPM',
-        description: 'KLIA T1 Baggage Handling System — Planned Preventative Maintenance (PPM)',
-        start_url: window.location.href,
-        scope: './',
-        display: 'standalone',
-        orientation: 'any',
-        background_color: '#1f2937',
-        theme_color: '#1f2937',
-        icons: [
-          { src: png192, sizes: '192x192', type: 'image/png', purpose: 'any' },
-          { src: png512, sizes: '512x512', type: 'image/png', purpose: 'any' },
-          { src: mask192 || png192, sizes: '192x192', type: 'image/png', purpose: 'maskable' },
-          { src: mask512 || png512, sizes: '512x512', type: 'image/png', purpose: 'maskable' }
-        ]
-      };
-      const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
-      const manifestUrl = URL.createObjectURL(manifestBlob);
-      const manifestLink = document.getElementById('ppm-manifest-link');
-      if (manifestLink) manifestLink.href = manifestUrl;
-    }
-  } catch (_) {}
-})();
-</script>
 <style>
   /* ==================== CORE DESIGN TOKENS & LAYOUT ==================== */
   #ppm-root,#ppm-root *{box-sizing:border-box}
