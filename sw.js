@@ -1,96 +1,84 @@
-// BHS Maintenance PPM Dashboard — Service Worker
-// Bump CACHE_NAME alongside APP_VERSION (index.html) and version.json on every release.
-const CACHE_NAME = 'bhs-ppm-v1.0.8';
-const APP_SHELL_ASSETS = [
+// Bump CACHE_NAME every time you deploy an updated index.html
+const CACHE_NAME = 'bhs-ppm-v1.0.2';
+const CORE_ASSETS = [
   './',
-  './index.html',
+  './index.html'
+];
+const OPTIONAL_ASSETS = [
   './manifest.json',
-  './apple-touch-icon.png'
+  './icon-192.png'
+  'https://cdn.jsdelivr.net/npm/chart.js/dist/chart.umd.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'
 ];
 
-// Install: pre-cache core shell files gracefully (optional assets won't block install)
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) =>
-      Promise.allSettled(
-        APP_SHELL_ASSETS.map((url) =>
-          fetch(new Request(url, { cache: 'reload' }))
-            .then((res) => (res && res.ok ? cache.put(url, res) : null))
-            .catch(() => null)
+    caches.open(CACHE_NAME).then(async (cache) => {
+      // Force fresh network fetches during install so HTTP cache cannot serve a stale index.html
+      await Promise.all(
+        CORE_ASSETS.map((url) =>
+          cache.add(new Request(url, { cache: 'reload' }))
         )
-      )
-    )
+      );
+      await Promise.all(
+        OPTIONAL_ASSETS.map((url) =>
+          cache.add(new Request(url, { cache: 'reload' })).catch(() => {})
+        )
+      );
+    })
   );
+  // Intentionally do NOT call self.skipWaiting() automatically so index.html can prompt the user first
 });
 
-// Activate: remove old versioned caches and claim open tabs immediately
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key.startsWith('bhs-ppm-') && key !== CACHE_NAME)
-          .map((oldKey) => caches.delete(oldKey))
+    caches.keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => key.startsWith('bhs-ppm-') && key !== CACHE_NAME)
+            .map((key) => caches.delete(key))
+        )
       )
-    ).then(() => self.clients.claim())
+      .then(() => self.clients.claim())
   );
 });
 
-// Listen for "Update Now" trigger from index.html
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
   }
 });
 
-// Fetch strategy:
-// - Never intercept Google Apps Script / Drive sync requests or version.json checks
-// - Network-First for HTML navigations so fresh GitHub Pages releases load promptly
-// - Stale-While-Revalidate / Cache-First fallback for static & CDN assets when offline
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  if (req.method !== 'GET') return;
+  const url = req.url;
 
-  const url = new URL(req.url);
-
-  // Bypass service worker cache for Google Sheets/Drive API & live version checks
+  // Never intercept non-GET requests, Google Apps Script, Drive images, or version.json
   if (
-    url.hostname.includes('script.google.com') ||
-    url.hostname.includes('googleusercontent.com') ||
-    url.pathname.endsWith('/version.json')
+    req.method !== 'GET' ||
+    url.includes('script.google.com') ||
+    url.includes('googleusercontent.com') ||
+    url.includes('version.json')
   ) {
     return;
   }
 
-  // Network-first for HTML pages / app shell navigations
-  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
-    event.respondWith(
-      fetch(req)
-        .then((networkRes) => {
-          if (networkRes && networkRes.ok) {
-            const clone = networkRes.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', clone)).catch(() => {});
-          }
-          return networkRes;
-        })
-        .catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html')))
-    );
+  // Only handle same-origin app shell assets in the cache
+  if (!url.startsWith(self.location.origin)) {
     return;
   }
 
-  // Cache-first with background refresh for static assets & Chart.js / html2canvas CDNs
   event.respondWith(
     caches.match(req).then((cached) => {
-      const networkFetch = fetch(req)
-        .then((networkRes) => {
-          if (networkRes && (networkRes.ok || networkRes.type === 'opaque')) {
-            const clone = networkRes.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
-          }
-          return networkRes;
-        })
-        .catch(() => cached);
-      return cached || networkFetch;
+      if (cached) return cached;
+      return fetch(req).then((networkRes) => {
+        if (networkRes && networkRes.ok && networkRes.type === 'basic') {
+          const clone = networkRes.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
+        }
+        return networkRes;
+      });
     })
   );
 });
