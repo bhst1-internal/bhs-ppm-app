@@ -255,20 +255,17 @@
   #ppm-root .ng-res-btn.stopped.active{background:#dc2626;border-color:#b91c1c;color:#ffffff;box-shadow:0 2px 6px rgba(220,38,38,.25)}
   #ppm-root .ng-res-grid.err{padding:3px;border-radius:9px;border:1.5px solid #dc2626;background:#fef2f2}
   #ppm-root .patrol-res-wrap{display:flex;flex-direction:column;gap:10px}
-  #ppm-root .patrol-res-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-  @media (max-width:860px){#ppm-root .patrol-res-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  #ppm-root .patrol-res-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
   @media (max-width:520px){#ppm-root .patrol-res-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
   #ppm-root .patrol-res-kpi{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#f8fafc;display:flex;flex-direction:column;gap:2px}
   #ppm-root .patrol-res-kpi.ok{background:#ecfdf5;border-color:#a7f3d0}
-  #ppm-root .patrol-res-kpi.normal{background:#eff6ff;border-color:#bfdbfe}
-  #ppm-root .patrol-res-kpi.force{background:#fffbeb;border-color:#fde68a}
-  #ppm-root .patrol-res-kpi.stopped{background:#fef2f2;border-color:#fecaca}
+  #ppm-root .patrol-res-kpi.ng{background:#fef2f2;border-color:#fecaca}
   #ppm-root .patrol-res-kpi-lbl{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#475569}
+  #ppm-root .patrol-res-kpi.ok .patrol-res-kpi-lbl{color:#065f46}
+  #ppm-root .patrol-res-kpi.ng .patrol-res-kpi-lbl{color:#991b1b}
   #ppm-root .patrol-res-kpi-val{font-size:1.15rem;font-weight:800;color:#0f172a;line-height:1.15;font-family:ui-monospace,monospace}
   #ppm-root .patrol-res-kpi.ok .patrol-res-kpi-val{color:#047857}
-  #ppm-root .patrol-res-kpi.normal .patrol-res-kpi-val{color:#1d4ed8}
-  #ppm-root .patrol-res-kpi.force .patrol-res-kpi-val{color:#b45309}
-  #ppm-root .patrol-res-kpi.stopped .patrol-res-kpi-val{color:#b91c1c}
+  #ppm-root .patrol-res-kpi.ng .patrol-res-kpi-val{color:#b91c1c}
   #ppm-root .patrol-res-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;padding:9px 12px;border-radius:8px;background:#f8fafc;border:1px solid var(--line);font-size:.75rem;color:var(--ink-light)}
   @media (max-width:720px){#ppm-root .patrol-res-meta{grid-template-columns:1fr}}
   #ppm-root .patrol-res-meta-item{display:flex;gap:6px;align-items:baseline;min-width:0}
@@ -3135,18 +3132,24 @@
             <span class="patrol-res-kpi-lbl">Tested OK</span>
             <span class="patrol-res-kpi-val">${okUnits.length}</span>
           </div>
-          <div class="patrol-res-kpi normal">
-            <span class="patrol-res-kpi-lbl">NG • Normal Run</span>
-            <span class="patrol-res-kpi-val">${normalRunCount}</span>
-          </div>
-          <div class="patrol-res-kpi force">
-            <span class="patrol-res-kpi-lbl">NG • Force Run</span>
-            <span class="patrol-res-kpi-val">${forceRunCount}</span>
-          </div>
-          <div class="patrol-res-kpi stopped">
-            <span class="patrol-res-kpi-lbl">NG • Stopped</span>
-            <span class="patrol-res-kpi-val">${stoppedCount}</span>
-          </div>
+          ${(() => {
+            const recordedNgTypes = [
+              { label: 'NG • Normal Run', count: normalRunCount },
+              { label: 'NG • Force Run',  count: forceRunCount },
+              { label: 'NG • Stopped',    count: stoppedCount }
+            ].filter(item => item.count > 0);
+            if (recordedNgTypes.length === 0) {
+              return `<div class="patrol-res-kpi ng">
+                <span class="patrol-res-kpi-lbl">NG</span>
+                <span class="patrol-res-kpi-val">${ngUnits.length}</span>
+              </div>`;
+            }
+            return recordedNgTypes.map(item => `
+              <div class="patrol-res-kpi ng">
+                <span class="patrol-res-kpi-lbl">${esc(item.label)}</span>
+                <span class="patrol-res-kpi-val">${item.count}</span>
+              </div>`).join('');
+          })()}
         </div>
         <div class="patrol-res-meta">
           <div class="patrol-res-meta-item"><span class="patrol-res-meta-lbl">Line / Scope:</span><span class="patrol-res-meta-val">${esc(rangeTxt)}</span></div>
