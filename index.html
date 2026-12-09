@@ -181,18 +181,72 @@
   /* Multi-Unit Bar & Reference Photos */
   #ppm-root .unit-bar-wrap{margin-top:12px;padding:10px 12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:9px}
   #ppm-root .unit-bar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-  #ppm-root .unit-bar-title{font-size:.74rem;font-weight:800;color:#1e293b}
-  #ppm-root .unit-bar-actions{display:flex;gap:6px;flex-wrap:wrap}
-  #ppm-root .unit-pills{display:flex;flex-direction:column;gap:5px;max-height:230px;overflow-y:auto;margin-bottom:10px;padding:4px;background:#ffffff;border:1px solid #cbd5e1;border-radius:8px}
-  #ppm-root .unit-pill{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:6px 10px;border-radius:6px;border:1px solid #e2e8f0;background:#f8fafc;color:var(--ink);font-size:.75rem;font-weight:700;cursor:pointer;transition:all .15s;text-align:left}
-  #ppm-root .unit-pill:hover:not(.active){background:#eff6ff;border-color:#93c5fd}
-  #ppm-root .unit-pill.active{background:var(--accent);border-color:var(--accent);color:#ffffff;box-shadow:0 2px 6px rgba(37,99,235,.25)}
-  #ppm-root .unit-pill.done:not(.active){background:#ecfdf5;border-color:#6ee7b7;color:#065f46}
-  #ppm-root .unit-pill-main{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
-  #ppm-root .unit-pill-no{white-space:nowrap;flex-shrink:0}
-  #ppm-root .unit-pill-desc{font-size:.69rem;font-weight:600;opacity:.78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #ppm-root .unit-pill .u-rm{border:none;background:transparent;color:inherit;font-weight:900;font-size:.88rem;cursor:pointer;padding:0 4px;opacity:.75;line-height:1;flex-shrink:0}
-  #ppm-root .unit-pill .u-rm:hover{opacity:1}
+  #ppm-root .unit-bar-title{font-size:.74rem;font-weight:400;color:#1e293b}
+  #ppm-root .unit-bar-count{font-weight:800;color:#0f172a}
+  #ppm-root .unit-list-box{background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden}
+  #ppm-root .unit-list-header{display:grid;grid-template-columns:minmax(96px,1.15fr) minmax(125px,1.4fr) minmax(140px,1.55fr) 92px 24px;align-items:center;gap:6px;padding:6px 8px;background:#e2e8f0;border-bottom:1px solid #cbd5e1;font-size:.67rem;font-weight:400;text-transform:uppercase;letter-spacing:.04em;color:#1e293b}
+  #ppm-root .unit-hdr-btn{border:none;background:transparent;color:#1e293b;font-family:inherit;font-size:.67rem;font-weight:400;text-transform:uppercase;letter-spacing:.04em;padding:3px 5px;border-radius:5px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-width:0;text-align:left;transition:background .12s,color .12s}
+  #ppm-root .unit-hdr-btn:hover{background:#cbd5e1;color:#0f172a}
+  #ppm-root .unit-hdr-btn.center{justify-content:center;width:100%}
+  #ppm-root .unit-hdr-btn span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #ppm-root .unit-hdr-btn .uh-caret{font-size:.55rem;opacity:.75;flex-shrink:0}
+  #ppm-root .unit-pills{display:flex;flex-direction:column;gap:5px;max-height:290px;overflow-y:auto;padding:6px;background:#ffffff}
+  #ppm-root .unit-pill{display:grid;grid-template-columns:minmax(96px,1.15fr) minmax(125px,1.4fr) minmax(140px,1.55fr) 92px 24px;align-items:center;gap:6px;width:100%;padding:6px 8px;border-radius:7px;border:1px solid #e2e8f0;background:#f8fafc;color:var(--ink);font-size:.74rem;font-weight:700;cursor:pointer;transition:all .15s;text-align:left}
+  #ppm-root .unit-pill:not(.cond-ok):not(.cond-ng):hover{background:#f1f5f9;border-color:#cbd5e1}
+  #ppm-root .unit-pill.active{background:#f1f5f9;border-color:#94a3b8;box-shadow:inset 3px 0 0 #475569,0 1px 3px rgba(15,23,42,.08)}
+  #ppm-root .unit-pill.cond-ok{background:#ecfdf5;border-color:#6ee7b7}
+  #ppm-root .unit-pill.cond-ok:hover{background:#d1fae5;border-color:#34d399}
+  #ppm-root .unit-pill.cond-ng{background:#fef2f2;border-color:#fca5a5}
+  #ppm-root .unit-pill.cond-ng:hover{background:#fee2e2;border-color:#f87171}
+  #ppm-root .unit-col-no{display:flex;flex-direction:column;min-width:0}
+  #ppm-root .unit-pill-no{font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
+  #ppm-root .unit-pill.active .unit-pill-no{color:var(--ink)}
+  #ppm-root .unit-pill-desc{font-size:.64rem;font-weight:600;color:var(--text-sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+  #ppm-root .unit-inline-no-inp{width:100%;min-width:0;padding:4px 6px!important;min-height:28px!important;font-size:.73rem!important;font-weight:700;border:1px solid #cbd5e1;border-radius:6px;background:#ffffff}
+  #ppm-root .unit-row-dd-btn{width:100%;min-width:0;min-height:29px;padding:4px 7px;border:1px solid #cbd5e1;border-radius:6px;background:#ffffff;color:var(--ink);font-size:.71rem;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:4px;text-align:left}
+  #ppm-root .unit-row-dd-btn:hover{border-color:var(--accent);background:#f8fafc}
+  #ppm-root .unit-row-dd-btn.empty{color:#9ca3af}
+  #ppm-root .unit-row-dd-btn.err-highlight{border-color:var(--crit)!important;background:#fef2f2!important}
+  #ppm-root .unit-row-dd-txt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #ppm-root .unit-row-dd-caret{font-size:.52rem;color:var(--line-dark);flex-shrink:0}
+  #ppm-root .unit-cond-grp{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:100%}
+  #ppm-root .unit-cond-grp.err-highlight{border-radius:6px;padding:1px;background:#fef2f2;box-shadow:0 0 0 1px var(--crit)}
+  #ppm-root .unit-cond-btn{border:1px solid #cbd5e1;background:#ffffff;color:#475569;border-radius:5px;padding:4px 2px;font-size:.68rem;font-weight:800;cursor:pointer;text-align:center;line-height:1.1;transition:all .12s}
+  #ppm-root .unit-cond-btn:hover{background:#f1f5f9}
+  #ppm-root .unit-cond-btn.ok.active{background:#059669;border-color:#047857;color:#ffffff}
+  #ppm-root .unit-cond-btn.ng.active{background:#dc2626;border-color:#b91c1c;color:#ffffff}
+  #ppm-root .unit-pill .u-rm{border:none;background:transparent;color:#64748b;font-weight:900;font-size:.9rem;cursor:pointer;padding:2px 4px;opacity:.78;line-height:1;flex-shrink:0;text-align:center}
+  #ppm-root .unit-pill .u-rm:hover{opacity:1;color:var(--crit)}
+  #ppm-root #ppm-unit-row-popover{position:fixed;z-index:99996;min-width:190px;max-width:260px;background:#ffffff;border:1.5px solid var(--accent);border-radius:9px;box-shadow:0 12px 28px rgba(15,23,42,.22);padding:8px;display:none;flex-direction:column;gap:6px;animation:ppmFadeIn .12s ease}
+  #ppm-root #ppm-unit-row-popover.open{display:flex}
+  #ppm-root .urp-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding-bottom:5px;border-bottom:1px solid var(--line);font-size:.69rem;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+  #ppm-root .urp-close{border:none;background:transparent;color:var(--text-sec);font-weight:900;font-size:.8rem;cursor:pointer;padding:0 3px;line-height:1}
+  #ppm-root .urp-sub{font-size:.66rem;color:var(--text-sec);font-weight:600;line-height:1.3}
+  #ppm-root .urp-cond-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:2px}
+  #ppm-root .urp-cond-opt{border:1.5px solid #cbd5e1;background:#f8fafc;color:#1e293b;border-radius:7px;padding:8px 6px;font-size:.78rem;font-weight:800;cursor:pointer;text-align:center;transition:all .12s}
+  #ppm-root .urp-cond-opt.ok:hover,#ppm-root .urp-cond-opt.ok.active{background:#059669;border-color:#047857;color:#ffffff}
+  #ppm-root .urp-cond-opt.ng:hover,#ppm-root .urp-cond-opt.ng.active{background:#dc2626;border-color:#b91c1c;color:#ffffff}
+  #ppm-root .urp-bulk-actions{display:flex;gap:5px;padding-top:5px;border-top:1px dashed var(--line)}
+  #ppm-root .urp-mini-btn{flex:1;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;border-radius:5px;padding:4px 6px;font-size:.66rem;font-weight:700;cursor:pointer;text-align:center}
+  #ppm-root .urp-mini-btn:hover{background:#e2e8f0}
+  #ppm-root .ng-modal-unit-tag{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:6px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:.75rem;font-weight:700;margin-bottom:10px}
+  #ppm-root .ng-modal-lbl{display:block;font-size:.76rem;font-weight:700;color:#1e293b;margin-bottom:5px}
+  #ppm-root .ng-modal-textarea{width:100%;min-height:84px;padding:8px 10px;border:1.5px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:.82rem;color:var(--ink);background:#f8fafc;resize:vertical;transition:border-color .15s,background .15s}
+  #ppm-root .ng-modal-textarea:focus{outline:none;border-color:#dc2626;background:#ffffff}
+  #ppm-root .ng-modal-textarea.err{border-color:#dc2626!important;background:#fef2f2!important}
+  #ppm-root .ng-modal-err{font-size:.72rem;font-weight:700;color:#dc2626;margin-top:4px;display:none}
+  #ppm-root .ng-modal-err.visible{display:block}
+  #ppm-root .ng-acm-box{display:flex;align-items:center;gap:8px;margin-top:11px;padding:9px 11px;border-radius:8px;border:1.5px solid #cbd5e1;background:#f8fafc;cursor:pointer;user-select:none;transition:all .15s}
+  #ppm-root .ng-acm-box:hover{border-color:#94a3b8;background:#f1f5f9}
+  #ppm-root .ng-acm-box.checked{border-color:#dc2626;background:#fef2f2}
+  #ppm-root .ng-acm-box input[type="checkbox"]{width:16px;height:16px;accent-color:#dc2626;cursor:pointer;margin:0}
+  #ppm-root .ng-acm-box-txt{display:flex;flex-direction:column;gap:1px}
+  #ppm-root .ng-acm-box-title{font-size:.8rem;font-weight:700;color:#1e293b}
+  #ppm-root .ng-acm-box-sub{font-size:.69rem;color:#64748b;font-weight:500}
+  #ppm-root .ng-rem-card{border:1px solid #fecaca;background:#fffafa;border-radius:8px;padding:10px 12px;margin-bottom:10px}
+  #ppm-root .ng-rem-card:last-child{margin-bottom:0}
+  #ppm-root .ng-rem-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-bottom:7px;margin-bottom:9px;border-bottom:1px dashed #fecaca}
+  #ppm-root .ng-rem-badge{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:6px;background:#fee2e2;border:1px solid #fca5a5;color:#b91c1c;font-size:.73rem;font-weight:700}
   #ppm-root .active-unit-banner{font-size:.72rem;font-weight:700;color:#1e40af;background:#eff6ff;border:1px solid #bfdbfe;border-radius:7px;padding:6px 10px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
   #ppm-root .ref-sec-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
   #ppm-root .ref-sec-header .sec-title{font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);margin:0}
@@ -538,9 +592,12 @@
     #ppm-root .planned-work-select-grp{display:flex;flex-direction:column;align-items:stretch;gap:5px;width:100%;min-width:0;flex-shrink:1}
     #ppm-root select.recpick.planned-pick,#ppm-root .form-shell select.recpick.planned-pick{width:100%;max-width:100%;min-width:0;flex:0 0 auto;text-overflow:ellipsis}
     #ppm-root .planned-work-banner{flex:1 1 auto;width:100%;max-width:100%}
-    #ppm-root .unit-bar-wrap{padding:9px 10px;min-width:0;max-width:100%}
-    #ppm-root .unit-bar-actions{width:100%}
-    #ppm-root .unit-bar-actions .btn{flex:1 1 auto;text-align:center;justify-content:center}
+    #ppm-root .unit-bar-wrap{padding:8px 8px;min-width:0;max-width:100%}
+    #ppm-root .unit-list-header,#ppm-root .unit-pill{grid-template-columns:56px minmax(0,1fr) minmax(0,1fr) 72px 20px;gap:4px;padding:6px 5px}
+    #ppm-root .unit-list-header,#ppm-root .unit-hdr-btn{font-size:.6rem;letter-spacing:.02em}
+    #ppm-root .unit-hdr-btn{padding:2px 3px}
+    #ppm-root .unit-row-dd-btn{padding:4px 5px;font-size:.68rem}
+    #ppm-root .unit-cond-btn{padding:4px 1px;font-size:.64rem}
     #ppm-root .active-unit-banner{flex-direction:column;align-items:flex-start;gap:4px}
     #ppm-root .ref-sec-header{flex-direction:column;align-items:stretch;gap:8px}
     #ppm-root .ref-cleaning-toggle-btn{justify-content:center;width:100%}
@@ -761,7 +818,7 @@
       cleaningImage: '', cleaningImageDate: '', cleaningImageTime: '', showCleaningBox: false,
       afterImage: '', afterImageDate: '', afterImageTime: '',
       me3RefExpanded: false,
-      inspectionMethod: '', taskPerformed: '', reasonDetail: '',
+      inspectionMethod: '', taskPerformed: '', condition: '', reasonDetail: '',
       resultCat: '', paramSpeed: '', paramTemp: '', paramCurrent: '', paramVoltage: '', resultDetail: ''
     };
   }
@@ -852,7 +909,11 @@
     r.cleaningImage = first.cleaningImage || ''; r.cleaningImageDate = first.cleaningImageDate || ''; r.cleaningImageTime = first.cleaningImageTime || '';
     r.inspectionMethod = Array.from(new Set(units.flatMap(u => parseMultiList(u.inspectionMethod)))).join(', ');
     r.taskPerformed = Array.from(new Set(units.flatMap(u => parseMultiList(u.taskPerformed)))).join(', ');
-    r.reasonDetail = first.reasonDetail || ''; r.resultCat = first.resultCat || '';
+    const ngRemarkParts = units
+      .filter(u => u.condition === 'NG' && checkReq(u.reasonDetail))
+      .map(u => units.length > 1 && checkReq(u.equipNo) ? `[${u.equipNo}] ${String(u.reasonDetail).trim()}` : String(u.reasonDetail).trim());
+    r.reasonDetail = ngRemarkParts.length ? ngRemarkParts.join('; ') : (first.reasonDetail || '');
+    r.resultCat = first.resultCat || '';
     r.paramSpeed = first.paramSpeed || ''; r.paramTemp = first.paramTemp || '';
     r.paramCurrent = first.paramCurrent || ''; r.paramVoltage = first.paramVoltage || ''; r.resultDetail = first.resultDetail || '';
   }
@@ -891,8 +952,8 @@
 
   function getStatus(r) {
     const units = normalizeRecord(r).units;
-    const allUnitsComplete = units.every(u => parseMultiList(u.inspectionMethod).length > 0 && parseMultiList(u.taskPerformed).length > 0 && checkReq(u.resultCat));
-    const anyUnitProgress = units.some(u => parseMultiList(u.taskPerformed).length > 0 || checkReq(u.resultCat) || checkReq(u.afterImage));
+    const allUnitsComplete = units.every(u => parseMultiList(u.inspectionMethod).length > 0 && parseMultiList(u.taskPerformed).length > 0 && (checkReq(u.condition) || checkReq(u.resultCat)));
+    const anyUnitProgress = units.some(u => parseMultiList(u.inspectionMethod).length > 0 || parseMultiList(u.taskPerformed).length > 0 || checkReq(u.condition) || checkReq(u.resultCat) || checkReq(u.afterImage));
     const doneValid = parseMultiList(r.doneByName).length > 0;
     const checkValid = (r.checkByName || '').trim().length >= 3;
     const confirmValid = checkReq(r.confirmedByName);
@@ -913,9 +974,9 @@
       const miss = [];
       if (parseMultiList(u.inspectionMethod).length === 0) miss.push('Inspection Method');
       if (parseMultiList(u.taskPerformed).length === 0) miss.push('Task Performed');
-      if (!checkReq(u.resultCat)) miss.push('Result');
+      if (!checkReq(u.condition) && !checkReq(u.resultCat)) miss.push('Condition (OK/NG)');
       if (miss.length > 0) {
-        const label = u.equipNo ? `No. ${u.equipNo}` : `Unit ${idx + 1}`;
+        const label = u.equipNo ? `${u.equipNo}` : `Unit ${idx + 1}`;
         pending.push(multi ? `${label}: ${miss.join(', ')}` : miss.join(', '));
       }
     });
@@ -2779,8 +2840,15 @@
 
   // ==================== MEMO DETAILS TAB ====================
   function isUnitComplete(u) {
-    return checkReq(u.equipNo) && Object.keys(CATS2).some(k => u.cat2 && u.cat2[k]) &&
-           parseMultiList(u.inspectionMethod).length > 0 && parseMultiList(u.taskPerformed).length > 0 && checkReq(u.resultCat);
+    return checkReq(u.equipNo) &&
+           parseMultiList(u.inspectionMethod).length > 0 &&
+           parseMultiList(u.taskPerformed).length > 0 &&
+           checkReq(u.condition);
+  }
+
+  function closeUnitRowPopover() {
+    const pop = document.getElementById('ppm-unit-row-popover');
+    if (pop) pop.classList.remove('open');
   }
 
   function suggestNextEquipNo(r) {
@@ -3125,17 +3193,40 @@
     if (!ig || (ig.toUpperCase().startsWith('VENDOR') && ig.trim().toUpperCase() === 'VENDOR')) {
       container.querySelectorAll('[data-calc-group="issuedGroup"]').forEach(el => el.classList.add('err-highlight'));
     }
-    if (!checkReq(u.equipNo)) container.querySelector('[data-unit-field="equipNo"]')?.classList.add('err-highlight');
-    if (!checkReq(u.conveyorItem)) container.querySelector('[data-unit-field="conveyorItem"]')?.classList.add('err-highlight');
+    r.units.forEach((unitItem, idx) => {
+      if (!checkReq(unitItem.equipNo)) {
+        container.querySelector(`[data-inline-no="${idx}"]`)?.classList.add('err-highlight');
+        container.querySelector(`[data-unit-tab="${idx}"]`)?.classList.add('err-highlight');
+      }
+      if (parseMultiList(unitItem.inspectionMethod).length === 0) {
+        container.querySelector(`[data-unit-dd="inspectionMethod"][data-unit-idx="${idx}"]`)?.classList.add('err-highlight');
+      }
+      if (parseMultiList(unitItem.taskPerformed).length === 0) {
+        container.querySelector(`[data-unit-dd="taskPerformed"][data-unit-idx="${idx}"]`)?.classList.add('err-highlight');
+      }
+      if (!checkReq(unitItem.condition)) {
+        container.querySelector(`[data-unit-cond-grp="${idx}"]`)?.classList.add('err-highlight');
+      }
+    });
     if (!Object.keys(CATS2).some(k => u.cat2 && u.cat2[k])) container.querySelector('#sec-category')?.classList.add('err-sec');
 
     const photoRules = getMe3PhotoRules(r, state.activeUnitIdx);
     if (photoRules.beforeRequired && !u.beforeImage) container.querySelector('[data-ref-card="before"]')?.classList.add('err-highlight');
     if (photoRules.afterRequired && !u.afterImage) container.querySelector('[data-ref-card="after"]')?.classList.add('err-highlight');
 
-    if (parseMultiList(u.inspectionMethod).length === 0) container.querySelector('#dd-insp-input-btn')?.classList.add('err-highlight');
-    if (parseMultiList(u.taskPerformed).length === 0) container.querySelector('#dd-task-input-btn')?.classList.add('err-highlight');
-    if ((u.reasonDetail || '').trim().split(/\s+/).filter(Boolean).length < 2) container.querySelector('[data-unit-field="reasonDetail"]')?.classList.add('err-highlight');
+    r.units.forEach((unitItem, idx) => {
+      if (unitItem.condition === 'NG') {
+        if (parseMultiList(unitItem.inspectionMethod).length === 0) {
+          container.querySelector(`[data-ng-rem-dd="inspectionMethod"][data-ng-idx="${idx}"] .dd-btn`)?.classList.add('err-highlight');
+        }
+        if (parseMultiList(unitItem.taskPerformed).length === 0) {
+          container.querySelector(`[data-ng-rem-dd="taskPerformed"][data-ng-idx="${idx}"] .dd-btn`)?.classList.add('err-highlight');
+        }
+        if ((unitItem.reasonDetail || '').trim().split(/\s+/).filter(Boolean).length < 2) {
+          container.querySelector(`[data-ng-rem-detail="${idx}"]`)?.classList.add('err-highlight');
+        }
+      }
+    });
   }
 
   function renderInput(container) {
@@ -3203,11 +3294,47 @@
     const photoRules = getMe3PhotoRules(r, state.activeUnitIdx);
     const refSectionCollapsed = photoRules.collapseSection && !u.me3RefExpanded;
 
-    const selectedInsp = parseMultiList(u.inspectionMethod);
-    const inspBtnLabel = selectedInsp.length === 0 ? 'Select method(s)...' : selectedInsp.join(', ');
+    const ngUnitsList = r.units
+      .map((unitItem, idx) => ({ unit: unitItem, idx }))
+      .filter(x => x.unit.condition === 'NG');
 
-    const selectedTasks = parseMultiList(u.taskPerformed);
-    const taskBtnLabel = selectedTasks.length === 0 ? 'Select task(s)...' : selectedTasks.join(', ');
+    const remarksSectionHtml = ngUnitsList.length === 0 ? '' : `
+        <div class="sec" id="sec-remarks">
+          <div class="sec-title">Remarks${ngUnitsList.length > 1 ? ` (${ngUnitsList.length} NG Conveyors)` : ''}</div>
+          ${ngUnitsList.map(({ unit: ngU, idx: ngIdx }) => {
+            const ngInsp = parseMultiList(ngU.inspectionMethod);
+            const ngInspLabel = ngInsp.length === 0 ? 'Select method(s)...' : ngInsp.join(', ');
+            const ngTasks = parseMultiList(ngU.taskPerformed);
+            const ngTaskLabel = ngTasks.length === 0 ? 'Select task(s)...' : ngTasks.join(', ');
+            const ngUnitTitle = [r.lineEquipment, ngU.equipNo].filter(Boolean).join(' - ') || ('Unit ' + (ngIdx + 1));
+            const ngUnitFull = ngU.conveyorItem ? `${ngUnitTitle} — ${ngU.conveyorItem}` : ngUnitTitle;
+            return `<div class="ng-rem-card" data-ng-rem-card="${ngIdx}">
+              <div class="ng-rem-card-head">
+                <span class="ng-rem-badge">⚠ NG Conveyor: ${esc(ngUnitFull)}</span>
+                <span style="font-size:.69rem;font-weight:600;color:#64748b">Row #${ngIdx + 1}</span>
+              </div>
+              <div class="grid g2" style="margin-bottom:10px">
+                <label class="f">Inspection Method (Multiple Selection)
+                  <div class="dd-wrapper" data-ng-rem-dd="inspectionMethod" data-ng-idx="${ngIdx}">
+                    <button type="button" class="dd-btn"><span>${esc(ngInspLabel)}</span></button>
+                    <div class="dd-menu">
+                      ${INSPECTION_METHODS.map(m => `<label class="chk"><input type="checkbox" value="${esc(m)}" ${ngInsp.includes(m) ? 'checked' : ''}/> <span>${esc(m)}</span></label>`).join('')}
+                    </div>
+                  </div>
+                </label>
+                <label class="f">Task Performed (Multiple Selection)
+                  <div class="dd-wrapper" data-ng-rem-dd="taskPerformed" data-ng-idx="${ngIdx}">
+                    <button type="button" class="dd-btn"><span>${esc(ngTaskLabel)}</span></button>
+                    <div class="dd-menu">
+                      ${TASKS_PERFORMED.map(t => `<label class="chk"><input type="checkbox" value="${esc(t)}" ${ngTasks.includes(t) ? 'checked' : ''}/> <span>${esc(t)}</span></label>`).join('')}
+                    </div>
+                  </div>
+                </label>
+              </div>
+              <label class="f">Describe the details<textarea data-ng-rem-detail="${ngIdx}">${esc(ngU.reasonDetail)}</textarea></label>
+            </div>`;
+          }).join('')}
+        </div>`;
 
     const selectedDoneBy = parseMultiList(r.doneByName);
     const doneByBtnLabel = selectedDoneBy.length === 0 ? 'Select Technician(s)...' : (selectedDoneBy.length <= 2 ? selectedDoneBy.join(', ') : `${selectedDoneBy.length} Technicians selected`);
@@ -3221,9 +3348,31 @@
       const isAct = idx === state.activeUnitIdx;
       const done = isUnitComplete(item);
       const icon = isAct ? '●' : (done ? '✓' : '○');
-      const lbl = item.equipNo ? `No. ${esc(item.equipNo)}` : `Unit ${idx + 1}`;
-      const desc = item.conveyorItem ? `<span class="unit-pill-desc">— ${esc(item.conveyorItem)}</span>` : `<span class="unit-pill-desc"></span>`;
-      return `<div class="unit-pill ${isAct ? 'active' : ''} ${done ? 'done' : ''}" data-unit-tab="${idx}"><div class="unit-pill-main"><span class="unit-pill-no">${icon} ${lbl}</span>${desc}</div>${r.units.length > 1 ? `<button type="button" class="u-rm" data-unit-rm="${idx}" title="Remove unit">×</button>` : ''}</div>`;
+      const hasNo = checkReq(item.equipNo);
+      const inspList = parseMultiList(item.inspectionMethod);
+      const taskList = parseMultiList(item.taskPerformed);
+      const inspTxt = inspList.length ? inspList.join(', ') : 'Select...';
+      const taskTxt = taskList.length ? taskList.join(', ') : 'Select...';
+      const noColHtml = hasNo
+        ? `<div class="unit-col-no"><span class="unit-pill-no">${icon} ${esc(item.equipNo)}</span>${item.conveyorItem ? `<span class="unit-pill-desc" title="${esc(item.conveyorItem)}">${esc(item.conveyorItem)}</span>` : ''}</div>`
+        : `<div class="unit-col-no"><input type="text" class="unit-inline-no-inp" data-inline-no="${idx}" value="${esc(item.equipNo)}" list="dl-equip-no" autocomplete="off" placeholder="e.g. 01"/></div>`;
+      const condCls = item.condition === 'OK' ? 'cond-ok' : (item.condition === 'NG' ? 'cond-ng' : '');
+      return `<div class="unit-pill ${isAct ? 'active' : ''} ${condCls}" data-unit-tab="${idx}">
+        ${noColHtml}
+        <button type="button" class="unit-row-dd-btn ${inspList.length ? '' : 'empty'}" data-unit-dd="inspectionMethod" data-unit-idx="${idx}" title="${esc(inspList.length ? inspList.join(', ') : 'Select Inspection Method')}">
+          <span class="unit-row-dd-txt">${esc(inspTxt)}</span>
+          <span class="unit-row-dd-caret">▼</span>
+        </button>
+        <button type="button" class="unit-row-dd-btn ${taskList.length ? '' : 'empty'}" data-unit-dd="taskPerformed" data-unit-idx="${idx}" title="${esc(taskList.length ? taskList.join(', ') : 'Select Task Performed')}">
+          <span class="unit-row-dd-txt">${esc(taskTxt)}</span>
+          <span class="unit-row-dd-caret">▼</span>
+        </button>
+        <div class="unit-cond-grp" data-unit-cond-grp="${idx}" role="group" aria-label="Condition">
+          <button type="button" class="unit-cond-btn ok ${item.condition === 'OK' ? 'active' : ''}" data-unit-cond-idx="${idx}" data-cond-val="OK">OK</button>
+          <button type="button" class="unit-cond-btn ng ${item.condition === 'NG' ? 'active' : ''}" data-unit-cond-idx="${idx}" data-cond-val="NG">NG</button>
+        </div>
+        ${r.units.length > 1 ? `<button type="button" class="u-rm" data-unit-rm="${idx}" title="Remove row">×</button>` : '<span></span>'}
+      </div>`;
     }).join('');
 
     const hasLinkedPlan = Boolean(r.plannedWorkRef && typeof r.plannedWorkRef === 'object' && (r.plannedWorkRef.key || r.plannedWorkRef.activityName));
@@ -3291,17 +3440,18 @@
 
           <div class="unit-bar-wrap">
             <div class="unit-bar-head">
-              <div class="unit-bar-title">Equipment No. List (${r.units.length} Unit${r.units.length === 1 ? '' : 's'})</div>
-              <div class="unit-bar-actions">
-                <button type="button" class="btn btn-primary btn-sm" id="ppm-add-unit-btn">✚ Add No.</button>
-                <button type="button" class="btn btn-ghost btn-sm" id="ppm-range-unit-btn">⚡ Quick Add Range</button>
-                ${state.activeUnitIdx > 0 ? `<button type="button" class="btn btn-ghost btn-sm" id="ppm-copy-prev-btn">📋 Copy from Prev</button>` : ''}
-              </div>
+              <div class="unit-bar-title">Equipment No. List <strong class="unit-bar-count">(${r.units.length} Unit${r.units.length === 1 ? '' : 's'})</strong></div>
             </div>
-            <div class="unit-pills">${unitPillsHtml}</div>
-            <div class="grid g2">
-              <label class="f">No. (Active Unit)<input type="text" data-unit-field="equipNo" id="ppm-unit-no-input" value="${esc(u.equipNo)}" list="dl-equip-no" autocomplete="off" placeholder="e.g. 01"/><datalist id="dl-equip-no">${noOptions.map(n => `<option value="${esc(n)}">${esc(n)} — ${esc(lineEquipMap[n] || '')}</option>`).join('')}${currentLine ? '<option value="OTHERS">OTHERS</option>' : ''}</datalist></label>
-              <label class="f">Conveyor/Item<input type="text" data-unit-field="conveyorItem" id="ppm-unit-conv-input" value="${esc(u.conveyorItem)}" placeholder="Auto-filled from DB or enter item"/></label>
+            <datalist id="dl-equip-no">${noOptions.map(n => `<option value="${esc(n)}">${esc(n)} — ${esc(lineEquipMap[n] || '')}</option>`).join('')}${currentLine ? '<option value="OTHERS">OTHERS</option>' : ''}</datalist>
+            <div class="unit-list-box">
+              <div class="unit-list-header">
+                <div>No.</div>
+                <button type="button" class="unit-hdr-btn" data-unit-hdr-dd="inspectionMethod" title="Click to pre-select Inspection Method for all No."><span>Inspection Method</span><span class="uh-caret">▾</span></button>
+                <button type="button" class="unit-hdr-btn" data-unit-hdr-dd="taskPerformed" title="Click to pre-select Task Performed for all No."><span>Task Performed</span><span class="uh-caret">▾</span></button>
+                <button type="button" class="unit-hdr-btn center" data-unit-hdr-cond="1" title="Click to select Condition (OK / NG) for all No."><span>Condition</span><span class="uh-caret">▾</span></button>
+                <div></div>
+              </div>
+              <div class="unit-pills">${unitPillsHtml}</div>
             </div>
           </div>
         </div>
@@ -3333,28 +3483,7 @@
           </div>` : ''}
         </div>
 
-        <div class="sec">
-          <div class="sec-title">Remarks</div>
-          <div class="grid g2" style="margin-bottom:10px">
-            <label class="f">Inspection Method (Multiple Selection)
-              <div class="dd-wrapper" id="dd-insp-input-wrap">
-                <button type="button" class="dd-btn" id="dd-insp-input-btn"><span>${esc(inspBtnLabel)}</span></button>
-                <div class="dd-menu">
-                  ${INSPECTION_METHODS.map(m => `<label class="chk"><input type="checkbox" name="unit-insp-chk" value="${esc(m)}" ${selectedInsp.includes(m) ? 'checked' : ''}/> <span>${esc(m)}</span></label>`).join('')}
-                </div>
-              </div>
-            </label>
-            <label class="f">Task Performed (Multiple Selection)
-              <div class="dd-wrapper" id="dd-task-input-wrap">
-                <button type="button" class="dd-btn" id="dd-task-input-btn"><span>${esc(taskBtnLabel)}</span></button>
-                <div class="dd-menu">
-                  ${TASKS_PERFORMED.map(t => `<label class="chk"><input type="checkbox" name="unit-task-chk" value="${esc(t)}" ${selectedTasks.includes(t) ? 'checked' : ''}/> <span>${esc(t)}</span></label>`).join('')}
-                </div>
-              </div>
-            </label>
-          </div>
-          <label class="f">Describe the details<textarea data-unit-field="reasonDetail">${esc(u.reasonDetail)}</textarea></label>
-        </div>
+        ${remarksSectionHtml}
 
         <div class="sec">
           <div class="sec-title">Result</div>
@@ -3539,16 +3668,29 @@
           el.style.background = newVal ? `${sw}26` : '';
         }
         if (key === 'lineEquipment') {
+          const trimmedLine = String(newVal || '').trim().toUpperCase();
+          const matchedKey = EQUIP_DB[newVal] ? newVal : (EQUIP_DB[trimmedLine] ? trimmedLine : '');
+          if (matchedKey) {
+            r.lineEquipment = matchedKey;
+            el.value = matchedKey;
+            const allUnits = getAllUnitsForLine(matchedKey);
+            if (allUnits.length > 0 && r.units.length === 1 && !checkReq(r.units[0].equipNo) && !r.units[0].beforeImage) {
+              r.units = allUnits;
+              state.activeUnitIdx = 0;
+              syncParentSummary(r);
+              saveRecords();
+              renderInput(container);
+              return;
+            }
+          }
           const dl = container.querySelector('#dl-equip-no');
-          const map = (newVal && EQUIP_DB[newVal]) ? EQUIP_DB[newVal] : null;
+          const map = (r.lineEquipment && EQUIP_DB[r.lineEquipment]) ? EQUIP_DB[r.lineEquipment] : null;
           if (dl) {
             const opts = map ? Object.keys(map).sort().map(n => `<option value="${esc(n)}">${esc(n)} — ${esc(map[n] || '')}</option>`).join('') : '';
-            dl.innerHTML = opts + (newVal ? '<option value="OTHERS">OTHERS</option>' : '');
+            dl.innerHTML = opts + (r.lineEquipment ? '<option value="OTHERS">OTHERS</option>' : '');
           }
           if (map && u.equipNo && map[u.equipNo]) {
             u.conveyorItem = map[u.equipNo];
-            const convInp = container.querySelector('#ppm-unit-conv-input');
-            if (convInp) convInp.value = u.conveyorItem;
           }
         }
         syncParentSummary(r);
@@ -3572,78 +3714,476 @@
       });
     });
 
-    // Multi-Unit Controls: Add No., Quick Add Range, Copy from Prev, Switch/Remove Pill
-    container.querySelector('#ppm-add-unit-btn').addEventListener('click', () => {
-      state.isDirty = true;
-      const nextNo = suggestNextEquipNo(r);
-      const nextConv = (r.lineEquipment && nextNo && EQUIP_DB[r.lineEquipment] && EQUIP_DB[r.lineEquipment][nextNo]) ? EQUIP_DB[r.lineEquipment][nextNo] : '';
-      r.units.push(blankUnit(nextNo, nextConv));
-      state.activeUnitIdx = r.units.length - 1;
-      syncParentSummary(r);
-      saveRecords();
-      renderInput(container);
-      setTimeout(() => container.querySelector('#ppm-unit-no-input')?.focus(), 30);
-    });
+    // Helper to position floating popover for Equipment No. List headers & rows
+    const getOrCreateUnitListPopover = () => {
+      let pop = document.getElementById('ppm-unit-row-popover');
+      if (!pop) {
+        pop = document.createElement('div');
+        pop.id = 'ppm-unit-row-popover';
+        pop.addEventListener('click', e => e.stopPropagation());
+      }
+      if (pop.parentNode !== ROOT) ROOT.appendChild(pop);
+      return pop;
+    };
 
-    container.querySelector('#ppm-range-unit-btn').addEventListener('click', async () => {
-      const rangeStr = await showModal("Quick Add Equipment No. Range", "Enter a range (e.g. 01-05) or comma-separated numbers (e.g. 01, 02, 03):", { type: 'prompt', inputType: 'text', placeholder: 'e.g. 01-05' });
-      if (!rangeStr || !rangeStr.trim()) return;
-      const toAdd = [];
-      rangeStr.split(',').map(s => s.trim()).filter(Boolean).forEach(part => {
-        const m = part.match(/^(\d+)\s*-\s*(\d+)$/);
-        if (m) {
-          const padLen = m[1].length;
-          const start = parseInt(m[1], 10), end = parseInt(m[2], 10);
-          if (!isNaN(start) && !isNaN(end) && end >= start && (end - start) <= 40) {
-            for (let n = start; n <= end; n++) toAdd.push(String(n).padStart(padLen, '0'));
+    const positionUnitListPopover = (pop, anchorEl) => {
+      pop.classList.add('open');
+      const rect = anchorEl.getBoundingClientRect();
+      const popW = pop.offsetWidth || 215;
+      const popH = pop.offsetHeight || 175;
+      let left = rect.left;
+      if (left + popW > window.innerWidth - 10) left = Math.max(8, window.innerWidth - popW - 10);
+      let top = rect.bottom + 4;
+      if (top + popH > window.innerHeight - 10 && rect.top > popH + 12) top = rect.top - popH - 4;
+      pop.style.left = `${Math.round(left)}px`;
+      pop.style.top = `${Math.round(top)}px`;
+    };
+
+    // Header "Condition" Popup: select OK or NG to apply to ALL No. in the list
+    container.querySelector('[data-unit-hdr-cond]')?.addEventListener('click', e => {
+      e.stopPropagation();
+      const hdrBtn = e.currentTarget;
+      const pop = getOrCreateUnitListPopover();
+      const isSameOpen = pop.classList.contains('open') && pop.dataset.hdrMode === 'condition';
+      if (isSameOpen) {
+        closeUnitRowPopover();
+        return;
+      }
+      pop.dataset.unitIdx = '';
+      pop.dataset.fieldKey = '';
+      pop.dataset.hdrMode = 'condition';
+
+      const allOk = r.units.length > 0 && r.units.every(x => x.condition === 'OK');
+      const allNg = r.units.length > 0 && r.units.every(x => x.condition === 'NG');
+      const anySet = r.units.some(x => checkReq(x.condition));
+
+      pop.innerHTML = `
+        <div class="urp-head">
+          <span>Condition (All ${r.units.length} No.)</span>
+          <button type="button" class="urp-close" id="urp-close-btn">✕</button>
+        </div>
+        <div class="urp-sub">Select OK or NG to apply across all Equipment No.:</div>
+        <div class="urp-cond-row">
+          <button type="button" class="urp-cond-opt ok ${allOk ? 'active' : ''}" data-bulk-cond="OK">OK</button>
+          <button type="button" class="urp-cond-opt ng ${allNg ? 'active' : ''}" data-bulk-cond="NG">NG</button>
+        </div>
+        ${anySet ? `<div class="urp-bulk-actions"><button type="button" class="urp-mini-btn" data-bulk-cond="">Clear All</button></div>` : ''}`;
+
+      positionUnitListPopover(pop, hdrBtn);
+      pop.querySelector('#urp-close-btn')?.addEventListener('click', closeUnitRowPopover);
+      pop.querySelectorAll('[data-bulk-cond]').forEach(optBtn => {
+        optBtn.addEventListener('click', async () => {
+          const condVal = optBtn.getAttribute('data-bulk-cond');
+          closeUnitRowPopover();
+          if (condVal === 'NG') {
+            const ngRes = await openNgRemarksModal(`All ${r.units.length} Units (${r.lineEquipment || 'Equipment'})`, u.reasonDetail || '', parseMultiList(u.taskPerformed).includes('ACM Issued'));
+            if (!ngRes) return;
+            state.isDirty = true;
+            r.units.forEach(unitItem => {
+              unitItem.condition = 'NG';
+              if (unitItem.resultCat === 'testedOK') unitItem.resultCat = '';
+              unitItem.reasonDetail = ngRes.remarks;
+              const tList = parseMultiList(unitItem.taskPerformed);
+              if (ngRes.acmIssued && !tList.includes('ACM Issued')) tList.push('ACM Issued');
+              else if (!ngRes.acmIssued && tList.includes('ACM Issued')) tList.splice(tList.indexOf('ACM Issued'), 1);
+              unitItem.taskPerformed = tList.join(', ');
+            });
+            syncParentSummary(r);
+            saveRecords();
+            renderInput(container);
+            return;
           }
-        } else {
-          toAdd.push(part);
-        }
+
+          state.isDirty = true;
+          r.units.forEach((unitItem) => {
+            unitItem.condition = condVal;
+            if (condVal === 'OK') {
+              if (!unitItem.resultCat) unitItem.resultCat = 'testedOK';
+              unitItem.reasonDetail = '';
+              unitItem.taskPerformed = parseMultiList(unitItem.taskPerformed)
+                .filter(t => t !== 'ACM Issued')
+                .join(', ');
+            } else if (condVal === '' && unitItem.resultCat === 'testedOK') {
+              unitItem.resultCat = '';
+            }
+          });
+
+          syncParentSummary(r);
+          saveRecords();
+          renderInput(container);
+        });
       });
-      if (toAdd.length === 0) return;
-      state.isDirty = true;
-      const existingSet = new Set(r.units.map(x => String(x.equipNo || '').trim()).filter(Boolean));
-      toAdd.forEach(no => {
-        if (existingSet.has(no)) return;
-        const conv = (r.lineEquipment && EQUIP_DB[r.lineEquipment] && EQUIP_DB[r.lineEquipment][no]) ? EQUIP_DB[r.lineEquipment][no] : '';
-        if (r.units.length === 1 && !r.units[0].equipNo && !r.units[0].beforeImage) {
-          r.units[0].equipNo = no;
-          r.units[0].conveyorItem = conv;
-        } else {
-          r.units.push(blankUnit(no, conv));
-        }
-        existingSet.add(no);
-      });
-      syncParentSummary(r);
-      saveRecords();
-      renderInput(container);
     });
 
-    container.querySelector('#ppm-copy-prev-btn')?.addEventListener('click', () => {
-      if (state.activeUnitIdx <= 0) return;
-      const prev = r.units[state.activeUnitIdx - 1];
-      state.isDirty = true;
-      u.cat2 = { ...(prev.cat2 || {}) };
-      u.inspectionMethod = prev.inspectionMethod || '';
-      u.taskPerformed = prev.taskPerformed || '';
-      u.reasonDetail = prev.reasonDetail || '';
-      u.resultCat = prev.resultCat || '';
-      u.paramSpeed = prev.paramSpeed || '';
-      u.paramTemp = prev.paramTemp || '';
-      u.paramCurrent = prev.paramCurrent || '';
-      u.paramVoltage = prev.paramVoltage || '';
-      u.resultDetail = prev.resultDetail || '';
-      syncParentSummary(r);
-      saveRecords();
-      renderInput(container);
+    // Header "Inspection Method" & "Task Performed" Pre-Select Popups (applies to ALL No., while keeping individual row selection)
+    container.querySelectorAll('[data-unit-hdr-dd]').forEach(hdrBtn => {
+      hdrBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        const fieldKey = hdrBtn.getAttribute('data-unit-hdr-dd');
+        const pop = getOrCreateUnitListPopover();
+        const isSameOpen = pop.classList.contains('open') && pop.dataset.hdrMode === fieldKey;
+        if (isSameOpen) {
+          closeUnitRowPopover();
+          return;
+        }
+        pop.dataset.unitIdx = '';
+        pop.dataset.fieldKey = '';
+        pop.dataset.hdrMode = fieldKey;
+
+        const opts = fieldKey === 'inspectionMethod' ? INSPECTION_METHODS : TASKS_PERFORMED;
+        const titleText = fieldKey === 'inspectionMethod' ? 'Inspection Method' : 'Task Performed';
+        const commonSelected = opts.filter(opt =>
+          r.units.length > 0 && r.units.every(unitItem => parseMultiList(unitItem[fieldKey]).includes(opt))
+        );
+
+        pop.innerHTML = `
+          <div class="urp-head">
+            <span>Pre-Select ${esc(titleText)}</span>
+            <button type="button" class="urp-close" id="urp-close-btn">✕</button>
+          </div>
+          <div class="urp-sub">Applies to all ${r.units.length} No. (individual rows remain editable):</div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            ${opts.map(opt => `<label class="chk"><input type="checkbox" name="urp-hdr-chk" value="${esc(opt)}" ${commonSelected.includes(opt) ? 'checked' : ''}/> <span>${esc(opt)}</span></label>`).join('')}
+          </div>
+          <div class="urp-bulk-actions">
+            <button type="button" class="urp-mini-btn" id="urp-hdr-all">Select All</button>
+            <button type="button" class="urp-mini-btn" id="urp-hdr-clear">Clear All</button>
+          </div>`;
+
+        positionUnitListPopover(pop, hdrBtn);
+        pop.querySelector('#urp-close-btn')?.addEventListener('click', closeUnitRowPopover);
+
+        const applyBulkMulti = () => {
+          state.isDirty = true;
+          const nextSel = Array.from(pop.querySelectorAll('input[name="urp-hdr-chk"]:checked')).map(c => c.value);
+          const joinedVal = nextSel.join(', ');
+
+          r.units.forEach((unitItem, idx) => {
+            unitItem[fieldKey] = joinedVal;
+            const rowBtn = container.querySelector(`[data-unit-dd="${fieldKey}"][data-unit-idx="${idx}"]`);
+            if (rowBtn) {
+              const txtSpan = rowBtn.querySelector('.unit-row-dd-txt');
+              if (txtSpan) txtSpan.textContent = nextSel.length ? joinedVal : 'Select...';
+              rowBtn.classList.toggle('empty', nextSel.length === 0);
+              rowBtn.title = nextSel.length ? joinedVal : `Select ${titleText}`;
+            }
+  
+          });
+
+          // Sync any visible NG Remarks dropdowns
+          container.querySelectorAll(`[data-ng-rem-dd="${fieldKey}"]`).forEach(remWrap => {
+            const rSpan = remWrap.querySelector('.dd-btn span');
+            if (rSpan) rSpan.textContent = nextSel.length ? joinedVal : (fieldKey === 'inspectionMethod' ? 'Select method(s)...' : 'Select task(s)...');
+            remWrap.querySelectorAll('input[type="checkbox"]').forEach(rcb => {
+              rcb.checked = nextSel.includes(rcb.value);
+            });
+          });
+
+          syncParentSummary(r);
+          saveRecords();
+          refreshToolbarStatus(container, r);
+          updateInputHighlights(container, r, u);
+        };
+
+        pop.querySelectorAll('input[name="urp-hdr-chk"]').forEach(cb => {
+          cb.addEventListener('change', applyBulkMulti);
+        });
+        pop.querySelector('#urp-hdr-all')?.addEventListener('click', () => {
+          pop.querySelectorAll('input[name="urp-hdr-chk"]').forEach(cb => { cb.checked = true; });
+          applyBulkMulti();
+        });
+        pop.querySelector('#urp-hdr-clear')?.addEventListener('click', () => {
+          pop.querySelectorAll('input[name="urp-hdr-chk"]').forEach(cb => { cb.checked = false; });
+          applyBulkMulti();
+        });
+      });
     });
 
     container.querySelectorAll('[data-unit-tab]').forEach(pill => {
       pill.addEventListener('click', (e) => {
-        if (e.target.closest('[data-unit-rm]')) return;
+        if (e.target.closest('[data-unit-rm], [data-unit-dd], [data-unit-cond-idx], [data-inline-no]')) return;
+        closeUnitRowPopover();
         state.activeUnitIdx = Number(pill.getAttribute('data-unit-tab'));
         renderInput(container);
+      });
+    });
+
+    // Inline Equipment No. entry when a blank manual row has no equipNo yet
+    container.querySelectorAll('[data-inline-no]').forEach(inp => {
+      inp.addEventListener('click', e => e.stopPropagation());
+      inp.addEventListener('change', () => {
+        const idx = Number(inp.getAttribute('data-inline-no'));
+        const targetU = r.units[idx];
+        const val = inp.value.trim();
+        if (!targetU || !val) return;
+        state.isDirty = true;
+        targetU.equipNo = val;
+        const map = (r.lineEquipment && EQUIP_DB[r.lineEquipment]) ? EQUIP_DB[r.lineEquipment] : null;
+        if (val === 'OTHERS') targetU.conveyorItem = 'OTHERS';
+        else if (map && map[val]) targetU.conveyorItem = map[val];
+        syncParentSummary(r);
+        saveRecords();
+        renderInput(container);
+      });
+    });
+
+    // Per-row Inspection Method & Task Performed multi-select floating popover
+    const openUnitRowMultiPopover = (btnEl, unitIdx, fieldKey) => {
+      const targetU = r.units[unitIdx];
+      if (!targetU) return;
+      let pop = document.getElementById('ppm-unit-row-popover');
+      if (!pop) {
+        pop = document.createElement('div');
+        pop.id = 'ppm-unit-row-popover';
+        pop.addEventListener('click', e => e.stopPropagation());
+      }
+      if (pop.parentNode !== ROOT) ROOT.appendChild(pop);
+
+      const isAlreadyOpenForSame = pop.classList.contains('open') &&
+        pop.dataset.unitIdx === String(unitIdx) &&
+        pop.dataset.fieldKey === fieldKey;
+      if (isAlreadyOpenForSame) {
+        closeUnitRowPopover();
+        return;
+      }
+
+      pop.dataset.hdrMode = '';
+      pop.dataset.unitIdx = String(unitIdx);
+      pop.dataset.fieldKey = fieldKey;
+      const opts = fieldKey === 'inspectionMethod' ? INSPECTION_METHODS : TASKS_PERFORMED;
+      const titleText = fieldKey === 'inspectionMethod' ? 'Inspection Method' : 'Task Performed';
+      const noLabel = targetU.equipNo ? ` (${targetU.equipNo})` : '';
+      const selected = parseMultiList(targetU[fieldKey]);
+
+      pop.innerHTML = `
+        <div class="urp-head">
+          <span>${esc(titleText + noLabel)}</span>
+          <button type="button" class="urp-close" id="urp-close-btn">✕</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          ${opts.map(opt => `<label class="chk"><input type="checkbox" name="urp-opt-chk" value="${esc(opt)}" ${selected.includes(opt) ? 'checked' : ''}/> <span>${esc(opt)}</span></label>`).join('')}
+        </div>`;
+
+      pop.classList.add('open');
+      const rect = btnEl.getBoundingClientRect();
+      const popW = pop.offsetWidth || 210;
+      const popH = pop.offsetHeight || 175;
+      let left = rect.left;
+      if (left + popW > window.innerWidth - 10) left = Math.max(8, window.innerWidth - popW - 10);
+      let top = rect.bottom + 4;
+      if (top + popH > window.innerHeight - 10 && rect.top > popH + 12) top = rect.top - popH - 4;
+      pop.style.left = `${Math.round(left)}px`;
+      pop.style.top = `${Math.round(top)}px`;
+
+      pop.querySelector('#urp-close-btn')?.addEventListener('click', closeUnitRowPopover);
+      pop.querySelectorAll('input[name="urp-opt-chk"]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          state.isDirty = true;
+          const nextSel = Array.from(pop.querySelectorAll('input[name="urp-opt-chk"]:checked')).map(c => c.value);
+          targetU[fieldKey] = nextSel.join(', ');
+
+          const txtSpan = btnEl.querySelector('.unit-row-dd-txt');
+          if (txtSpan) txtSpan.textContent = nextSel.length ? targetU[fieldKey] : 'Select...';
+          btnEl.classList.toggle('empty', nextSel.length === 0);
+          btnEl.title = nextSel.length ? targetU[fieldKey] : `Select ${titleText}`;
+
+          // Sync with Remarks section dropdown if this row is displayed in Remarks
+          const remWrap = container.querySelector(`[data-ng-rem-dd="${fieldKey}"][data-ng-idx="${unitIdx}"]`);
+          if (remWrap) {
+            const rSpan = remWrap.querySelector('.dd-btn span');
+            if (rSpan) rSpan.textContent = nextSel.length ? targetU[fieldKey] : (fieldKey === 'inspectionMethod' ? 'Select method(s)...' : 'Select task(s)...');
+            remWrap.querySelectorAll('input[type="checkbox"]').forEach(rcb => {
+              rcb.checked = nextSel.includes(rcb.value);
+            });
+          }
+
+
+
+          syncParentSummary(r);
+          saveRecords();
+          refreshToolbarStatus(container, r);
+          updateInputHighlights(container, r, u);
+        });
+      });
+    };
+
+    container.querySelectorAll('[data-unit-dd]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const idx = Number(btn.getAttribute('data-unit-idx'));
+        const fieldKey = btn.getAttribute('data-unit-dd');
+        openUnitRowMultiPopover(btn, idx, fieldKey);
+      });
+    });
+
+    // Pop-up modal when user selects "NG" (requires Remarks & optional "ACM Issued" checkbox)
+    const openNgRemarksModal = (unitLabel, initialRemarks = '', initialAcm = false) => {
+      return new Promise(resolve => {
+        let overlay = document.getElementById('ppm-modal-overlay');
+        if (!overlay) {
+          overlay = document.createElement('div');
+          overlay.id = 'ppm-modal-overlay';
+          overlay.innerHTML = `<div id="ppm-modal-box"><div id="ppm-modal-title"></div><div id="ppm-modal-msg"></div><input type="password" id="ppm-modal-input" autocomplete="new-password"/><div id="ppm-modal-actions"></div></div>`;
+        }
+        if (overlay.parentNode !== ROOT) ROOT.appendChild(overlay);
+        const titleEl = overlay.querySelector('#ppm-modal-title');
+        const msgEl = overlay.querySelector('#ppm-modal-msg');
+        const inputEl = overlay.querySelector('#ppm-modal-input');
+        const actionsEl = overlay.querySelector('#ppm-modal-actions');
+
+        titleEl.textContent = 'NG Condition — Remarks Required';
+        inputEl.style.display = 'none';
+        msgEl.style.whiteSpace = 'normal';
+        msgEl.innerHTML = `
+          <div class="ng-modal-unit-tag">⚠ ${esc(unitLabel)}</div>
+          <label class="ng-modal-lbl" for="ng-remarks-textarea">Remarks — Describe the details <span style="color:#dc2626">*</span></label>
+          <textarea id="ng-remarks-textarea" class="ng-modal-textarea" placeholder="Describe the NG finding / issue details (required)...">${esc(initialRemarks)}</textarea>
+          <div id="ng-remarks-err" class="ng-modal-err">Please describe the NG details in Remarks (minimum 2 words).</div>
+          <label class="ng-acm-box ${initialAcm ? 'checked' : ''}" id="ng-acm-box-lbl">
+            <input type="checkbox" id="ng-acm-chk" ${initialAcm ? 'checked' : ''}/>
+            <div class="ng-acm-box-txt">
+              <span class="ng-acm-box-title">ACM Issued</span>
+              <span class="ng-acm-box-sub">Automatically selects "ACM Issued" in Task Performed</span>
+            </div>
+          </label>`;
+
+        const taEl = msgEl.querySelector('#ng-remarks-textarea');
+        const errEl = msgEl.querySelector('#ng-remarks-err');
+        const acmChk = msgEl.querySelector('#ng-acm-chk');
+        const acmBox = msgEl.querySelector('#ng-acm-box-lbl');
+
+        acmChk.addEventListener('change', () => {
+          acmBox.classList.toggle('checked', acmChk.checked);
+        });
+        taEl.addEventListener('input', () => {
+          if (taEl.value.trim().split(/\s+/).filter(Boolean).length >= 2) {
+            taEl.classList.remove('err');
+            errEl.classList.remove('visible');
+          }
+        });
+
+        actionsEl.innerHTML = '';
+        const close = res => {
+          overlay.classList.remove('active');
+          resolve(res);
+        };
+
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'btn btn-ghost';
+        cancelBtn.textContent = 'Cancel';
+        cancelBtn.onclick = () => close(null);
+
+        const saveBtn = document.createElement('button');
+        saveBtn.type = 'button';
+        saveBtn.className = 'btn btn-solid-danger';
+        saveBtn.textContent = 'Confirm NG ✔';
+        saveBtn.onclick = () => {
+          const textVal = taEl.value.trim();
+          const wordCount = textVal.split(/\s+/).filter(Boolean).length;
+          if (!textVal || wordCount < 2) {
+            taEl.classList.add('err');
+            errEl.classList.add('visible');
+            taEl.focus();
+            return;
+          }
+          close({ remarks: textVal, acmIssued: Boolean(acmChk.checked) });
+        };
+
+        actionsEl.appendChild(cancelBtn);
+        actionsEl.appendChild(saveBtn);
+
+        void overlay.offsetWidth;
+        overlay.classList.add('active');
+        setTimeout(() => {
+          taEl.focus();
+          taEl.setSelectionRange(taEl.value.length, taEl.value.length);
+        }, 50);
+      });
+    };
+
+    // Per-row Condition (OK / NG) toggle buttons
+    container.querySelectorAll('[data-unit-cond-idx]').forEach(cBtn => {
+      cBtn.addEventListener('click', async e => {
+        e.stopPropagation();
+        closeUnitRowPopover();
+        const idx = Number(cBtn.getAttribute('data-unit-cond-idx'));
+        const condVal = cBtn.getAttribute('data-cond-val');
+        const targetU = r.units[idx];
+        if (!targetU) return;
+
+        if (condVal === 'NG') {
+          const unitTitle = [r.lineEquipment, targetU.equipNo].filter(Boolean).join(' - ') || `Unit ${idx + 1}`;
+          const unitFullLabel = targetU.conveyorItem ? `${unitTitle} (${targetU.conveyorItem})` : unitTitle;
+          const initialAcm = parseMultiList(targetU.taskPerformed).includes('ACM Issued');
+          const ngRes = await openNgRemarksModal(unitFullLabel, targetU.reasonDetail || '', initialAcm);
+          if (!ngRes) return;
+
+          state.isDirty = true;
+          state.activeUnitIdx = idx;
+          targetU.condition = 'NG';
+          if (targetU.resultCat === 'testedOK') targetU.resultCat = '';
+          targetU.reasonDetail = ngRes.remarks;
+
+          const nextTasks = parseMultiList(targetU.taskPerformed);
+          if (ngRes.acmIssued && !nextTasks.includes('ACM Issued')) {
+            nextTasks.push('ACM Issued');
+          } else if (!ngRes.acmIssued && nextTasks.includes('ACM Issued')) {
+            nextTasks.splice(nextTasks.indexOf('ACM Issued'), 1);
+          }
+          targetU.taskPerformed = nextTasks.join(', ');
+
+          syncParentSummary(r);
+          saveRecords();
+          renderInput(container);
+          return;
+        }
+
+        state.isDirty = true;
+        const hadNgRemCard = Boolean(container.querySelector(`[data-ng-rem-card="${idx}"]`));
+        targetU.condition = condVal;
+        if (condVal === 'OK') {
+          if (!targetU.resultCat) targetU.resultCat = 'testedOK';
+          targetU.reasonDetail = '';
+          targetU.taskPerformed = parseMultiList(targetU.taskPerformed)
+            .filter(t => t !== 'ACM Issued')
+            .join(', ');
+        }
+
+        syncParentSummary(r);
+        saveRecords();
+
+        if (hadNgRemCard) {
+          renderInput(container);
+          return;
+        }
+
+        const taskRowBtn = container.querySelector(`[data-unit-dd="taskPerformed"][data-unit-idx="${idx}"]`);
+        if (taskRowBtn) {
+          const sp = taskRowBtn.querySelector('.unit-row-dd-txt');
+          if (sp) sp.textContent = targetU.taskPerformed || 'Select...';
+          taskRowBtn.classList.toggle('empty', !targetU.taskPerformed);
+          taskRowBtn.title = targetU.taskPerformed || 'Select Task Performed';
+        }
+
+        const grpEl = container.querySelector(`[data-unit-cond-grp="${idx}"]`);
+        grpEl?.querySelectorAll('.unit-cond-btn').forEach(b => {
+          b.classList.toggle('active', b.getAttribute('data-cond-val') === condVal);
+        });
+        const pillEl = container.querySelector(`[data-unit-tab="${idx}"]`);
+        if (pillEl) {
+          pillEl.classList.toggle('cond-ok', condVal === 'OK');
+          pillEl.classList.toggle('cond-ng', condVal === 'NG');
+        }
+
+        if (idx === state.activeUnitIdx) {
+          container.querySelectorAll('input[name="unitResultCat"]').forEach(rad => {
+            rad.checked = rad.value === targetU.resultCat;
+          });
+        }
+
+        refreshToolbarStatus(container, r);
+        updateInputHighlights(container, r, u);
       });
     });
 
@@ -3703,57 +4243,60 @@
       });
     });
 
-    // Multi-Select Inspection Method Dropdown
-    const inspWrap = container.querySelector('#dd-insp-input-wrap');
-    if (inspWrap) {
-      const iBtn = inspWrap.querySelector('.dd-btn');
-      const iMenu = inspWrap.querySelector('.dd-menu');
-      iBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const isOpen = iMenu.classList.contains('open');
-        document.querySelectorAll('.dd-menu').forEach(m => m.classList.remove('open'));
-        if (!isOpen) iMenu.classList.add('open');
-      });
-      iMenu.addEventListener('click', e => e.stopPropagation());
-      iMenu.querySelectorAll('input[name="unit-insp-chk"]').forEach(cb => {
-        cb.addEventListener('change', () => {
-          state.isDirty = true;
-          const sel = Array.from(iMenu.querySelectorAll('input[name="unit-insp-chk"]:checked')).map(c => c.value);
-          u.inspectionMethod = sel.join(', ');
-          iBtn.querySelector('span').textContent = sel.length ? u.inspectionMethod : 'Select method(s)...';
-          syncParentSummary(r);
-          saveRecords();
-          refreshToolbarStatus(container, r);
-          updateInputHighlights(container, r, u);
-        });
-      });
-    }
+    // Per-NG-Conveyor Remarks Dropdowns & Detail Textareas (only displayed when NG conveyor exists)
+    container.querySelectorAll('[data-ng-rem-dd]').forEach(ddWrap => {
+      const fieldKey = ddWrap.getAttribute('data-ng-rem-dd');
+      const ngIdx = Number(ddWrap.getAttribute('data-ng-idx'));
+      const targetNgU = r.units[ngIdx];
+      if (!targetNgU) return;
+      const dBtn = ddWrap.querySelector('.dd-btn');
+      const dMenu = ddWrap.querySelector('.dd-menu');
+      const emptyPlaceholder = fieldKey === 'inspectionMethod' ? 'Select method(s)...' : 'Select task(s)...';
+      const titleText = fieldKey === 'inspectionMethod' ? 'Inspection Method' : 'Task Performed';
 
-    // Multi-Select Task Performed Dropdown
-    const taskWrap = container.querySelector('#dd-task-input-wrap');
-    if (taskWrap) {
-      const tBtn = taskWrap.querySelector('.dd-btn');
-      const tMenu = taskWrap.querySelector('.dd-menu');
-      tBtn.addEventListener('click', (e) => {
+      dBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        const isOpen = tMenu.classList.contains('open');
+        const isOpen = dMenu.classList.contains('open');
         document.querySelectorAll('.dd-menu').forEach(m => m.classList.remove('open'));
-        if (!isOpen) tMenu.classList.add('open');
+        if (!isOpen) dMenu.classList.add('open');
       });
-      tMenu.addEventListener('click', e => e.stopPropagation());
-      tMenu.querySelectorAll('input[name="unit-task-chk"]').forEach(cb => {
+      dMenu.addEventListener('click', e => e.stopPropagation());
+      dMenu.querySelectorAll('input[type="checkbox"]').forEach(cb => {
         cb.addEventListener('change', () => {
           state.isDirty = true;
-          const sel = Array.from(tMenu.querySelectorAll('input[name="unit-task-chk"]:checked')).map(c => c.value);
-          u.taskPerformed = sel.join(', ');
-          tBtn.querySelector('span').textContent = sel.length ? u.taskPerformed : 'Select task(s)...';
+          const sel = Array.from(dMenu.querySelectorAll('input[type="checkbox"]:checked')).map(c => c.value);
+          targetNgU[fieldKey] = sel.join(', ');
+          dBtn.querySelector('span').textContent = sel.length ? targetNgU[fieldKey] : emptyPlaceholder;
+
+          const rowBtn = container.querySelector(`[data-unit-dd="${fieldKey}"][data-unit-idx="${ngIdx}"]`);
+          if (rowBtn) {
+            const sp = rowBtn.querySelector('.unit-row-dd-txt');
+            if (sp) sp.textContent = sel.length ? targetNgU[fieldKey] : 'Select...';
+            rowBtn.classList.toggle('empty', sel.length === 0);
+            rowBtn.title = sel.length ? targetNgU[fieldKey] : `Select ${titleText}`;
+          }
+
           syncParentSummary(r);
           saveRecords();
           refreshToolbarStatus(container, r);
           updateInputHighlights(container, r, u);
         });
       });
-    }
+    });
+
+    container.querySelectorAll('[data-ng-rem-detail]').forEach(taEl => {
+      taEl.addEventListener('input', () => {
+        const ngIdx = Number(taEl.getAttribute('data-ng-rem-detail'));
+        const targetNgU = r.units[ngIdx];
+        if (!targetNgU) return;
+        state.isDirty = true;
+        targetNgU.reasonDetail = taEl.value;
+        syncParentSummary(r);
+        saveRecords();
+        refreshToolbarStatus(container, r);
+        updateInputHighlights(container, r, u);
+      });
+    });
 
     // Searchable Multi-Select Done By (TECH) Dropdown
     const doneWrap = container.querySelector('#dd-doneby-wrap');
@@ -3886,15 +4429,16 @@
       if (!checkReq(r.title) || !checkReq(r.lineEquipment)) errs.push("[Title & Equipment] Title & Line/Equipment are required");
 
       r.units.forEach((unit, idx) => {
-        const tag = unit.equipNo ? `No. ${unit.equipNo}` : `Unit ${idx + 1}`;
+        const tag = unit.equipNo ? `${unit.equipNo}` : `Unit ${idx + 1}`;
         const uRules = getMe3PhotoRules(r, idx);
-        if (!checkReq(unit.equipNo) || !checkReq(unit.conveyorItem)) errs.push(`[${tag}] No. and Conveyor/Item are required`);
+        if (!checkReq(unit.equipNo)) errs.push(`[${tag}] Equipment No. is required`);
         if (!Object.keys(CATS2).some(k => unit.cat2 && unit.cat2[k])) errs.push(`[${tag}] Select at least one Category`);
         if (uRules.beforeRequired && !unit.beforeImage) errs.push(`[${tag}] Capture 'Before' reference image`);
         if (uRules.afterRequired && !unit.afterImage) errs.push(`[${tag}] Capture 'After' reference image`);
         if (parseMultiList(unit.inspectionMethod).length === 0) errs.push(`[${tag}] Select at least one Inspection Method`);
         if (parseMultiList(unit.taskPerformed).length === 0) errs.push(`[${tag}] Select at least one Task Performed`);
-        if ((unit.reasonDetail || '').trim().split(/\s+/).filter(Boolean).length < 2) errs.push(`[${tag}] Write at least 2 words in Remarks`);
+        if (!checkReq(unit.condition)) errs.push(`[${tag}] Select Condition (OK or NG)`);
+        if (unit.condition === 'NG' && (unit.reasonDetail || '').trim().split(/\s+/).filter(Boolean).length < 2) errs.push(`[${tag}] Write at least 2 words in Remarks`);
       });
 
       updateInputHighlights(container, r, u);
@@ -4078,7 +4622,7 @@
         <div class="ppm-sec">
           <div class="ppm-sec-bar"><span><span class="sec-num">04</span>Result &amp; Operating Parameters</span></div>
           <table>
-            <tr><td class="ppm-lbl" style="width:13%">Result</td><td colspan="5"><div class="ppm-chk-wrap">${resItemsHtml}</div></td></tr>
+            <tr><td class="ppm-lbl" style="width:13%">Result</td><td colspan="5"><div class="ppm-chk-wrap">${u.condition ? `<span class="ppm-chk-item checked"><span class="doc-checkbox" style="${u.condition === 'NG' ? 'background:#fee2e2;border-color:#dc2626;color:#dc2626' : 'background:#d1fae5;border-color:#059669;color:#059669'}">✓</span>Condition: ${esc(u.condition)}</span>` : ''}${resItemsHtml}</div></td></tr>
             <tr>
               <td colspan="2" rowspan="3" class="ppm-notes-box" style="width:60%;padding:6px 8px"><div style="font-size:9px;font-weight:800;color:#475569;text-transform:uppercase;margin-bottom:3px">Detail / Status:</div><div>${esc(u.resultDetail) || '—'}</div></td>
               <td colspan="4" class="ppm-lbl tc" style="width:40%;background:#f1f5f9">Operating Parameters (If Applicable)</td>
@@ -4119,7 +4663,7 @@
           <td>${esc(cats)}</td>
           <td><b>${esc(u.inspectionMethod || '—')}</b><br/><span style="color:#475569">${esc(u.taskPerformed || '—')}</span></td>
           <td>${esc(u.reasonDetail || '—')}</td>
-          <td><b>${esc(resLbl)}</b>${u.resultDetail ? `<br/><span style="color:#475569">${esc(u.resultDetail)}</span>` : ''}${params ? `<br/><span class="mono-font" style="font-size:8.5px;color:#334155">${esc(params)}</span>` : ''}</td>
+          <td>${u.condition ? `<span style="display:inline-block;padding:1px 5px;border-radius:4px;font-size:8.5px;font-weight:800;margin-right:4px;${u.condition === 'NG' ? 'background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5' : 'background:#d1fae5;color:#065f46;border:1px solid #6ee7b7'}">${esc(u.condition)}</span>` : ''}<b>${esc(resLbl)}</b>${u.resultDetail ? `<br/><span style="color:#475569">${esc(u.resultDetail)}</span>` : ''}${params ? `<br/><span class="mono-font" style="font-size:8.5px;color:#334155">${esc(params)}</span>` : ''}</td>
         </tr>`;
       }).join('');
 
@@ -6697,9 +7241,15 @@
   document.addEventListener('click', () => {
     if (Date.now() < (window._ppmSuppressDocClickUntil || 0)) return;
     document.querySelectorAll('.dd-menu').forEach(m => m.classList.remove('open'));
+    closeUnitRowPopover();
     closePlanPopover();
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closePlanPopover(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      closeUnitRowPopover();
+      closePlanPopover();
+    }
+  });
 
   function runBackgroundRefresh() {
     if (!navigator.onLine || document.visibilityState === 'hidden') return;
