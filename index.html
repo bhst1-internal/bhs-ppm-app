@@ -2940,6 +2940,41 @@
     'ARP-PATROL':   { sop: '',         sopBadge: 'ARP Section 1', defaultActivity: 'Site Patrol',                           defaultShift: 'M',     defaultCat: 'M & E', defaultCycle: 'D',            defaultHours: ['10','11','12','13'] }
   };
 
+  function splitArpConveyorLine(rawConvLine) {
+    const s = String(rawConvLine || '').trim();
+    if (!s) return { lineEquipment: '', equipNo: '' };
+    const spIdx = s.indexOf(' ');
+    if (spIdx === -1) return { lineEquipment: s, equipNo: '' };
+    return {
+      lineEquipment: s.slice(0, spIdx).trim(),
+      equipNo: s.slice(spIdx + 1).trim()
+    };
+  }
+
+  function getArpSection1EquipMap() {
+    const map = {};
+    const rawLines = [];
+    if (typeof ensurePlanDetails === 'function') {
+      const allDetails = ensurePlanDetails();
+      ['ARP-NIGHT', 'ARP-PATROL'].forEach(tid => {
+        const td = allDetails && allDetails[tid];
+        if (td && Array.isArray(td.rows)) {
+          td.rows.forEach(row => { if (row && row.line) rawLines.push(row.line); });
+        }
+      });
+    }
+    if (typeof ARP_RAW !== 'undefined' && Array.isArray(ARP_RAW)) {
+      ARP_RAW.forEach(item => { if (Array.isArray(item) && item[0]) rawLines.push(item[0]); });
+    }
+    rawLines.forEach(raw => {
+      const { lineEquipment, equipNo } = splitArpConveyorLine(raw);
+      if (!lineEquipment) return;
+      if (!map[lineEquipment]) map[lineEquipment] = [];
+      if (equipNo && !map[lineEquipment].includes(equipNo)) map[lineEquipment].push(equipNo);
+    });
+    return map;
+  }
+
   function getAllUnitsForLine(lineEquipment) {
     const lineKey = String(lineEquipment || '').trim();
     const map = (lineKey && EQUIP_DB[lineKey]) ? EQUIP_DB[lineKey] : null;
@@ -2965,11 +3000,12 @@
       };
     }
     if (tabId === 'ARP-NIGHT' || tabId === 'ARP-PATROL') {
+      const { lineEquipment, equipNo } = splitArpConveyorLine(row.line);
       return {
-        lineEquipment: row.groupId || '',
-        equipNo: '',
-        conveyorItem: row.line || '',
-        units: []
+        lineEquipment,
+        equipNo,
+        conveyorItem: '',
+        units: equipNo ? [blankUnit(equipNo, '')] : []
       };
     }
     const rawLine = String(row.line || '').trim();
@@ -3474,9 +3510,19 @@
       igVendor = (r.issuedGroup || '').substring(6).replace(/^:\s*/, '').trim();
     }
 
+    const isArpSop = String(r.sopNo || r.notificationNo || '').trim().toUpperCase() === 'ARP SECTION 1';
+    const arpEquipMap = isArpSop ? getArpSection1EquipMap() : null;
     const currentLine = r.lineEquipment || '';
     const lineEquipMap = (currentLine && EQUIP_DB[currentLine]) ? EQUIP_DB[currentLine] : null;
-    const noOptions = lineEquipMap ? Object.keys(lineEquipMap).sort() : [];
+    const matchedArpLineKey = (isArpSop && arpEquipMap)
+      ? (Object.keys(arpEquipMap).find(k => k.toUpperCase() === currentLine.trim().toUpperCase()) || '')
+      : '';
+    const noOptions = matchedArpLineKey
+      ? [...arpEquipMap[matchedArpLineKey]]
+      : (lineEquipMap ? Object.keys(lineEquipMap).sort() : []);
+    const lineDatalistOptions = isArpSop && arpEquipMap
+      ? Array.from(new Set([...Object.keys(arpEquipMap).sort(), ...Object.keys(EQUIP_DB).sort()]))
+      : Object.keys(EQUIP_DB).sort();
     const cleaningVisible = Boolean(u.showCleaningBox || u.cleaningImage);
 
     const photoRules = getMe3PhotoRules(r, state.activeUnitIdx);
@@ -3543,7 +3589,7 @@
       const taskTxt = taskList.length ? taskList.join(', ') : 'Select...';
       const noColHtml = hasNo
         ? `<div class="unit-col-no"><span class="unit-pill-no">${icon} ${esc(item.equipNo)}</span>${item.conveyorItem ? `<span class="unit-pill-desc" title="${esc(item.conveyorItem)}">${esc(item.conveyorItem)}</span>` : ''}</div>`
-        : `<div class="unit-col-no"><input type="text" class="unit-inline-no-inp" data-inline-no="${idx}" value="${esc(item.equipNo)}" list="dl-equip-no" autocomplete="off" placeholder="e.g. 01"/></div>`;
+        : `<div class="unit-col-no"><input type="text" class="unit-inline-no-inp" data-inline-no="${idx}" value="${esc(item.equipNo)}" list="dl-equip-no" autocomplete="off" placeholder="${isArpSop ? 'e.g. CHB01' : 'e.g. 01'}"/></div>`;
       const condCls = item.condition === 'OK' ? 'cond-ok' : (item.condition === 'NG' ? 'cond-ng' : '');
       return `<div class="unit-pill ${isAct ? 'active' : ''} ${condCls}" data-unit-tab="${idx}">
         ${noColHtml}
@@ -3637,14 +3683,14 @@
           <div class="sec-title">Title &amp; Equipment</div>
           <div class="grid g2">
             <label class="f">Title<input type="text" data-field="title" value="${esc(r.title)}"/></label>
-            <label class="f">Line/Equipment<input type="text" data-field="lineEquipment" value="${esc(r.lineEquipment)}" list="dl-line-equip" autocomplete="off" placeholder="Type or select..."/><datalist id="dl-line-equip">${Object.keys(EQUIP_DB).sort().map(l => `<option value="${esc(l)}"></option>`).join('')}</datalist></label>
+            <label class="f">Line/Equipment<input type="text" data-field="lineEquipment" value="${esc(r.lineEquipment)}" list="dl-line-equip" autocomplete="off" placeholder="${isArpSop ? 'e.g. MT251 or MT251 CHB01' : 'Type or select...'}"/><datalist id="dl-line-equip">${lineDatalistOptions.map(l => `<option value="${esc(l)}"></option>`).join('')}</datalist></label>
           </div>
 
           <div class="unit-bar-wrap">
             <div class="unit-bar-head">
               <div class="unit-bar-title">Equipment No. List <strong class="unit-bar-count">(${r.units.length} Unit${r.units.length === 1 ? '' : 's'})</strong></div>
             </div>
-            <datalist id="dl-equip-no">${noOptions.map(n => `<option value="${esc(n)}">${esc(n)} — ${esc(lineEquipMap[n] || '')}</option>`).join('')}${currentLine ? '<option value="OTHERS">OTHERS</option>' : ''}</datalist>
+            <datalist id="dl-equip-no">${noOptions.map(n => `<option value="${esc(n)}">${esc(lineEquipMap && lineEquipMap[n] ? `${n} — ${lineEquipMap[n]}` : n)}</option>`).join('')}${currentLine ? '<option value="OTHERS">OTHERS</option>' : ''}</datalist>
             <div class="unit-list-box">
               <div class="unit-list-header">
                 <div>No.</div>
@@ -3982,29 +4028,58 @@
           el.style.background = newVal ? `${sw}26` : '';
         }
         if (key === 'lineEquipment') {
-          const trimmedLine = String(newVal || '').trim().toUpperCase();
-          const matchedKey = EQUIP_DB[newVal] ? newVal : (EQUIP_DB[trimmedLine] ? trimmedLine : '');
-          if (matchedKey) {
-            r.lineEquipment = matchedKey;
-            el.value = matchedKey;
-            const allUnits = getAllUnitsForLine(matchedKey);
-            if (allUnits.length > 0 && r.units.length === 1 && !checkReq(r.units[0].equipNo) && !r.units[0].beforeImage) {
-              r.units = allUnits;
-              state.activeUnitIdx = 0;
+          if (isArpSop) {
+            const trimmedRaw = String(newVal || '').trim();
+            if (trimmedRaw.includes(' ')) {
+              const splitRes = splitArpConveyorLine(trimmedRaw);
+              r.lineEquipment = splitRes.lineEquipment;
+              el.value = splitRes.lineEquipment;
+              if (splitRes.equipNo) {
+                u.equipNo = splitRes.equipNo;
+                u.conveyorItem = '';
+              }
               syncParentSummary(r);
               saveRecords();
               renderInput(container);
               return;
             }
-          }
-          const dl = container.querySelector('#dl-equip-no');
-          const map = (r.lineEquipment && EQUIP_DB[r.lineEquipment]) ? EQUIP_DB[r.lineEquipment] : null;
-          if (dl) {
-            const opts = map ? Object.keys(map).sort().map(n => `<option value="${esc(n)}">${esc(n)} — ${esc(map[n] || '')}</option>`).join('') : '';
-            dl.innerHTML = opts + (r.lineEquipment ? '<option value="OTHERS">OTHERS</option>' : '');
-          }
-          if (map && u.equipNo && map[u.equipNo]) {
-            u.conveyorItem = map[u.equipNo];
+            const arpMap = getArpSection1EquipMap();
+            const matchedArpKey = Object.keys(arpMap).find(k => k.toUpperCase() === trimmedRaw.toUpperCase()) || '';
+            if (matchedArpKey) {
+              r.lineEquipment = matchedArpKey;
+              el.value = matchedArpKey;
+            }
+            const dl = container.querySelector('#dl-equip-no');
+            if (dl) {
+              const arpNos = matchedArpKey ? arpMap[matchedArpKey] : [];
+              const opts = arpNos.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+              dl.innerHTML = opts + (r.lineEquipment ? '<option value="OTHERS">OTHERS</option>' : '');
+            }
+          } else {
+            const trimmedLine = String(newVal || '').trim().toUpperCase();
+            const matchedKey = EQUIP_DB[newVal] ? newVal : (EQUIP_DB[trimmedLine] ? trimmedLine : '');
+            if (matchedKey) {
+              r.lineEquipment = matchedKey;
+              el.value = matchedKey;
+              const allUnits = getAllUnitsForLine(matchedKey);
+              if (allUnits.length > 0 && r.units.length === 1 && !checkReq(r.units[0].equipNo) && !r.units[0].beforeImage) {
+                r.units = allUnits;
+                state.activeUnitIdx = 0;
+                syncParentSummary(r);
+                saveRecords();
+                renderInput(container);
+                return;
+              }
+            }
+            const dl = container.querySelector('#dl-equip-no');
+            const map = (r.lineEquipment && EQUIP_DB[r.lineEquipment]) ? EQUIP_DB[r.lineEquipment] : null;
+            if (dl) {
+              const opts = map ? Object.keys(map).sort().map(n => `<option value="${esc(n)}">${esc(n)} — ${esc(map[n] || '')}</option>`).join('') : '';
+              dl.innerHTML = opts + (r.lineEquipment ? '<option value="OTHERS">OTHERS</option>' : '');
+            }
+            if (map && u.equipNo && map[u.equipNo]) {
+              u.conveyorItem = map[u.equipNo];
+            }
           }
         }
         syncParentSummary(r);
@@ -6573,7 +6648,7 @@
     { id: 'BHS-ME10-NGT',  label: 'BHS-ME10 (Night)',   sub: 'Conv. Night' },
     { id: 'BHS-ME24',      label: 'BHS-ME24',           sub: 'Sorter Daily' },
     { id: 'ARP-NIGHT',     label: 'ARP Sec 1 (Night)',  sub: 'Conv. Maint' },
-    { id: 'ARP-PATROL',    label: 'ARP Sec 1 (Patrol)', sub: 'Site Patrol' }
+    { id: 'ARP-PATROL',    label: 'ARP Sec 1 (Site Patrol)', sub: 'Site Patrol' }
   ];
 
   // Exact lists extracted from "PPM - Details.pdf" (Pages 1–13)
