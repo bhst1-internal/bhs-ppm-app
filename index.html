@@ -247,6 +247,42 @@
   #ppm-root .ng-rem-card:last-child{margin-bottom:0}
   #ppm-root .ng-rem-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-bottom:7px;margin-bottom:9px;border-bottom:1px dashed #fecaca}
   #ppm-root .ng-rem-badge{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:6px;background:#fee2e2;border:1px solid #fca5a5;color:#b91c1c;font-size:.73rem;font-weight:700}
+  #ppm-root .ng-res-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}
+  #ppm-root .ng-res-btn{border:1.5px solid #cbd5e1;background:#f8fafc;color:#1e293b;border-radius:8px;padding:8px 6px;font-size:.76rem;font-weight:800;cursor:pointer;text-align:center;transition:all .15s;line-height:1.2}
+  #ppm-root .ng-res-btn:hover{border-color:#94a3b8;background:#f1f5f9}
+  #ppm-root .ng-res-btn.normal.active{background:#059669;border-color:#047857;color:#ffffff;box-shadow:0 2px 6px rgba(5,150,105,.25)}
+  #ppm-root .ng-res-btn.force.active{background:#d97706;border-color:#b45309;color:#ffffff;box-shadow:0 2px 6px rgba(217,119,6,.25)}
+  #ppm-root .ng-res-btn.stopped.active{background:#dc2626;border-color:#b91c1c;color:#ffffff;box-shadow:0 2px 6px rgba(220,38,38,.25)}
+  #ppm-root .ng-res-grid.err{padding:3px;border-radius:9px;border:1.5px solid #dc2626;background:#fef2f2}
+  #ppm-root .patrol-res-wrap{display:flex;flex-direction:column;gap:10px}
+  #ppm-root .patrol-res-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+  @media (max-width:860px){#ppm-root .patrol-res-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media (max-width:520px){#ppm-root .patrol-res-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  #ppm-root .patrol-res-kpi{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#f8fafc;display:flex;flex-direction:column;gap:2px}
+  #ppm-root .patrol-res-kpi.ok{background:#ecfdf5;border-color:#a7f3d0}
+  #ppm-root .patrol-res-kpi.normal{background:#eff6ff;border-color:#bfdbfe}
+  #ppm-root .patrol-res-kpi.force{background:#fffbeb;border-color:#fde68a}
+  #ppm-root .patrol-res-kpi.stopped{background:#fef2f2;border-color:#fecaca}
+  #ppm-root .patrol-res-kpi-lbl{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#475569}
+  #ppm-root .patrol-res-kpi-val{font-size:1.15rem;font-weight:800;color:#0f172a;line-height:1.15;font-family:ui-monospace,monospace}
+  #ppm-root .patrol-res-kpi.ok .patrol-res-kpi-val{color:#047857}
+  #ppm-root .patrol-res-kpi.normal .patrol-res-kpi-val{color:#1d4ed8}
+  #ppm-root .patrol-res-kpi.force .patrol-res-kpi-val{color:#b45309}
+  #ppm-root .patrol-res-kpi.stopped .patrol-res-kpi-val{color:#b91c1c}
+  #ppm-root .patrol-res-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;padding:9px 12px;border-radius:8px;background:#f8fafc;border:1px solid var(--line);font-size:.75rem;color:var(--ink-light)}
+  @media (max-width:720px){#ppm-root .patrol-res-meta{grid-template-columns:1fr}}
+  #ppm-root .patrol-res-meta-item{display:flex;gap:6px;align-items:baseline;min-width:0}
+  #ppm-root .patrol-res-meta-lbl{font-weight:700;color:#475569;white-space:nowrap}
+  #ppm-root .patrol-res-meta-val{font-weight:600;color:#0f172a;word-break:break-word}
+  #ppm-root .patrol-res-banner{padding:9px 12px;border-radius:8px;font-size:.76rem;font-weight:700;display:flex;align-items:center;gap:8px}
+  #ppm-root .patrol-res-banner.ok{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46}
+  #ppm-root .patrol-res-banner.pending{background:#fffbeb;border:1px solid #fde68a;color:#92400e}
+  #ppm-root .patrol-res-ng-list{display:flex;flex-direction:column;gap:6px}
+  #ppm-root .patrol-res-ng-item{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 10px;border-radius:7px;background:#fffafa;border:1px solid #fecaca;font-size:.74rem}
+  #ppm-root .patrol-res-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:.68rem;font-weight:800;white-space:nowrap}
+  #ppm-root .patrol-res-pill.normal{background:#dbeafe;color:#1d4ed8;border:1px solid #93c5fd}
+  #ppm-root .patrol-res-pill.force{background:#fef3c7;color:#b45309;border:1px solid #fcd34d}
+  #ppm-root .patrol-res-pill.stopped{background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5}
   #ppm-root .active-unit-banner{font-size:.72rem;font-weight:700;color:#1e40af;background:#eff6ff;border:1px solid #bfdbfe;border-radius:7px;padding:6px 10px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
   #ppm-root .ref-sec-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
   #ppm-root .ref-sec-header .sec-title{font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);margin:0}
@@ -736,7 +772,13 @@
   ])).sort((a, b) => a.localeCompare(b));
 
   const CATS2 = { mech:'Mechanical', elec:'Electrical', it:'I.T.', operation:'Operation', othersType2:'Others' };
-  const RESULT_CAT = { testedOK:'Tested OK', modified:'Modified', pending:'Pending', temporary2:'Temporary', rectified:'Rectified', forceRun:'Force Run', kiv:'KIV' };
+  const RESULT_CAT = { testedOK:'Tested OK', normalRun:'Normal Run', forceRun:'Force Run', stopped:'Stopped', modified:'Modified', pending:'Pending', temporary2:'Temporary', rectified:'Rectified', kiv:'KIV' };
+  const STANDARD_RESULT_CAT = { testedOK:'Tested OK', modified:'Modified', pending:'Pending', temporary2:'Temporary', rectified:'Rectified', forceRun:'Force Run', kiv:'KIV' };
+  const NG_PATROL_RESULTS = [
+    { val: 'normalRun', label: 'Normal Run', cls: 'normal' },
+    { val: 'forceRun',  label: 'Force Run',  cls: 'force' },
+    { val: 'stopped',   label: 'Stopped',    cls: 'stopped' }
+  ];
   const GROUP_OPTIONS = ['Shift A', 'Shift B', 'Shift C', 'Shift D', 'OH', 'Vendor'];
   const INSPECTION_METHODS = ['Touch', 'Visual', 'Hear', 'Smell'];
   const TASKS_PERFORMED = ['Clean', 'Lubricate', 'Adjust/Tighten', 'Part Replacement', 'ACM Issued'];
@@ -2365,7 +2407,7 @@
   function isRecordOnTimeCompliant(r) {
     if (getStatus(r) !== 'done') return false;
     const units = normalizeRecord(r).units;
-    const hasCarryOver = units.some(u => ['pending', 'kiv', 'temporary2', 'forceRun'].includes(u.resultCat || ''));
+    const hasCarryOver = units.some(u => ['pending', 'kiv', 'temporary2', 'forceRun', 'stopped'].includes(u.resultCat || ''));
     if (hasCarryOver) return false;
     let plannedIso = '';
     const ref = r.plannedWorkRef;
@@ -3021,6 +3063,103 @@
     };
   }
 
+  function buildPatrolResultSummaryHtml(r) {
+    const units = normalizeRecord(r).units;
+    const total = units.length;
+    const okUnits = units.filter(x => x.condition === 'OK');
+    const ngUnits = units.map((x, idx) => ({ unit: x, idx })).filter(x => x.unit.condition === 'NG');
+    const uncheckedCount = units.filter(x => !checkReq(x.condition)).length;
+    const checkedCount = total - uncheckedCount;
+
+    const normalRunCount = ngUnits.filter(x => x.unit.resultCat === 'normalRun').length;
+    const forceRunCount = ngUnits.filter(x => x.unit.resultCat === 'forceRun').length;
+    const stoppedCount = ngUnits.filter(x => x.unit.resultCat === 'stopped').length;
+
+    const cats = Array.from(new Set(
+      units.flatMap(x => Object.keys(CATS2).filter(k => x.cat2 && x.cat2[k]).map(k => CATS2[k]))
+    ));
+    const methods = Array.from(new Set(units.flatMap(x => parseMultiList(x.inspectionMethod))));
+    const tasks = Array.from(new Set(units.flatMap(x => parseMultiList(x.taskPerformed))));
+
+    const firstNo = units[0]?.equipNo || '';
+    const lastNo = units[total - 1]?.equipNo || '';
+    const rangeTxt = r.lineEquipment
+      ? (firstNo && lastNo && firstNo !== lastNo ? `${r.lineEquipment} (${firstNo} → ${lastNo})` : [r.lineEquipment, firstNo].filter(Boolean).join(' - '))
+      : '—';
+
+    const beforeDone = Boolean(units[0]?.beforeImage);
+    const afterDone = Boolean(units[total - 1]?.afterImage);
+    const photoSummary = `Before${firstNo ? ' (' + firstNo + ')' : ''}: ${beforeDone ? 'Captured ✔' : 'Pending'} • After${lastNo ? ' (' + lastNo + ')' : ''}: ${afterDone ? 'Captured ✔' : 'Pending'}`;
+
+    const ngItemsHtml = ngUnits.length === 0 ? '' : `
+      <div class="patrol-res-ng-list">
+        ${ngUnits.map(({ unit: ngU, idx }) => {
+          const uTag = [r.lineEquipment, ngU.equipNo].filter(Boolean).join(' - ') || `Unit ${idx + 1}`;
+          const resMeta = NG_PATROL_RESULTS.find(o => o.val === ngU.resultCat);
+          const resLabel = resMeta ? resMeta.label : (RESULT_CAT[ngU.resultCat] || 'NG');
+          const resCls = resMeta ? resMeta.cls : 'stopped';
+          const hasAcm = parseMultiList(ngU.taskPerformed).includes('ACM Issued');
+          return `<div class="patrol-res-ng-item">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0">
+              <strong style="color:#991b1b">${esc(uTag)}</strong>
+              ${ngU.conveyorItem ? `<span style="color:#64748b">(${esc(ngU.conveyorItem)})</span>` : ''}
+              ${ngU.reasonDetail ? `<span style="color:#334155">— ${esc(ngU.reasonDetail)}</span>` : ''}
+            </div>
+            <div style="display:flex;align-items:center;gap:5px;flex-shrink:0">
+              ${hasAcm ? `<span class="patrol-res-pill stopped">ACM Issued</span>` : ''}
+              <span class="patrol-res-pill ${resCls}">${esc(resLabel)}</span>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>`;
+
+    let statusBannerHtml = '';
+    if (ngUnits.length === 0 && total > 0 && uncheckedCount === 0) {
+      statusBannerHtml = `<div class="patrol-res-banner ok">✔ All ${total} conveyor${total === 1 ? '' : 's'} inspected with OK condition — Result automatically set to <b>Tested OK</b>.</div>`;
+    } else if (uncheckedCount > 0) {
+      statusBannerHtml = `<div class="patrol-res-banner pending">⏳ ${checkedCount} of ${total} conveyor${total === 1 ? '' : 's'} checked (${uncheckedCount} remaining). All OK conveyors automatically receive <b>Tested OK</b>.</div>`;
+    }
+
+    return `
+      <div class="sec-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <span>Result — PPM Work Summary</span>
+        <span style="font-size:.7rem;font-weight:700;color:#475569;text-transform:none;letter-spacing:0">${checkedCount} / ${total} Conveyors Checked</span>
+      </div>
+      <div class="patrol-res-wrap">
+        <div class="patrol-res-kpis">
+          <div class="patrol-res-kpi">
+            <span class="patrol-res-kpi-lbl">Total Conveyors</span>
+            <span class="patrol-res-kpi-val">${total}</span>
+          </div>
+          <div class="patrol-res-kpi ok">
+            <span class="patrol-res-kpi-lbl">Tested OK</span>
+            <span class="patrol-res-kpi-val">${okUnits.length}</span>
+          </div>
+          <div class="patrol-res-kpi normal">
+            <span class="patrol-res-kpi-lbl">NG • Normal Run</span>
+            <span class="patrol-res-kpi-val">${normalRunCount}</span>
+          </div>
+          <div class="patrol-res-kpi force">
+            <span class="patrol-res-kpi-lbl">NG • Force Run</span>
+            <span class="patrol-res-kpi-val">${forceRunCount}</span>
+          </div>
+          <div class="patrol-res-kpi stopped">
+            <span class="patrol-res-kpi-lbl">NG • Stopped</span>
+            <span class="patrol-res-kpi-val">${stoppedCount}</span>
+          </div>
+        </div>
+        <div class="patrol-res-meta">
+          <div class="patrol-res-meta-item"><span class="patrol-res-meta-lbl">Line / Scope:</span><span class="patrol-res-meta-val">${esc(rangeTxt)}</span></div>
+          <div class="patrol-res-meta-item"><span class="patrol-res-meta-lbl">Category:</span><span class="patrol-res-meta-val">${esc(cats.join(', ') || '—')}</span></div>
+          <div class="patrol-res-meta-item"><span class="patrol-res-meta-lbl">Inspection Method:</span><span class="patrol-res-meta-val">${esc(methods.join(', ') || '—')}</span></div>
+          <div class="patrol-res-meta-item"><span class="patrol-res-meta-lbl">Task Performed:</span><span class="patrol-res-meta-val">${esc(tasks.join(', ') || '—')}</span></div>
+          <div class="patrol-res-meta-item" style="grid-column:1/-1"><span class="patrol-res-meta-lbl">Reference Photos:</span><span class="patrol-res-meta-val">${esc(photoSummary)}</span></div>
+        </div>
+        ${statusBannerHtml}
+        ${ngItemsHtml}
+      </div>`;
+  }
+
   function formatHourWindowText(hoursArr) {
     if (!Array.isArray(hoursArr) || hoursArr.length === 0) return '';
     const first = hoursArr[0].padStart(2, '0');
@@ -3275,6 +3414,11 @@
       state.records.unshift(r); state.activeId = r.createdAt; state.activeUnitIdx = 0; state.isDirty = false;
     }
     normalizeRecord(r);
+    if (isPatrolSop(r)) {
+      r.units.forEach(unitItem => {
+        if (unitItem.condition === 'OK') unitItem.resultCat = 'testedOK';
+      });
+    }
     if (state.activeUnitIdx >= r.units.length) state.activeUnitIdx = 0;
     if (!state.isDirty) state.cleanActiveRecord = JSON.parse(JSON.stringify(r));
 
@@ -3511,7 +3655,7 @@
 
         <div class="active-unit-banner" id="ppm-active-unit-banner">
           <span>Editing Unit ${state.activeUnitIdx + 1} of ${r.units.length}: <b>${esc([r.lineEquipment, u.equipNo].filter(Boolean).join(' - ') || 'Unspecified')}</b>${u.conveyorItem ? ' — ' + esc(u.conveyorItem) : ''}</span>
-          <span style="font-weight:600;color:#475569">Category, Reference Image, Remarks &amp; Result apply to this No.</span>
+          <span style="font-weight:600;color:#475569">${isPatrolSop(r) ? 'Category applies to all No. • All OK conveyors auto-set to Tested OK' : 'Category, Reference Image, Remarks &amp; Result apply to this No.'}</span>
         </div>
 
         <div class="sec" id="sec-category">
@@ -3554,10 +3698,11 @@
 
         ${remarksSectionHtml}
 
-        <div class="sec">
+        <div class="sec" id="sec-result">
+          ${isPatrolSop(r) ? buildPatrolResultSummaryHtml(r) : `
           <div class="sec-title">Result</div>
           <div class="radio-row">
-            ${Object.entries(RESULT_CAT).map(([k, l]) => `<label class="rad"><input type="radio" name="unitResultCat" data-unit-field="resultCat" value="${k}" ${u.resultCat === k ? 'checked' : ''}/> ${l}</label>`).join('')}
+            ${Object.entries(STANDARD_RESULT_CAT).map(([k, l]) => `<label class="rad"><input type="radio" name="unitResultCat" data-unit-field="resultCat" value="${k}" ${u.resultCat === k ? 'checked' : ''}/> ${l}</label>`).join('')}
           </div>
           <div class="grid g4" style="margin-top:10px">
             <label class="f">Speed (m/min)<input type="text" data-unit-field="paramSpeed" value="${esc(u.paramSpeed)}"/></label>
@@ -3567,7 +3712,7 @@
           </div>
           <div style="margin-top:10px">
             <label class="f">Detail / Status<textarea data-unit-field="resultDetail">${esc(u.resultDetail)}</textarea></label>
-          </div>
+          </div>`}
         </div>
 
         <div class="sec">
@@ -3612,7 +3757,7 @@
     }
 
     // Report No. Picker
-    container.querySelector('#ppm-recpick')?.addEventListener('change', async (e) => {
+    container.querySelector('#ppm-recpick').addEventListener('change', async (e) => {
       const nextId = String(e.target.value);
       if (await wrapUnsaved()) {
         state.showErrors = false;
@@ -3647,7 +3792,7 @@
     });
 
     // Add New Memo
-    container.querySelector('#ppm-new-btn')?.addEventListener('click', async () => {
+    container.querySelector('#ppm-new-btn').addEventListener('click', async () => {
       if (await wrapUnsaved()) {
         if (!navigator.onLine) await notifyOfflineEntry(true);
         const nr = blankRecord();
@@ -3663,7 +3808,7 @@
     });
 
     // Delete Memo
-    container.querySelector('#ppm-del-btn')?.addEventListener('click', async () => {
+    container.querySelector('#ppm-del-btn').addEventListener('click', async () => {
       if (!await showModal("Confirm Deletion", "Delete this record? This cannot be undone.", "confirm")) return;
       const pass = await showModal("Authorization", "Password required to delete this record:", "prompt");
       if (pass === 'KLIA123!') {
@@ -3693,7 +3838,7 @@
 
     // View Memo
     const goViewMemo = async () => { if (await wrapUnsaved()) { state.tab = 'document'; render(); } };
-    container.querySelector('#ppm-view-btn')?.addEventListener('click', goViewMemo);
+    container.querySelector('#ppm-view-btn').addEventListener('click', goViewMemo);
     container.querySelector('#ppm-view-btn-bottom')?.addEventListener('click', goViewMemo);
 
     // Guided "Before" picture capture for BHS-ME3 & BHS-ME5 Planned Work
@@ -3967,13 +4112,21 @@
         optBtn.addEventListener('click', async () => {
           const condVal = optBtn.getAttribute('data-bulk-cond');
           closeUnitRowPopover();
+          const isPatrol = isPatrolSop(r);
           if (condVal === 'NG') {
-            const ngRes = await openNgRemarksModal(`All ${r.units.length} Units (${r.lineEquipment || 'Equipment'})`, u.reasonDetail || '', parseMultiList(u.taskPerformed).includes('ACM Issued'));
+            const ngRes = await openNgRemarksModal(
+              `All ${r.units.length} Units (${r.lineEquipment || 'Equipment'})`,
+              u.reasonDetail || '',
+              parseMultiList(u.taskPerformed).includes('ACM Issued'),
+              isPatrol ? (u.resultCat || '') : null,
+              isPatrol
+            );
             if (!ngRes) return;
             state.isDirty = true;
             r.units.forEach(unitItem => {
               unitItem.condition = 'NG';
-              if (unitItem.resultCat === 'testedOK') unitItem.resultCat = '';
+              if (isPatrol && ngRes.resultCat) unitItem.resultCat = ngRes.resultCat;
+              else if (unitItem.resultCat === 'testedOK') unitItem.resultCat = '';
               unitItem.reasonDetail = ngRes.remarks;
               const tList = parseMultiList(unitItem.taskPerformed);
               if (ngRes.acmIssued && !tList.includes('ACM Issued')) tList.push('ACM Issued');
@@ -3990,12 +4143,12 @@
           r.units.forEach((unitItem) => {
             unitItem.condition = condVal;
             if (condVal === 'OK') {
-              if (!unitItem.resultCat) unitItem.resultCat = 'testedOK';
+              if (isPatrol || !unitItem.resultCat) unitItem.resultCat = 'testedOK';
               unitItem.reasonDetail = '';
               unitItem.taskPerformed = parseMultiList(unitItem.taskPerformed)
                 .filter(t => t !== 'ACM Issued')
                 .join(', ');
-            } else if (condVal === '' && unitItem.resultCat === 'testedOK') {
+            } else if (condVal === '' && (isPatrol || unitItem.resultCat === 'testedOK')) {
               unitItem.resultCat = '';
             }
           });
@@ -4073,6 +4226,10 @@
 
           syncParentSummary(r);
           saveRecords();
+          if (isPatrolSop(r)) {
+            const resSec = container.querySelector('#sec-result');
+            if (resSec) resSec.innerHTML = buildPatrolResultSummaryHtml(r);
+          }
           refreshToolbarStatus(container, r);
           updateInputHighlights(container, r, u);
         };
@@ -4193,6 +4350,10 @@
 
           syncParentSummary(r);
           saveRecords();
+          if (isPatrolSop(r)) {
+            const resSec = container.querySelector('#sec-result');
+            if (resSec) resSec.innerHTML = buildPatrolResultSummaryHtml(r);
+          }
           refreshToolbarStatus(container, r);
           updateInputHighlights(container, r, u);
         });
@@ -4208,8 +4369,8 @@
       });
     });
 
-    // Pop-up modal when user selects "NG" (requires Remarks & optional "ACM Issued" checkbox)
-    const openNgRemarksModal = (unitLabel, initialRemarks = '', initialAcm = false) => {
+    // Pop-up modal when user selects "NG" (requires Result for BHS-ME3/BHS-ME5, Remarks & optional "ACM Issued" checkbox)
+    const openNgRemarksModal = (unitLabel, initialRemarks = '', initialAcm = false, initialResult = '', showResultSelect = false) => {
       return new Promise(resolve => {
         let overlay = document.getElementById('ppm-modal-overlay');
         if (!overlay) {
@@ -4223,11 +4384,20 @@
         const inputEl = overlay.querySelector('#ppm-modal-input');
         const actionsEl = overlay.querySelector('#ppm-modal-actions');
 
+        let selectedResult = NG_PATROL_RESULTS.some(x => x.val === initialResult) ? initialResult : '';
+        const resultSelectHtml = !showResultSelect ? '' : `
+          <label class="ng-modal-lbl">Result <span style="color:#dc2626">*</span></label>
+          <div class="ng-res-grid" id="ng-res-grid">
+            ${NG_PATROL_RESULTS.map(opt => `<button type="button" class="ng-res-btn ${opt.cls} ${selectedResult === opt.val ? 'active' : ''}" data-ng-res-val="${opt.val}">${esc(opt.label)}</button>`).join('')}
+          </div>
+          <div id="ng-res-err" class="ng-modal-err" style="margin-top:-6px;margin-bottom:8px">Please select a Result (Normal Run, Force Run, or Stopped).</div>`;
+
         titleEl.textContent = 'NG Condition — Remarks Required';
         inputEl.style.display = 'none';
         msgEl.style.whiteSpace = 'normal';
         msgEl.innerHTML = `
           <div class="ng-modal-unit-tag">⚠ ${esc(unitLabel)}</div>
+          ${resultSelectHtml}
           <label class="ng-modal-lbl" for="ng-remarks-textarea">Remarks — Describe the details <span style="color:#dc2626">*</span></label>
           <textarea id="ng-remarks-textarea" class="ng-modal-textarea" placeholder="Describe the NG finding / issue details (required)...">${esc(initialRemarks)}</textarea>
           <div id="ng-remarks-err" class="ng-modal-err">Please describe the NG details in Remarks (minimum 2 words).</div>
@@ -4239,10 +4409,23 @@
             </div>
           </label>`;
 
+        const resGridEl = msgEl.querySelector('#ng-res-grid');
+        const resErrEl = msgEl.querySelector('#ng-res-err');
         const taEl = msgEl.querySelector('#ng-remarks-textarea');
         const errEl = msgEl.querySelector('#ng-remarks-err');
         const acmChk = msgEl.querySelector('#ng-acm-chk');
         const acmBox = msgEl.querySelector('#ng-acm-box-lbl');
+
+        msgEl.querySelectorAll('[data-ng-res-val]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectedResult = btn.getAttribute('data-ng-res-val') || '';
+            msgEl.querySelectorAll('[data-ng-res-val]').forEach(b => {
+              b.classList.toggle('active', b.getAttribute('data-ng-res-val') === selectedResult);
+            });
+            resGridEl?.classList.remove('err');
+            resErrEl?.classList.remove('visible');
+          });
+        });
 
         acmChk.addEventListener('change', () => {
           acmBox.classList.toggle('checked', acmChk.checked);
@@ -4271,6 +4454,11 @@
         saveBtn.className = 'btn btn-solid-danger';
         saveBtn.textContent = 'Confirm NG ✔';
         saveBtn.onclick = () => {
+          if (showResultSelect && !selectedResult) {
+            resGridEl?.classList.add('err');
+            resErrEl?.classList.add('visible');
+            return;
+          }
           const textVal = taEl.value.trim();
           const wordCount = textVal.split(/\s+/).filter(Boolean).length;
           if (!textVal || wordCount < 2) {
@@ -4279,7 +4467,7 @@
             taEl.focus();
             return;
           }
-          close({ remarks: textVal, acmIssued: Boolean(acmChk.checked) });
+          close({ remarks: textVal, acmIssued: Boolean(acmChk.checked), resultCat: selectedResult });
         };
 
         actionsEl.appendChild(cancelBtn);
@@ -4303,18 +4491,26 @@
         const condVal = cBtn.getAttribute('data-cond-val');
         const targetU = r.units[idx];
         if (!targetU) return;
+        const isPatrol = isPatrolSop(r);
 
         if (condVal === 'NG') {
           const unitTitle = [r.lineEquipment, targetU.equipNo].filter(Boolean).join(' - ') || `Unit ${idx + 1}`;
           const unitFullLabel = targetU.conveyorItem ? `${unitTitle} (${targetU.conveyorItem})` : unitTitle;
           const initialAcm = parseMultiList(targetU.taskPerformed).includes('ACM Issued');
-          const ngRes = await openNgRemarksModal(unitFullLabel, targetU.reasonDetail || '', initialAcm);
+          const ngRes = await openNgRemarksModal(
+            unitFullLabel,
+            targetU.reasonDetail || '',
+            initialAcm,
+            isPatrol ? (targetU.resultCat || '') : '',
+            isPatrol
+          );
           if (!ngRes) return;
 
           state.isDirty = true;
           state.activeUnitIdx = idx;
           targetU.condition = 'NG';
-          if (targetU.resultCat === 'testedOK') targetU.resultCat = '';
+          if (isPatrol && ngRes.resultCat) targetU.resultCat = ngRes.resultCat;
+          else if (targetU.resultCat === 'testedOK') targetU.resultCat = '';
           targetU.reasonDetail = ngRes.remarks;
 
           const nextTasks = parseMultiList(targetU.taskPerformed);
@@ -4335,7 +4531,7 @@
         const hadNgRemCard = Boolean(container.querySelector(`[data-ng-rem-card="${idx}"]`));
         targetU.condition = condVal;
         if (condVal === 'OK') {
-          if (!targetU.resultCat) targetU.resultCat = 'testedOK';
+          if (isPatrol || !targetU.resultCat) targetU.resultCat = 'testedOK';
           targetU.reasonDetail = '';
           targetU.taskPerformed = parseMultiList(targetU.taskPerformed)
             .filter(t => t !== 'ACM Issued')
@@ -4368,7 +4564,10 @@
           pillEl.classList.toggle('cond-ng', condVal === 'NG');
         }
 
-        if (idx === state.activeUnitIdx) {
+        if (isPatrol) {
+          const resSec = container.querySelector('#sec-result');
+          if (resSec) resSec.innerHTML = buildPatrolResultSummaryHtml(r);
+        } else if (idx === state.activeUnitIdx) {
           container.querySelectorAll('input[name="unitResultCat"]').forEach(rad => {
             rad.checked = rad.value === targetU.resultCat;
           });
@@ -4439,6 +4638,10 @@
         }
         syncParentSummary(r);
         saveRecords();
+        if (isPatrolSop(r)) {
+          const resSec = container.querySelector('#sec-result');
+          if (resSec) resSec.innerHTML = buildPatrolResultSummaryHtml(r);
+        }
         updateInputHighlights(container, r, u);
       });
     });
@@ -4630,6 +4833,11 @@
     // Submit Validation & Cloud Sync
     const handleSubmit = async () => {
       state.showErrors = true;
+      if (isPatrolSop(r)) {
+        r.units.forEach(unitItem => {
+          if (unitItem.condition === 'OK') unitItem.resultCat = 'testedOK';
+        });
+      }
       syncDateTimeFromFirstBefore(r);
       syncParentSummary(r);
       const errs = [];
@@ -4760,8 +4968,8 @@
       }
     };
 
-    container.querySelector('#ppm-submit-btn')?.addEventListener('click', handleSubmit);
-    container.querySelector('#ppm-submit-btn-bottom')?.addEventListener('click', handleSubmit);
+    container.querySelector('#ppm-submit-btn').addEventListener('click', handleSubmit);
+    container.querySelector('#ppm-submit-btn-bottom').addEventListener('click', handleSubmit);
   }
 
   // ==================== MEMO VIEW TAB ====================
@@ -7868,7 +8076,7 @@
 <script>
 (function initAppUpdater() {
   // Bump APP_VERSION to match version.json and CACHE_NAME in sw.js on every release
-  const APP_VERSION = '1.0.8';
+  const APP_VERSION = '1.0.5';
   let waitingWorker = null;
   let swRegistration = null;
   let reloading = false;
