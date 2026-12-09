@@ -307,6 +307,7 @@
   #ppm-root .ref-img-btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:6px 10px;border-radius:7px;border:1px solid var(--line);background:var(--input-bg);color:var(--ink-light);font-size:.73rem;font-weight:700;cursor:pointer}
   #ppm-root .ref-img-btn.cam{background:var(--accent);border-color:var(--accent);color:#fff}
   #ppm-root .ref-img-btn.del{color:var(--crit);background:#fef2f2;border-color:#fecaca}
+  #ppm-root .ref-img-btn:disabled,#ppm-root .ref-img-btn[disabled]{opacity:.45;cursor:not-allowed;filter:grayscale(35%);box-shadow:none}
 
   /* Custom Modals & Lightbox */
   #ppm-root #ppm-modal-overlay{position:fixed;inset:0;background:rgba(17,24,39,.7);z-index:99999;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s ease;backdrop-filter:blur(2px)}
@@ -2832,7 +2833,7 @@
     });
   }
 
-  function renderRefImageCard(slot, label, badgeCls, imgData, imgDate, imgTime, canHide = false, notRequired = false, topUnitLabel = '', targetUnitIdx = null) {
+  function renderRefImageCard(slot, label, badgeCls, imgData, imgDate, imgTime, canHide = false, notRequired = false, topUnitLabel = '', targetUnitIdx = null, locked = false) {
     const unitBarHtml = topUnitLabel ? `<div class="ref-img-unit-bar"><span>${esc(topUnitLabel)}</span></div>` : '';
     const uidxAttr = targetUnitIdx !== null && targetUnitIdx !== undefined ? `data-cam-uidx="${targetUnitIdx}"` : '';
     if (notRequired) {
@@ -2876,11 +2877,11 @@
       </div>
       <input type="file" accept="image/*" capture="environment" data-cam-input="${slot}" ${uidxAttr} style="display:none"/>
       <div class="ref-img-footer">
-        <button type="button" class="ref-img-btn cam" data-cam-trigger="${slot}">
+        <button type="button" class="ref-img-btn cam" data-cam-trigger="${slot}" ${locked ? 'disabled title="Before photo is locked after submission to preserve Date & Time of Record"' : ''}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
           ${hasImg ? 'Retake' : 'Take Photo'}
         </button>
-        ${hasImg ? `<button type="button" class="ref-img-btn" data-cam-zoom="${slot}">Zoom</button><button type="button" class="ref-img-btn del" data-cam-clear="${slot}">Clear</button>` : ''}
+        ${hasImg ? `<button type="button" class="ref-img-btn" data-cam-zoom="${slot}">Zoom</button><button type="button" class="ref-img-btn del" data-cam-clear="${slot}" ${locked ? 'disabled title="Before photo is locked after submission to preserve Date & Time of Record"' : ''}>Clear</button>` : ''}
       </div>
     </div>`;
   }
@@ -3133,6 +3134,7 @@
             <span class="patrol-res-kpi-val">${okUnits.length}</span>
           </div>
           ${(() => {
+            if (ngUnits.length === 0) return '';
             const recordedNgTypes = [
               { label: 'NG • Normal Run', count: normalRunCount },
               { label: 'NG • Force Run',  count: forceRunCount },
@@ -3557,7 +3559,7 @@
           <button type="button" class="unit-cond-btn ok ${item.condition === 'OK' ? 'active' : ''}" data-unit-cond-idx="${idx}" data-cond-val="OK">OK</button>
           <button type="button" class="unit-cond-btn ng ${item.condition === 'NG' ? 'active' : ''}" data-unit-cond-idx="${idx}" data-cond-val="NG">NG</button>
         </div>
-        ${r.units.length > 1 ? `<button type="button" class="u-rm" data-unit-rm="${idx}" title="Remove row">×</button>` : '<span></span>'}
+        ${(r.units.length > 1 && !(!r.isDraft && idx === 0 && item.beforeImage)) ? `<button type="button" class="u-rm" data-unit-rm="${idx}" title="Remove row">×</button>` : '<span></span>'}
       </div>`;
     }).join('');
 
@@ -3685,16 +3687,18 @@
               const firstLineNo = [r.lineEquipment, firstU.equipNo].filter(Boolean).join(' - ') || 'First Conveyor';
               const lastLineNo = [r.lineEquipment, lastU.equipNo].filter(Boolean).join(' - ') || 'Last Conveyor';
               const activeLineNo = [r.lineEquipment, u.equipNo].filter(Boolean).join(' - ') || `Unit ${state.activeUnitIdx + 1}`;
+              const beforeLocked = Boolean(!r.isDraft && firstU.beforeImage);
               return `<div class="ref-img-grid side-by-side">
-                ${renderRefImageCard('before', 'Before', 'badge-before', firstU.beforeImage, firstU.beforeImageDate, firstU.beforeImageTime, false, false, firstLineNo, firstIdx)}
-                ${renderRefImageCard('after', 'After', 'badge-after', lastU.afterImage, lastU.afterImageDate, lastU.afterImageTime, false, false, lastLineNo, lastIdx)}
-                ${cleaningVisible ? renderRefImageCard('cleaning', 'Cleaning', 'badge-cleaning', u.cleaningImage, u.cleaningImageDate, u.cleaningImageTime, !u.cleaningImage, false, activeLineNo, state.activeUnitIdx) : ''}
+                ${renderRefImageCard('before', 'Before', 'badge-before', firstU.beforeImage, firstU.beforeImageDate, firstU.beforeImageTime, false, false, firstLineNo, firstIdx, beforeLocked)}
+                ${renderRefImageCard('after', 'After', 'badge-after', lastU.afterImage, lastU.afterImageDate, lastU.afterImageTime, false, false, lastLineNo, lastIdx, false)}
+                ${cleaningVisible ? renderRefImageCard('cleaning', 'Cleaning', 'badge-cleaning', u.cleaningImage, u.cleaningImageDate, u.cleaningImageTime, !u.cleaningImage, false, activeLineNo, state.activeUnitIdx, false) : ''}
               </div>`;
             }
+            const beforeLocked = Boolean(!r.isDraft && u.beforeImage);
             return `<div class="ref-img-grid">
-              ${renderRefImageCard('before', 'Before', 'badge-before', u.beforeImage, u.beforeImageDate, u.beforeImageTime, false, photoRules.beforeNotRequired, '', state.activeUnitIdx)}
-              ${renderRefImageCard('after', 'After', 'badge-after', u.afterImage, u.afterImageDate, u.afterImageTime, false, photoRules.afterNotRequired, '', state.activeUnitIdx)}
-              ${cleaningVisible ? renderRefImageCard('cleaning', 'Cleaning', 'badge-cleaning', u.cleaningImage, u.cleaningImageDate, u.cleaningImageTime, !u.cleaningImage, false, '', state.activeUnitIdx) : ''}
+              ${renderRefImageCard('before', 'Before', 'badge-before', u.beforeImage, u.beforeImageDate, u.beforeImageTime, false, photoRules.beforeNotRequired, '', state.activeUnitIdx, beforeLocked)}
+              ${renderRefImageCard('after', 'After', 'badge-after', u.afterImage, u.afterImageDate, u.afterImageTime, false, photoRules.afterNotRequired, '', state.activeUnitIdx, false)}
+              ${cleaningVisible ? renderRefImageCard('cleaning', 'Cleaning', 'badge-cleaning', u.cleaningImage, u.cleaningImageDate, u.cleaningImageTime, !u.cleaningImage, false, '', state.activeUnitIdx, false) : ''}
             </div>`;
           })() : ''}
         </div>
@@ -4586,6 +4590,7 @@
         e.stopPropagation();
         if (r.units.length <= 1) return;
         const rmIdx = Number(rmBtn.getAttribute('data-unit-rm'));
+        if (!r.isDraft && rmIdx === 0 && r.units[0]?.beforeImage) return;
         state.isDirty = true;
         r.units.splice(rmIdx, 1);
         if (state.activeUnitIdx >= r.units.length) state.activeUnitIdx = r.units.length - 1;
@@ -4778,7 +4783,8 @@
       }
       const fileInp = container.querySelector(`[data-cam-input="${slot}"]`);
       const targetUnit = getSlotTargetUnit(slot, fileInp);
-      const triggerCam = () => { if (fileInp) { fileInp.value = ''; fileInp.click(); } };
+      const isSlotLocked = slot === 'before' && !r.isDraft && Boolean(targetUnit && targetUnit.beforeImage);
+      const triggerCam = () => { if (isSlotLocked) return; if (fileInp) { fileInp.value = ''; fileInp.click(); } };
       container.querySelector(`[data-cam-trigger="${slot}"]`)?.addEventListener('click', triggerCam);
       container.querySelector(`[data-ref-stage="${slot}"]`)?.addEventListener('click', () => {
         const img = getSlotImg(slot, targetUnit);
@@ -4790,6 +4796,7 @@
         if (img) openImageLightbox(`${[r.lineEquipment, targetUnit.equipNo].filter(Boolean).join(' - ') || slotTitles[slot]} — ${slotTitles[slot]}`, img);
       });
       container.querySelector(`[data-cam-clear="${slot}"]`)?.addEventListener('click', () => {
+        if (isSlotLocked) return;
         state.isDirty = true;
         if (slot === 'before') { targetUnit.beforeImage = ''; targetUnit.beforeImageDate = ''; targetUnit.beforeImageTime = ''; syncDateTimeFromFirstBefore(r); }
         else if (slot === 'cleaning') { targetUnit.cleaningImage = ''; targetUnit.cleaningImageDate = ''; targetUnit.cleaningImageTime = ''; }
