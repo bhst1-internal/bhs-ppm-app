@@ -253,6 +253,10 @@
   #ppm-root .ref-cleaning-toggle-btn{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;border:1px dashed #38bdf8;background:#f0f9ff;color:#0369a1;font-size:.72rem;font-weight:700;cursor:pointer;transition:all .15s}
   #ppm-root .ref-cleaning-toggle-btn.active{border-style:solid;border-color:#0284c7;background:#e0f2fe;color:#075985}
   #ppm-root .ref-img-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  #ppm-root .ref-img-grid.side-by-side{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #ppm-root .ref-img-unit-bar{padding:6px 12px;background:#eef2ff;border-bottom:1px solid #cbd5e1;font-size:.76rem;font-weight:800;color:#1e3a8a;display:flex;align-items:center;justify-content:space-between;gap:6px}
+  #ppm-root .before-gate-card{background:linear-gradient(135deg,#eff6ff 0%,#dbeafe 100%);border:1.5px solid #93c5fd;border-left:4px solid var(--accent);border-radius:10px;padding:14px 16px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  #ppm-root .before-gate-text{font-size:.82rem;color:#1e3a8a;line-height:1.45}
   #ppm-root .ref-img-card{border:1px solid var(--line);border-radius:10px;background:var(--input-bg);overflow:hidden;display:flex;flex-direction:column}
   #ppm-root .ref-img-header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--paper);border-bottom:1px solid var(--line)}
   #ppm-root .ref-img-badge{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;padding:3px 9px;border-radius:999px}
@@ -2789,9 +2793,12 @@
     });
   }
 
-  function renderRefImageCard(slot, label, badgeCls, imgData, imgDate, imgTime, canHide = false, notRequired = false) {
+  function renderRefImageCard(slot, label, badgeCls, imgData, imgDate, imgTime, canHide = false, notRequired = false, topUnitLabel = '', targetUnitIdx = null) {
+    const unitBarHtml = topUnitLabel ? `<div class="ref-img-unit-bar"><span>${esc(topUnitLabel)}</span></div>` : '';
+    const uidxAttr = targetUnitIdx !== null && targetUnitIdx !== undefined ? `data-cam-uidx="${targetUnitIdx}"` : '';
     if (notRequired) {
       return `<div class="ref-img-card" data-ref-card="${slot}" style="opacity:.82;background:#f8fafc">
+        ${unitBarHtml}
         <div class="ref-img-header">
           <span class="ref-img-badge ${badgeCls}">${label}</span>
           <span class="ref-img-meta">Not Required</span>
@@ -2809,6 +2816,7 @@
     const hasImg = Boolean(imgData);
     const metaText = hasImg ? `${imgDate || ''}${imgTime ? ' ' + imgTime : ''}`.trim() : 'Camera Only';
     return `<div class="ref-img-card" data-ref-card="${slot}">
+      ${unitBarHtml}
       <div class="ref-img-header">
         <span class="ref-img-badge ${badgeCls}">${label}</span>
         <div style="display:flex;align-items:center;gap:6px">
@@ -2827,7 +2835,7 @@
                <div class="ref-img-empty-sub">Tap to launch device camera</div>
              </div>`}
       </div>
-      <input type="file" accept="image/*" capture="environment" data-cam-input="${slot}" style="display:none"/>
+      <input type="file" accept="image/*" capture="environment" data-cam-input="${slot}" ${uidxAttr} style="display:none"/>
       <div class="ref-img-footer">
         <button type="button" class="ref-img-btn cam" data-cam-trigger="${slot}">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
@@ -2946,15 +2954,39 @@
     return { lineEquipment: rawLine, equipNo: '', conveyorItem: '', units: [] };
   }
 
-  function getMe3PhotoRules(r, unitIdx) {
+  function isPatrolSop(r) {
     const sopCode = String((r && (r.sopNo || r.notificationNo)) || '').trim().toUpperCase();
+    return sopCode === 'BHS-ME3' || sopCode === 'BHS-ME5';
+  }
+
+  function isPatrolBeforeGatePending(r) {
+    if (!isPatrolSop(r)) return false;
+    if (!r || !r.plannedWorkRef || typeof r.plannedWorkRef !== 'object' || !r.plannedWorkRef.key) return false;
+    if (r._beforeGatePassed) return false;
+    const firstU = Array.isArray(r.units) ? r.units[0] : null;
+    if (firstU && firstU.beforeImage) return false;
+    return true;
+  }
+
+  function getMe3PhotoRules(r, unitIdx) {
+    const isPatrol = isPatrolSop(r);
     const totalUnits = (r && Array.isArray(r.units)) ? r.units.length : 1;
-    if (sopCode !== 'BHS-ME3' || totalUnits <= 1) {
+    if (!isPatrol) {
       return {
         isMe3Multi: false,
         beforeRequired: true,
         beforeNotRequired: false,
         afterRequired: false,
+        afterNotRequired: false,
+        collapseSection: false
+      };
+    }
+    if (totalUnits <= 1) {
+      return {
+        isMe3Multi: true,
+        beforeRequired: true,
+        beforeNotRequired: false,
+        afterRequired: true,
         afterNotRequired: false,
         collapseSection: false
       };
@@ -2985,7 +3017,7 @@
       beforeNotRequired: true,
       afterRequired: false,
       afterNotRequired: true,
-      collapseSection: true
+      collapseSection: false
     };
   }
 
@@ -3210,9 +3242,16 @@
     });
     if (!Object.keys(CATS2).some(k => u.cat2 && u.cat2[k])) container.querySelector('#sec-category')?.classList.add('err-sec');
 
-    const photoRules = getMe3PhotoRules(r, state.activeUnitIdx);
-    if (photoRules.beforeRequired && !u.beforeImage) container.querySelector('[data-ref-card="before"]')?.classList.add('err-highlight');
-    if (photoRules.afterRequired && !u.afterImage) container.querySelector('[data-ref-card="after"]')?.classList.add('err-highlight');
+    if (isPatrolSop(r)) {
+      const firstU = r.units[0];
+      const lastU = r.units[r.units.length - 1];
+      if (!firstU?.beforeImage) container.querySelector('[data-ref-card="before"]')?.classList.add('err-highlight');
+      if (!lastU?.afterImage) container.querySelector('[data-ref-card="after"]')?.classList.add('err-highlight');
+    } else {
+      const photoRules = getMe3PhotoRules(r, state.activeUnitIdx);
+      if (photoRules.beforeRequired && !u.beforeImage) container.querySelector('[data-ref-card="before"]')?.classList.add('err-highlight');
+      if (photoRules.afterRequired && !u.afterImage) container.querySelector('[data-ref-card="after"]')?.classList.add('err-highlight');
+    }
 
     r.units.forEach((unitItem, idx) => {
       if (unitItem.condition === 'NG') {
@@ -3431,6 +3470,20 @@
           </div>
         </div>
 
+        ${isPatrolBeforeGatePending(r) ? (() => {
+          const firstConveyorTag = [r.lineEquipment, r.units[0]?.equipNo].filter(Boolean).join(' - ') || 'First Conveyor';
+          const readyForBefore = checkReq(r.issuedBy) && checkReq(r.issuedGroup) && !(String(r.issuedGroup).trim().toUpperCase() === 'VENDOR');
+          return `<div class="before-gate-card" id="ppm-before-gate-card">
+            <div class="before-gate-text">
+              <div style="font-weight:800;font-size:.86rem;margin-bottom:2px">📷 Step 1: Capture "Before" Reference Photo (${esc(firstConveyorTag)})</div>
+              <div>${readyForBefore
+                ? '<b>Issued By</b> and <b>Group</b> are complete. Take the <b>Before</b> picture to unlock the full Memo Details form.'
+                : 'Please complete <b>Issued By</b> and <b>Group</b> above to capture the <b>Before</b> picture before continuing.'}</div>
+            </div>
+            <input type="file" accept="image/*" capture="environment" id="ppm-gate-before-input" style="display:none"/>
+            ${readyForBefore ? `<button type="button" class="btn btn-primary" id="ppm-gate-before-btn">📷 Take "Before" Photo</button>` : ''}
+          </div>`;
+        })() : `
         <div class="sec">
           <div class="sec-title">Title &amp; Equipment</div>
           <div class="grid g2">
@@ -3476,11 +3529,27 @@
             </div>
             ${!refSectionCollapsed ? `<button type="button" class="ref-cleaning-toggle-btn ${cleaningVisible ? 'active' : ''}" id="ppm-toggle-cleaning-btn">${cleaningVisible ? '✓ Cleaning Photo Box Shown' : '✚ Add Cleaning Photo (Optional)'}</button>` : ''}
           </div>
-          ${!refSectionCollapsed ? `<div class="ref-img-grid">
-            ${renderRefImageCard('before', 'Before', 'badge-before', u.beforeImage, u.beforeImageDate, u.beforeImageTime, false, photoRules.beforeNotRequired)}
-            ${renderRefImageCard('after', 'After', 'badge-after', u.afterImage, u.afterImageDate, u.afterImageTime, false, photoRules.afterNotRequired)}
-            ${cleaningVisible ? renderRefImageCard('cleaning', 'Cleaning', 'badge-cleaning', u.cleaningImage, u.cleaningImageDate, u.cleaningImageTime, !u.cleaningImage, false) : ''}
-          </div>` : ''}
+          ${!refSectionCollapsed ? (() => {
+            if (isPatrolSop(r)) {
+              const firstIdx = 0;
+              const lastIdx = r.units.length - 1;
+              const firstU = r.units[firstIdx];
+              const lastU = r.units[lastIdx];
+              const firstLineNo = [r.lineEquipment, firstU.equipNo].filter(Boolean).join(' - ') || 'First Conveyor';
+              const lastLineNo = [r.lineEquipment, lastU.equipNo].filter(Boolean).join(' - ') || 'Last Conveyor';
+              const activeLineNo = [r.lineEquipment, u.equipNo].filter(Boolean).join(' - ') || `Unit ${state.activeUnitIdx + 1}`;
+              return `<div class="ref-img-grid side-by-side">
+                ${renderRefImageCard('before', 'Before', 'badge-before', firstU.beforeImage, firstU.beforeImageDate, firstU.beforeImageTime, false, false, firstLineNo, firstIdx)}
+                ${renderRefImageCard('after', 'After', 'badge-after', lastU.afterImage, lastU.afterImageDate, lastU.afterImageTime, false, false, lastLineNo, lastIdx)}
+                ${cleaningVisible ? renderRefImageCard('cleaning', 'Cleaning', 'badge-cleaning', u.cleaningImage, u.cleaningImageDate, u.cleaningImageTime, !u.cleaningImage, false, activeLineNo, state.activeUnitIdx) : ''}
+              </div>`;
+            }
+            return `<div class="ref-img-grid">
+              ${renderRefImageCard('before', 'Before', 'badge-before', u.beforeImage, u.beforeImageDate, u.beforeImageTime, false, photoRules.beforeNotRequired, '', state.activeUnitIdx)}
+              ${renderRefImageCard('after', 'After', 'badge-after', u.afterImage, u.afterImageDate, u.afterImageTime, false, photoRules.afterNotRequired, '', state.activeUnitIdx)}
+              ${cleaningVisible ? renderRefImageCard('cleaning', 'Cleaning', 'badge-cleaning', u.cleaningImage, u.cleaningImageDate, u.cleaningImageTime, !u.cleaningImage, false, '', state.activeUnitIdx) : ''}
+            </div>`;
+          })() : ''}
         </div>
 
         ${remarksSectionHtml}
@@ -3526,7 +3595,7 @@
             <button type="button" class="btn btn-primary" id="ppm-submit-btn-bottom" style="background:var(--ok)">Submit ✔</button>
             <button type="button" class="btn btn-primary" id="ppm-view-btn-bottom">View Memo ➜</button>
           </div>
-        </div>
+        </div>`}
       </div>
     `;
 
@@ -3543,7 +3612,7 @@
     }
 
     // Report No. Picker
-    container.querySelector('#ppm-recpick').addEventListener('change', async (e) => {
+    container.querySelector('#ppm-recpick')?.addEventListener('change', async (e) => {
       const nextId = String(e.target.value);
       if (await wrapUnsaved()) {
         state.showErrors = false;
@@ -3578,7 +3647,7 @@
     });
 
     // Add New Memo
-    container.querySelector('#ppm-new-btn').addEventListener('click', async () => {
+    container.querySelector('#ppm-new-btn')?.addEventListener('click', async () => {
       if (await wrapUnsaved()) {
         if (!navigator.onLine) await notifyOfflineEntry(true);
         const nr = blankRecord();
@@ -3594,7 +3663,7 @@
     });
 
     // Delete Memo
-    container.querySelector('#ppm-del-btn').addEventListener('click', async () => {
+    container.querySelector('#ppm-del-btn')?.addEventListener('click', async () => {
       if (!await showModal("Confirm Deletion", "Delete this record? This cannot be undone.", "confirm")) return;
       const pass = await showModal("Authorization", "Password required to delete this record:", "prompt");
       if (pass === 'KLIA123!') {
@@ -3624,8 +3693,101 @@
 
     // View Memo
     const goViewMemo = async () => { if (await wrapUnsaved()) { state.tab = 'document'; render(); } };
-    container.querySelector('#ppm-view-btn').addEventListener('click', goViewMemo);
-    container.querySelector('#ppm-view-btn-bottom').addEventListener('click', goViewMemo);
+    container.querySelector('#ppm-view-btn')?.addEventListener('click', goViewMemo);
+    container.querySelector('#ppm-view-btn-bottom')?.addEventListener('click', goViewMemo);
+
+    // Guided "Before" picture capture for BHS-ME3 & BHS-ME5 Planned Work
+    const gateBeforeInput = container.querySelector('#ppm-gate-before-input');
+    const triggerGateBeforeCamera = () => {
+      if (gateBeforeInput) {
+        gateBeforeInput.value = '';
+        gateBeforeInput.click();
+      }
+    };
+    container.querySelector('#ppm-gate-before-btn')?.addEventListener('click', triggerGateBeforeCamera);
+
+    gateBeforeInput?.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const firstU = r.units[0];
+      if (!firstU) return;
+      const gateBtn = container.querySelector('#ppm-gate-before-btn');
+      if (gateBtn) { gateBtn.textContent = 'Processing photo... ⏳'; gateBtn.disabled = true; }
+      try {
+        const now = new Date();
+        const yyyy = now.getFullYear(), mm = String(now.getMonth() + 1).padStart(2, '0'), dd = String(now.getDate()).padStart(2, '0');
+        const hNoPad = String(now.getHours()), min = String(now.getMinutes()).padStart(2, '0'), ss = String(now.getSeconds()).padStart(2, '0');
+        const formattedDate = `${dd}/${mm}/${yyyy}`, watermarkTime = `${hNoPad}:${min}:${ss}`;
+        const locText = [r.lineEquipment, firstU.equipNo].filter(Boolean).join(' - ') || 'Not Specified';
+        const dataUrl = await optimizeCameraImage(file, {
+          date: formattedDate, time: watermarkTime, location: locText, tag: 'Before', accentColor: '#f59e0b'
+        });
+        state.isDirty = true;
+        firstU.beforeImage = dataUrl;
+        firstU.beforeImageDate = formattedDate;
+        firstU.beforeImageTime = watermarkTime;
+        r._beforeGatePassed = true;
+        syncDateTimeFromFirstBefore(r);
+        syncParentSummary(r);
+        saveRecords();
+        renderInput(container);
+      } catch (err) {
+        if (gateBtn) { gateBtn.textContent = '📷 Take "Before" Photo'; gateBtn.disabled = false; }
+        await showModal("Camera Error", "Unable to process captured photo.", { errorMode: true });
+      }
+    });
+
+    const checkAndPromptBeforePicture = () => {
+      if (!isPatrolBeforeGatePending(r)) return;
+      const hasIssued = checkReq(r.issuedBy);
+      const igStr = String(r.issuedGroup || '').trim();
+      const hasGroup = checkReq(igStr) && !(igStr.toUpperCase().startsWith('VENDOR') && igStr.toUpperCase() === 'VENDOR');
+      if (!hasIssued || !hasGroup) return;
+
+      const firstConveyorTag = [r.lineEquipment, r.units[0]?.equipNo].filter(Boolean).join(' - ') || 'First Conveyor';
+      let overlay = document.getElementById('ppm-modal-overlay');
+      if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.id = 'ppm-modal-overlay';
+        overlay.innerHTML = `<div id="ppm-modal-box"><div id="ppm-modal-title"></div><div id="ppm-modal-msg"></div><input type="password" id="ppm-modal-input" autocomplete="new-password"/><div id="ppm-modal-actions"></div></div>`;
+      }
+      if (overlay.parentNode !== ROOT) ROOT.appendChild(overlay);
+      const titleEl = overlay.querySelector('#ppm-modal-title');
+      const msgEl = overlay.querySelector('#ppm-modal-msg');
+      const inputEl = overlay.querySelector('#ppm-modal-input');
+      const actionsEl = overlay.querySelector('#ppm-modal-actions');
+
+      titleEl.textContent = 'Take "Before" Picture';
+      inputEl.style.display = 'none';
+      msgEl.style.whiteSpace = 'normal';
+      msgEl.innerHTML = `
+        <div class="ng-modal-unit-tag" style="background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8">📷 ${esc(r.sopNo)} — ${esc(firstConveyorTag)}</div>
+        <div style="font-size:.85rem;color:#1f2937;line-height:1.5">Please take a <b>Before</b> picture of the first conveyor (<b>${esc(firstConveyorTag)}</b>) before proceeding to the full <b>Memo Details</b> form.</div>`;
+
+      actionsEl.innerHTML = '';
+      const close = () => overlay.classList.remove('active');
+
+      const cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.className = 'btn btn-ghost';
+      cancelBtn.textContent = 'Later';
+      cancelBtn.onclick = () => { close(); renderInput(container); };
+
+      const camBtn = document.createElement('button');
+      camBtn.type = 'button';
+      camBtn.className = 'btn btn-primary';
+      camBtn.textContent = '📷 Take "Before" Picture';
+      camBtn.onclick = () => {
+        close();
+        triggerGateBeforeCamera();
+      };
+
+      actionsEl.appendChild(cancelBtn);
+      actionsEl.appendChild(camBtn);
+
+      void overlay.offsetWidth;
+      overlay.classList.add('active');
+    };
 
     // Parent Field Listeners (including SOP No., Interval, and Confirmed By 6-digit PIN)
     container.querySelectorAll('[data-field]').forEach(el => {
@@ -3697,21 +3859,51 @@
         saveRecords();
         refreshToolbarStatus(container, r);
         updateInputHighlights(container, r, u);
+        if (key === 'issuedBy' && isPatrolBeforeGatePending(r)) {
+          renderInput(container);
+          const igNow = String(r.issuedGroup || '').trim();
+          const hasGroupNow = checkReq(igNow) && !(igNow.toUpperCase().startsWith('VENDOR') && igNow.toUpperCase() === 'VENDOR');
+          if (checkReq(r.issuedBy) && hasGroupNow) {
+            checkAndPromptBeforePicture();
+          }
+        }
       });
     });
 
     // Group Selector (Shift / OH / Vendor)
     container.querySelectorAll('[data-calc-group]').forEach(el => {
-      el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => {
+      const part = el.getAttribute('data-part');
+      const evName = part === 'base' ? 'change' : 'change';
+      el.addEventListener(evName, () => {
         state.isDirty = true;
         const wrp = el.closest('div');
         const bVal = wrp.querySelector('[data-part="base"]')?.value || '';
         const vVal = wrp.querySelector('[data-part="vendor"]')?.value || '';
         r.issuedGroup = bVal === 'Vendor' ? (vVal ? `Vendor: ${vVal}` : 'Vendor') : bVal;
         saveRecords();
-        if (el.getAttribute('data-part') === 'base') renderInput(container);
+        if (isPatrolBeforeGatePending(r)) {
+          renderInput(container);
+          const igNow = String(r.issuedGroup || '').trim();
+          const hasGroupNow = checkReq(igNow) && !(igNow.toUpperCase().startsWith('VENDOR') && igNow.toUpperCase() === 'VENDOR');
+          if (checkReq(r.issuedBy) && hasGroupNow) {
+            checkAndPromptBeforePicture();
+          }
+          return;
+        }
+        if (part === 'base') renderInput(container);
         else updateInputHighlights(container, r, u);
       });
+      if (part === 'vendor') {
+        el.addEventListener('input', () => {
+          state.isDirty = true;
+          const wrp = el.closest('div');
+          const bVal = wrp.querySelector('[data-part="base"]')?.value || '';
+          const vVal = el.value || '';
+          r.issuedGroup = bVal === 'Vendor' ? (vVal ? `Vendor: ${vVal}` : 'Vendor') : bVal;
+          saveRecords();
+          if (!isPatrolBeforeGatePending(r)) updateInputHighlights(container, r, u);
+        });
+      }
     });
 
     // Helper to position floating popover for Equipment No. List headers & rows
@@ -4231,12 +4423,20 @@
       });
     });
 
-    // Unit Category checkboxes
+    // Unit Category checkboxes (reflected to all "No." for BHS-ME3 & BHS-ME5)
     container.querySelectorAll('[data-unit-cat]').forEach(cb => {
       cb.addEventListener('change', () => {
         state.isDirty = true;
-        if (!u.cat2) u.cat2 = {};
-        u.cat2[cb.getAttribute('data-unit-cat')] = cb.checked;
+        const catKey = cb.getAttribute('data-unit-cat');
+        if (isPatrolSop(r)) {
+          r.units.forEach(unitItem => {
+            if (!unitItem.cat2) unitItem.cat2 = {};
+            unitItem.cat2[catKey] = cb.checked;
+          });
+        } else {
+          if (!u.cat2) u.cat2 = {};
+          u.cat2[catKey] = cb.checked;
+        }
         syncParentSummary(r);
         saveRecords();
         updateInputHighlights(container, r, u);
@@ -4354,28 +4554,40 @@
 
     const slotTitles = { before: 'Before', cleaning: 'Cleaning', after: 'After' };
     const slotAccents = { before: '#f59e0b', cleaning: '#0284c7', after: '#10b981' };
-    const getSlotImg = s => s === 'before' ? u.beforeImage : (s === 'cleaning' ? u.cleaningImage : u.afterImage);
+    const getSlotTargetUnit = (slot, fileInp) => {
+      const attrIdx = fileInp ? fileInp.getAttribute('data-cam-uidx') : null;
+      if (attrIdx !== null && attrIdx !== '' && r.units[Number(attrIdx)]) return r.units[Number(attrIdx)];
+      if (isPatrolSop(r)) {
+        if (slot === 'before') return r.units[0] || u;
+        if (slot === 'after') return r.units[r.units.length - 1] || u;
+      }
+      return u;
+    };
+    const getSlotImg = (slot, targetUnit) => slot === 'before' ? targetUnit.beforeImage : (slot === 'cleaning' ? targetUnit.cleaningImage : targetUnit.afterImage);
 
     ['before', 'cleaning', 'after'].forEach(slot => {
-      if (slot === 'before' && photoRules.beforeNotRequired) return;
-      if (slot === 'after' && photoRules.afterNotRequired) return;
+      if (!isPatrolSop(r)) {
+        if (slot === 'before' && photoRules.beforeNotRequired) return;
+        if (slot === 'after' && photoRules.afterNotRequired) return;
+      }
       const fileInp = container.querySelector(`[data-cam-input="${slot}"]`);
+      const targetUnit = getSlotTargetUnit(slot, fileInp);
       const triggerCam = () => { if (fileInp) { fileInp.value = ''; fileInp.click(); } };
       container.querySelector(`[data-cam-trigger="${slot}"]`)?.addEventListener('click', triggerCam);
       container.querySelector(`[data-ref-stage="${slot}"]`)?.addEventListener('click', () => {
-        const img = getSlotImg(slot);
-        if (img) openImageLightbox(`${slotTitles[slot]} Reference Image`, img);
+        const img = getSlotImg(slot, targetUnit);
+        if (img) openImageLightbox(`${[r.lineEquipment, targetUnit.equipNo].filter(Boolean).join(' - ') || slotTitles[slot]} — ${slotTitles[slot]}`, img);
         else triggerCam();
       });
       container.querySelector(`[data-cam-zoom="${slot}"]`)?.addEventListener('click', () => {
-        const img = getSlotImg(slot);
-        if (img) openImageLightbox(`${slotTitles[slot]} Reference Image`, img);
+        const img = getSlotImg(slot, targetUnit);
+        if (img) openImageLightbox(`${[r.lineEquipment, targetUnit.equipNo].filter(Boolean).join(' - ') || slotTitles[slot]} — ${slotTitles[slot]}`, img);
       });
       container.querySelector(`[data-cam-clear="${slot}"]`)?.addEventListener('click', () => {
         state.isDirty = true;
-        if (slot === 'before') { u.beforeImage = ''; u.beforeImageDate = ''; u.beforeImageTime = ''; syncDateTimeFromFirstBefore(r); }
-        else if (slot === 'cleaning') { u.cleaningImage = ''; u.cleaningImageDate = ''; u.cleaningImageTime = ''; }
-        else { u.afterImage = ''; u.afterImageDate = ''; u.afterImageTime = ''; }
+        if (slot === 'before') { targetUnit.beforeImage = ''; targetUnit.beforeImageDate = ''; targetUnit.beforeImageTime = ''; syncDateTimeFromFirstBefore(r); }
+        else if (slot === 'cleaning') { targetUnit.cleaningImage = ''; targetUnit.cleaningImageDate = ''; targetUnit.cleaningImageTime = ''; }
+        else { targetUnit.afterImage = ''; targetUnit.afterImageDate = ''; targetUnit.afterImageTime = ''; }
         syncParentSummary(r);
         saveRecords();
         renderInput(container);
@@ -4390,19 +4602,20 @@
           const yyyy = now.getFullYear(), mm = String(now.getMonth() + 1).padStart(2, '0'), dd = String(now.getDate()).padStart(2, '0');
           const hNoPad = String(now.getHours()), min = String(now.getMinutes()).padStart(2, '0'), ss = String(now.getSeconds()).padStart(2, '0');
           const formattedDate = `${dd}/${mm}/${yyyy}`, watermarkTime = `${hNoPad}:${min}:${ss}`;
-          const locText = [r.lineEquipment, u.equipNo].filter(Boolean).join(' - ') || 'Not Specified';
+          const locText = [r.lineEquipment, targetUnit.equipNo].filter(Boolean).join(' - ') || 'Not Specified';
 
           const dataUrl = await optimizeCameraImage(file, {
             date: formattedDate, time: watermarkTime, location: locText, tag: slotTitles[slot], accentColor: slotAccents[slot]
           });
           state.isDirty = true;
           if (slot === 'before') {
-            u.beforeImage = dataUrl; u.beforeImageDate = formattedDate; u.beforeImageTime = watermarkTime;
+            targetUnit.beforeImage = dataUrl; targetUnit.beforeImageDate = formattedDate; targetUnit.beforeImageTime = watermarkTime;
+            r._beforeGatePassed = true;
             syncDateTimeFromFirstBefore(r);
           } else if (slot === 'cleaning') {
-            u.cleaningImage = dataUrl; u.cleaningImageDate = formattedDate; u.cleaningImageTime = watermarkTime; u.showCleaningBox = true;
+            targetUnit.cleaningImage = dataUrl; targetUnit.cleaningImageDate = formattedDate; targetUnit.cleaningImageTime = watermarkTime; targetUnit.showCleaningBox = true;
           } else {
-            u.afterImage = dataUrl; u.afterImageDate = formattedDate; u.afterImageTime = watermarkTime;
+            targetUnit.afterImage = dataUrl; targetUnit.afterImageDate = formattedDate; targetUnit.afterImageTime = watermarkTime;
           }
           syncParentSummary(r);
           saveRecords();
@@ -4443,6 +4656,64 @@
 
       updateInputHighlights(container, r, u);
       if (errs.length) {
+        const lastIdx = r.units.length - 1;
+        const lastUnit = r.units[lastIdx];
+        const missingLastAfter = isPatrolSop(r) && lastUnit && !lastUnit.afterImage;
+
+        if (missingLastAfter) {
+          const lastConvTag = [r.lineEquipment, lastUnit.equipNo].filter(Boolean).join(' - ') || `Unit ${lastIdx + 1}`;
+          await new Promise(resolve => {
+            let overlay = document.getElementById('ppm-modal-overlay');
+            if (!overlay) {
+              overlay = document.createElement('div');
+              overlay.id = 'ppm-modal-overlay';
+              overlay.innerHTML = `<div id="ppm-modal-box"><div id="ppm-modal-title"></div><div id="ppm-modal-msg"></div><input type="password" id="ppm-modal-input" autocomplete="new-password"/><div id="ppm-modal-actions"></div></div>`;
+            }
+            if (overlay.parentNode !== ROOT) ROOT.appendChild(overlay);
+            const titleEl = overlay.querySelector('#ppm-modal-title');
+            const msgEl = overlay.querySelector('#ppm-modal-msg');
+            const inputEl = overlay.querySelector('#ppm-modal-input');
+            const actionsEl = overlay.querySelector('#ppm-modal-actions');
+
+            titleEl.textContent = 'Submit Failed';
+            inputEl.style.display = 'none';
+            msgEl.style.whiteSpace = 'pre-wrap';
+            msgEl.textContent = "Please complete the highlighted required data:\n\n- " + errs.join("\n- ");
+
+            actionsEl.innerHTML = '';
+            const close = () => {
+              overlay.classList.remove('active');
+              resolve(true);
+            };
+
+            const okBtn = document.createElement('button');
+            okBtn.type = 'button';
+            okBtn.className = 'btn btn-danger';
+            okBtn.textContent = 'OK';
+            okBtn.onclick = close;
+
+            const afterShortcutBtn = document.createElement('button');
+            afterShortcutBtn.type = 'button';
+            afterShortcutBtn.className = 'btn btn-primary';
+            afterShortcutBtn.textContent = `📷 Take "After" Photo (${lastConvTag})`;
+            afterShortcutBtn.onclick = () => {
+              close();
+              const afterInp = container.querySelector('[data-cam-input="after"]');
+              if (afterInp) {
+                afterInp.value = '';
+                afterInp.click();
+              }
+            };
+
+            actionsEl.appendChild(okBtn);
+            actionsEl.appendChild(afterShortcutBtn);
+
+            void overlay.offsetWidth;
+            overlay.classList.add('active');
+          });
+          return;
+        }
+
         await showModal("Submit Failed", "Please complete the highlighted required data:\n\n- " + errs.join("\n- "), { errorMode: true });
         return;
       }
@@ -4489,8 +4760,8 @@
       }
     };
 
-    container.querySelector('#ppm-submit-btn').addEventListener('click', handleSubmit);
-    container.querySelector('#ppm-submit-btn-bottom').addEventListener('click', handleSubmit);
+    container.querySelector('#ppm-submit-btn')?.addEventListener('click', handleSubmit);
+    container.querySelector('#ppm-submit-btn-bottom')?.addEventListener('click', handleSubmit);
   }
 
   // ==================== MEMO VIEW TAB ====================
@@ -4646,7 +4917,7 @@
           </div>
         </div>`;
     } else {
-      const isMe3Multi = String(r.sopNo || r.notificationNo || '').trim().toUpperCase() === 'BHS-ME3' && units.length > 1;
+      const isMe3Multi = isPatrolSop(r) && units.length > 1;
       const stageH = isMe3Multi ? 178 : (units.length <= 2 ? 132 : (units.length === 3 ? 102 : (units.length === 4 ? 86 : 74)));
       const matrixRows = units.map(u => {
         const cats = Object.keys(CATS2).filter(k => u.cat2 && u.cat2[k]).map(k => CATS2[k]).join(', ') || '—';
@@ -4701,7 +4972,7 @@
           <div class="ppm-unit-photo-group">
             <div class="ppm-unit-photo-subhead">
               <span>${esc(firstLineNo)} (Before) &amp; ${esc(lastLineNo)} (After)</span>
-              <span style="font-size:8.5px;font-weight:600;color:#64748b">BHS-ME3 Combined Before • After</span>
+              <span style="font-size:8.5px;font-weight:600;color:#64748b">${esc(r.sopNo || 'BHS-ME3')} Combined Before • After</span>
             </div>
             <div class="ppm-photo-grid cols-2">
               ${buildMe3CombinedBox(firstIdx, 'before', 'Before', 'ppm-tag-before', firstLineNo, firstUnit.beforeImage, tsBefore, 'No "Before" photo')}
