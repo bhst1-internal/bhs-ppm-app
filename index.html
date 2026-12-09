@@ -183,11 +183,16 @@
   #ppm-root .unit-bar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
   #ppm-root .unit-bar-title{font-size:.74rem;font-weight:800;color:#1e293b}
   #ppm-root .unit-bar-actions{display:flex;gap:6px;flex-wrap:wrap}
-  #ppm-root .unit-pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-  #ppm-root .unit-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;border:1px solid #cbd5e1;background:#ffffff;color:var(--ink);font-size:.74rem;font-weight:700;cursor:pointer;transition:all .15s}
+  #ppm-root .unit-pills{display:flex;flex-direction:column;gap:5px;max-height:230px;overflow-y:auto;margin-bottom:10px;padding:4px;background:#ffffff;border:1px solid #cbd5e1;border-radius:8px}
+  #ppm-root .unit-pill{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:6px 10px;border-radius:6px;border:1px solid #e2e8f0;background:#f8fafc;color:var(--ink);font-size:.75rem;font-weight:700;cursor:pointer;transition:all .15s;text-align:left}
+  #ppm-root .unit-pill:hover:not(.active){background:#eff6ff;border-color:#93c5fd}
   #ppm-root .unit-pill.active{background:var(--accent);border-color:var(--accent);color:#ffffff;box-shadow:0 2px 6px rgba(37,99,235,.25)}
   #ppm-root .unit-pill.done:not(.active){background:#ecfdf5;border-color:#6ee7b7;color:#065f46}
-  #ppm-root .unit-pill .u-rm{border:none;background:transparent;color:inherit;font-weight:900;font-size:.8rem;cursor:pointer;padding:0 2px;opacity:.75;line-height:1}
+  #ppm-root .unit-pill-main{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+  #ppm-root .unit-pill-no{white-space:nowrap;flex-shrink:0}
+  #ppm-root .unit-pill-desc{font-size:.69rem;font-weight:600;opacity:.78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #ppm-root .unit-pill .u-rm{border:none;background:transparent;color:inherit;font-weight:900;font-size:.88rem;cursor:pointer;padding:0 4px;opacity:.75;line-height:1;flex-shrink:0}
+  #ppm-root .unit-pill .u-rm:hover{opacity:1}
   #ppm-root .active-unit-banner{font-size:.72rem;font-weight:700;color:#1e40af;background:#eff6ff;border:1px solid #bfdbfe;border-radius:7px;padding:6px 10px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
   #ppm-root .ref-sec-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
   #ppm-root .ref-sec-header .sec-title{font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);margin:0}
@@ -2819,40 +2824,58 @@
     'ARP-PATROL':   { sop: '',         sopBadge: 'ARP Section 1', defaultActivity: 'Site Patrol',                           defaultShift: 'M',     defaultCat: 'M & E', defaultCycle: 'D',            defaultHours: ['10','11','12','13'] }
   };
 
+  function getAllUnitsForLine(lineEquipment) {
+    const lineKey = String(lineEquipment || '').trim();
+    const map = (lineKey && EQUIP_DB[lineKey]) ? EQUIP_DB[lineKey] : null;
+    if (!map) return [];
+    return Object.keys(map)
+      .filter(no => /^\d/.test(no))
+      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }))
+      .map(no => blankUnit(no, map[no] || ''));
+  }
+
   function resolveEquipmentFromPlanRow(tabId, row) {
-    if (!row) return { lineEquipment: '', equipNo: '', conveyorItem: '' };
+    if (!row) return { lineEquipment: '', equipNo: '', conveyorItem: '', units: [] };
     if (tabId === 'BHS-ME24') {
+      const rawSorter = String(row.sorterName || '').trim();
+      const cand = rawSorter.toUpperCase();
+      const matchedLine = EQUIP_DB[cand] ? cand : rawSorter;
+      const units = getAllUnitsForLine(matchedLine);
       return {
-        lineEquipment: row.sorterName || '',
-        equipNo: '',
-        conveyorItem: row.carts ? `Sorter (${row.carts} Carts)` : 'Sorter'
+        lineEquipment: matchedLine,
+        equipNo: units.length ? units[0].equipNo : '',
+        conveyorItem: units.length ? units[0].conveyorItem : (row.carts ? `Sorter (${row.carts} Carts)` : 'Sorter'),
+        units
       };
     }
     if (tabId === 'ARP-NIGHT' || tabId === 'ARP-PATROL') {
       return {
         lineEquipment: row.groupId || '',
         equipNo: '',
-        conveyorItem: row.line || ''
+        conveyorItem: row.line || '',
+        units: []
       };
     }
     const rawLine = String(row.line || '').trim();
-    if (!rawLine) return { lineEquipment: '', equipNo: '', conveyorItem: '' };
-    const parts = rawLine.split('-');
+    if (!rawLine) return { lineEquipment: '', equipNo: '', conveyorItem: '', units: [] };
+    const parts = rawLine.split(/[-~]/);
     let candidateLine = parts[0].toUpperCase();
     if (!EQUIP_DB[candidateLine]) {
       const noLeadingZero = candidateLine.replace(/^([A-Z]+)0+(\d+)$/, '$1$2');
       if (EQUIP_DB[noLeadingZero]) candidateLine = noLeadingZero;
     }
     if (EQUIP_DB[candidateLine]) {
+      const units = getAllUnitsForLine(candidateLine);
       const singleNo = parts.length === 2 ? parts[1] : '';
       const conv = (singleNo && EQUIP_DB[candidateLine][singleNo]) ? EQUIP_DB[candidateLine][singleNo] : '';
       return {
         lineEquipment: candidateLine,
-        equipNo: singleNo && EQUIP_DB[candidateLine][singleNo] ? singleNo : '',
-        conveyorItem: conv
+        equipNo: units.length ? units[0].equipNo : (singleNo && EQUIP_DB[candidateLine][singleNo] ? singleNo : ''),
+        conveyorItem: units.length ? units[0].conveyorItem : conv,
+        units
       };
     }
-    return { lineEquipment: rawLine, equipNo: '', conveyorItem: '' };
+    return { lineEquipment: rawLine, equipNo: '', conveyorItem: '', units: [] };
   }
 
   function getMe3PhotoRules(r, unitIdx) {
@@ -3014,8 +3037,12 @@
 
     const eq = resolveEquipmentFromPlanRow(pw.tabId, pw.rawRow);
     nr.lineEquipment = eq.lineEquipment;
-    nr.units[0].equipNo = eq.equipNo;
-    nr.units[0].conveyorItem = eq.conveyorItem;
+    if (Array.isArray(eq.units) && eq.units.length > 0) {
+      nr.units = eq.units;
+    } else {
+      nr.units[0].equipNo = eq.equipNo;
+      nr.units[0].conveyorItem = eq.conveyorItem;
+    }
 
     nr.plannedWorkRef = {
       key: pw.key,
@@ -3195,7 +3222,8 @@
       const done = isUnitComplete(item);
       const icon = isAct ? '●' : (done ? '✓' : '○');
       const lbl = item.equipNo ? `No. ${esc(item.equipNo)}` : `Unit ${idx + 1}`;
-      return `<div class="unit-pill ${isAct ? 'active' : ''} ${done ? 'done' : ''}" data-unit-tab="${idx}"><span>${icon} ${lbl}</span>${r.units.length > 1 ? `<button type="button" class="u-rm" data-unit-rm="${idx}" title="Remove unit">×</button>` : ''}</div>`;
+      const desc = item.conveyorItem ? `<span class="unit-pill-desc">— ${esc(item.conveyorItem)}</span>` : `<span class="unit-pill-desc"></span>`;
+      return `<div class="unit-pill ${isAct ? 'active' : ''} ${done ? 'done' : ''}" data-unit-tab="${idx}"><div class="unit-pill-main"><span class="unit-pill-no">${icon} ${lbl}</span>${desc}</div>${r.units.length > 1 ? `<button type="button" class="u-rm" data-unit-rm="${idx}" title="Remove unit">×</button>` : ''}</div>`;
     }).join('');
 
     const hasLinkedPlan = Boolean(r.plannedWorkRef && typeof r.plannedWorkRef === 'object' && (r.plannedWorkRef.key || r.plannedWorkRef.activityName));
@@ -3375,6 +3403,15 @@
 
     refreshToolbarStatus(container, r);
     updateInputHighlights(container, r, u);
+
+    const pillsBox = container.querySelector('.unit-pills');
+    const actPillEl = pillsBox?.querySelector('.unit-pill.active');
+    if (pillsBox && actPillEl) {
+      const topRel = actPillEl.offsetTop - pillsBox.offsetTop;
+      if (topRel < pillsBox.scrollTop || topRel + actPillEl.offsetHeight > pillsBox.scrollTop + pillsBox.clientHeight) {
+        pillsBox.scrollTop = Math.max(0, topRel - 8);
+      }
+    }
 
     // Report No. Picker
     container.querySelector('#ppm-recpick').addEventListener('change', async (e) => {
@@ -3632,16 +3669,20 @@
         const key = el.getAttribute('data-unit-field');
         state.isDirty = true;
         u[key] = el.value;
-        if (key === 'equipNo') {
-          const map = (r.lineEquipment && EQUIP_DB[r.lineEquipment]) ? EQUIP_DB[r.lineEquipment] : null;
-          if (el.value === 'OTHERS') u.conveyorItem = 'OTHERS';
-          else if (map && map[el.value]) u.conveyorItem = map[el.value];
-          const convInp = container.querySelector('#ppm-unit-conv-input');
-          if (convInp && map && map[el.value]) convInp.value = u.conveyorItem;
-          const activePill = container.querySelector(`[data-unit-tab="${state.activeUnitIdx}"] span`);
-          if (activePill) activePill.textContent = `● ${u.equipNo ? 'No. ' + u.equipNo : 'Unit ' + (state.activeUnitIdx + 1)}`;
-          const banner = container.querySelector('#ppm-active-unit-banner b');
-          if (banner) banner.textContent = [r.lineEquipment, u.equipNo].filter(Boolean).join(' - ') || 'Unspecified';
+        if (key === 'equipNo' || key === 'conveyorItem') {
+          if (key === 'equipNo') {
+            const map = (r.lineEquipment && EQUIP_DB[r.lineEquipment]) ? EQUIP_DB[r.lineEquipment] : null;
+            if (el.value === 'OTHERS') u.conveyorItem = 'OTHERS';
+            else if (map && map[el.value]) u.conveyorItem = map[el.value];
+            const convInp = container.querySelector('#ppm-unit-conv-input');
+            if (convInp && map && map[el.value]) convInp.value = u.conveyorItem;
+            const activePill = container.querySelector(`[data-unit-tab="${state.activeUnitIdx}"] .unit-pill-no`);
+            if (activePill) activePill.textContent = `● ${u.equipNo ? 'No. ' + u.equipNo : 'Unit ' + (state.activeUnitIdx + 1)}`;
+            const banner = container.querySelector('#ppm-active-unit-banner b');
+            if (banner) banner.textContent = [r.lineEquipment, u.equipNo].filter(Boolean).join(' - ') || 'Unspecified';
+          }
+          const activeDesc = container.querySelector(`[data-unit-tab="${state.activeUnitIdx}"] .unit-pill-desc`);
+          if (activeDesc) activeDesc.textContent = u.conveyorItem ? `— ${u.conveyorItem}` : '';
         }
         syncParentSummary(r);
         saveRecords();
