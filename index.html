@@ -2931,13 +2931,13 @@
   }
 
   const SOP_OVERALL_BRIDGE = {
-    'BHS-ME3':      { sop: 'BHS-ME3',  sopBadge: 'BHS-ME3',       defaultActivity: 'Site Patrol (Conveyor & Sorter)',       defaultShift: 'M',     defaultCat: 'M & E', defaultCycle: '7D',           defaultHours: ['10','11','12'] },
-    'BHS-ME5':      { sop: 'BHS-ME5',  sopBadge: 'BHS-ME5',       defaultActivity: 'Tunnel High Speed Conveyor Inspection', defaultShift: 'M',     defaultCat: 'M & E', defaultCycle: '4D, 6D & 12D', defaultHours: ['16','17'] },
-    'BHS-ME10-DAY': { sop: 'BHS-ME10', sopBadge: 'BHS-ME10',      defaultActivity: 'Conveyor Line Maintenance',             defaultShift: 'M & N', defaultCat: 'M',     defaultCycle: '4M',           defaultHours: ['10','11','12','13'] },
-    'BHS-ME10-NGT': { sop: 'BHS-ME10', sopBadge: 'BHS-ME10',      defaultActivity: 'Conveyor Line Maintenance',             defaultShift: 'M & N', defaultCat: 'M',     defaultCycle: '4M',           defaultHours: ['00','01','02','03'] },
-    'BHS-ME24':     { sop: 'BHS-ME24', sopBadge: 'BHS-ME24',      defaultActivity: 'Sorter Condition Daily Inspection',     defaultShift: 'M',     defaultCat: 'M',     defaultCycle: '10D & 20D',    defaultHours: ['17'] },
-    'ARP-NIGHT':    { sop: '',         sopBadge: 'ARP Section 1', defaultActivity: 'Conveyor Line Maintenance',             defaultShift: 'N',     defaultCat: 'M & E', defaultCycle: '1M & 2M',      defaultHours: ['00','01','02','03'] },
-    'ARP-PATROL':   { sop: '',         sopBadge: 'ARP Section 1', defaultActivity: 'Site Patrol',                           defaultShift: 'M',     defaultCat: 'M & E', defaultCycle: 'D',            defaultHours: ['10','11','12','13'] }
+    'BHS-ME3':      { sop: 'BHS-ME3',        sopBadge: 'BHS-ME3',        defaultActivity: 'Site Patrol (Conveyor & Sorter)',       defaultShift: 'M',     defaultCat: 'M & E', defaultCycle: '7D',           defaultHours: ['10','11','12'] },
+    'BHS-ME5':      { sop: 'BHS-ME5',        sopBadge: 'BHS-ME5',        defaultActivity: 'Tunnel High Speed Conveyor Inspection', defaultShift: 'M',     defaultCat: 'M & E', defaultCycle: '4D, 6D & 12D', defaultHours: ['16','17'] },
+    'BHS-ME10-DAY': { sop: 'BHS-ME10',       sopBadge: 'BHS-ME10',       defaultActivity: 'Conveyor Line Maintenance',             defaultShift: 'M & N', defaultCat: 'M',     defaultCycle: '4M',           defaultHours: ['10','11','12','13'] },
+    'BHS-ME10-NGT': { sop: 'BHS-ME10',       sopBadge: 'BHS-ME10',       defaultActivity: 'Conveyor Line Maintenance',             defaultShift: 'M & N', defaultCat: 'M',     defaultCycle: '4M',           defaultHours: ['00','01','02','03'] },
+    'BHS-ME24':     { sop: 'BHS-ME24',       sopBadge: 'BHS-ME24',       defaultActivity: 'Sorter Condition Daily Inspection',     defaultShift: 'M',     defaultCat: 'M',     defaultCycle: '10D & 20D',    defaultHours: ['17'] },
+    'ARP-NIGHT':    { sop: 'BHS-ARP - ME10', sopBadge: 'BHS-ARP - ME10', defaultActivity: 'Conveyor Line Maintenance',             defaultShift: 'N',     defaultCat: 'M & E', defaultCycle: '1M & 2M',      defaultHours: ['00','01','02','03'] },
+    'ARP-PATROL':   { sop: 'BHS-ARP - ME3',  sopBadge: 'BHS-ARP - ME3',  defaultActivity: 'Site Patrol',                           defaultShift: 'M',     defaultCat: 'M & E', defaultCycle: 'D',            defaultHours: ['10','11','12','13'] }
   };
 
   function splitArpConveyorLine(rawConvLine) {
@@ -3031,8 +3031,8 @@
   }
 
   function isPatrolSop(r) {
-    const sopCode = String((r && (r.sopNo || r.notificationNo)) || '').trim().toUpperCase();
-    return sopCode === 'BHS-ME3' || sopCode === 'BHS-ME5';
+    const sopCode = String((r && (r.sopNo || r.notificationNo)) || '').trim().toUpperCase().replace(/\s*-\s*/g, '-');
+    return sopCode === 'BHS-ME3' || sopCode === 'BHS-ME5' || sopCode === 'BHS-ARP-ME3';
   }
 
   function isPatrolBeforeGatePending(r) {
@@ -3234,9 +3234,9 @@
       if (String(td.year || '').trim() !== todayYear) return;
 
       const bridge = SOP_OVERALL_BRIDGE[sub.id];
-      const masterRow = (overall && Array.isArray(overall.rows))
-        ? overall.rows.find(r => (sub.id.startsWith('ARP-') ? (!r.sop && r.activity === bridge.defaultActivity) : r.sop === bridge.sop))
-        : null;
+      const masterRow = getOverallRowForSubtab(sub.id);
+      const liveSopBadge = getPlanSubtabSop(sub.id);
+      const liveTabLabel = getPlanSubtabLabel(sub);
 
       const activityName = (masterRow && masterRow.activity) || bridge.defaultActivity;
       const shiftStr = (masterRow && masterRow.shift) || bridge.defaultShift;
@@ -3270,8 +3270,8 @@
         results.push({
           key,
           tabId: sub.id,
-          tabLabel: sub.label,
-          sopBadge: bridge.sopBadge,
+          tabLabel: liveTabLabel,
+          sopBadge: liveSopBadge,
           rowId: row.id,
           dayNum: todayDay,
           month: todayMonth,
@@ -3386,9 +3386,6 @@
         cycle: tpl.cycle || ''
       });
     });
-    if (!seen.has('ARP Section 1')) {
-      list.push({ code: 'ARP Section 1', activity: 'BHS ARP Section 1 (M & E)', category: 'M & E', cycle: '1M & 2M' });
-    }
     return list;
   }
 
@@ -3510,7 +3507,8 @@
       igVendor = (r.issuedGroup || '').substring(6).replace(/^:\s*/, '').trim();
     }
 
-    const isArpSop = String(r.sopNo || r.notificationNo || '').trim().toUpperCase() === 'ARP SECTION 1';
+    const normalizedSopCode = String(r.sopNo || r.notificationNo || '').trim().toUpperCase().replace(/\s*-\s*/g, '-');
+    const isArpSop = normalizedSopCode === 'BHS-ARP-ME3' || normalizedSopCode === 'BHS-ARP-ME10' || normalizedSopCode === 'ARP SECTION 1';
     const arpEquipMap = isArpSop ? getArpSection1EquipMap() : null;
     const currentLine = r.lineEquipment || '';
     const lineEquipMap = (currentLine && EQUIP_DB[currentLine]) ? EQUIP_DB[currentLine] : null;
@@ -5503,12 +5501,14 @@
     'BHS-ME10': { activity: 'Conveyor Line Maintenance', shift: 'M & N', manpower: '3', category: 'M', cycle: '4M', highlightCycle: false, hours: ['10','11','12','13','00','01','02','03'] },
     'BHS-ME11': { activity: 'Electrical Control Panel Maintenance', shift: 'N', manpower: '2', category: 'E', cycle: '6M', highlightCycle: true, hours: ['05','06','07'] },
     'BHS-ME13': { activity: 'PLC Link Maintenance', shift: 'M', manpower: '2', category: 'E', cycle: '1M', highlightCycle: false, hours: ['15','16','17'] },
-    'BHS-ME17': { activity: 'MDB Weekly Inspection', shift: 'M', manpower: '2', category: 'E', cycle: '1W', highlightCycle: false, hours: ['10','11','12','13'] },
-    'BHS-ME24': { activity: 'Sorter Condition Daily Inspection', shift: 'M', manpower: '3', category: 'M', cycle: '10D & 20D', highlightCycle: true, hours: ['17'] }
+    'BHS-ME17':       { activity: 'MDB Weekly Inspection', shift: 'M', manpower: '2', category: 'E', cycle: '1W', highlightCycle: false, hours: ['10','11','12','13'] },
+    'BHS-ME24':       { activity: 'Sorter Condition Daily Inspection', shift: 'M', manpower: '3', category: 'M', cycle: '10D & 20D', highlightCycle: true, hours: ['17'] },
+    'BHS-ARP - ME10': { activity: 'Conveyor Line Maintenance', shift: 'N', manpower: '2', category: 'M & E', cycle: '1M & 2M', highlightCycle: false, hours: ['00','01','02','03'] },
+    'BHS-ARP - ME3':  { activity: 'Site Patrol', shift: 'M', manpower: '2', category: 'M & E', cycle: 'D', highlightCycle: false, hours: ['10','11','12','13'] }
   };
 
   const PLAN_COLUMN_OPTIONS = {
-    sop: ['BHS-ME3','BHS-ME4','BHS-ME5','BHS-ME6','BHS-ME7','BHS-ME8','BHS-ME9','BHS-ME10','BHS-ME11','BHS-ME13','BHS-ME17','BHS-ME24',''],
+    sop: ['BHS-ME3','BHS-ME4','BHS-ME5','BHS-ME6','BHS-ME7','BHS-ME8','BHS-ME9','BHS-ME10','BHS-ME11','BHS-ME13','BHS-ME17','BHS-ME24','BHS-ARP - ME10','BHS-ARP - ME3',''],
     activity: [
       'Site Patrol (Conveyor & Sorter)',
       'Conveyor Photo Sensor Maintenance',
@@ -5576,8 +5576,8 @@
         { id: 'p10', sec: 'mech', sop: 'BHS-ME5',  activity: 'Tunnel High Speed Conveyor Inspection',      shift: 'M',     manpower: '4', category: 'M & E', cycle: '4D, 6D & 12D', highlightCycle: true,  hours: ['16','17'] },
         { id: 'p11', sec: 'mech', sop: 'BHS-ME10', activity: 'Conveyor Line Maintenance',                  shift: 'M & N', manpower: '3', category: 'M',     cycle: '4M',           highlightCycle: false, hours: ['10','11','12','13','00','01','02','03'] },
         { id: 'p12', sec: 'mech', sop: 'BHS-ME24', activity: 'Sorter Condition Daily Inspection',          shift: 'M',     manpower: '3', category: 'M',     cycle: '10D & 20D',    highlightCycle: true,  hours: ['17'] },
-        { id: 'p13', sec: 'arp',  sop: '',         activity: 'Conveyor Line Maintenance',                  shift: 'N',     manpower: '2', category: 'M & E', cycle: '1M & 2M',      highlightCycle: false, hours: ['00','01','02','03'] },
-        { id: 'p14', sec: 'arp',  sop: '',         activity: 'Site Patrol',                                shift: 'M',     manpower: '2', category: 'M & E', cycle: 'D',            highlightCycle: false, hours: ['10','11','12','13'] }
+        { id: 'p13', sec: 'arp',  sop: 'BHS-ARP - ME10', activity: 'Conveyor Line Maintenance',                  shift: 'N',     manpower: '2', category: 'M & E', cycle: '1M & 2M',      highlightCycle: false, hours: ['00','01','02','03'] },
+        { id: 'p14', sec: 'arp',  sop: 'BHS-ARP - ME3',  activity: 'Site Patrol',                                shift: 'M',     manpower: '2', category: 'M & E', cycle: 'D',            highlightCycle: false, hours: ['10','11','12','13'] }
       ]
     };
   }
@@ -5611,6 +5611,19 @@
     return `${uniq.slice(0, -1).join(', ')} & ${uniq[uniq.length - 1]}`;
   }
 
+  function migratePlanData(pd) {
+    if (!pd || !Array.isArray(pd.rows)) return pd;
+    pd.rows.forEach(row => {
+      if (!row || String(row.sop || '').trim()) return;
+      if (row.id === 'p13' || (row.sec === 'arp' && row.activity === 'Conveyor Line Maintenance')) {
+        row.sop = 'BHS-ARP - ME10';
+      } else if (row.id === 'p14' || (row.sec === 'arp' && row.activity === 'Site Patrol')) {
+        row.sop = 'BHS-ARP - ME3';
+      }
+    });
+    return pd;
+  }
+
   function ensurePlanData() {
     if (planData && Array.isArray(planData.rows)) return planData;
     try {
@@ -5618,7 +5631,7 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.rows)) {
-          planData = parsed;
+          planData = migratePlanData(parsed);
           cleanPlanData = JSON.parse(JSON.stringify(planData));
           return planData;
         }
@@ -5628,7 +5641,7 @@
     cleanPlanData = JSON.parse(JSON.stringify(planData));
     OfflineDB.getMeta(PLAN_STORE_KEY).then(saved => {
       if (!state.planDirty && saved && Array.isArray(saved.rows)) {
-        planData = saved;
+        planData = migratePlanData(saved);
         cleanPlanData = JSON.parse(JSON.stringify(planData));
         if (state.tab === 'planning') render();
       }
@@ -5729,7 +5742,7 @@
     if (!payload || typeof payload !== 'object' || state.planDirty || state.planSyncPending) return;
     let updated = false;
     if (payload.overall && Array.isArray(payload.overall.rows)) {
-      planData = payload.overall;
+      planData = migratePlanData(payload.overall);
       cleanPlanData = JSON.parse(JSON.stringify(planData));
       savePlanData();
       updated = true;
@@ -5831,7 +5844,7 @@
           <div class="plan-unsaved-head">⚠️ Your Planning Mode selections are not yet saved!</div>
           <div>Changes in <b>Planning Mode</b> are only recorded into Google Sheets when you click <b>Submit ✔</b>. If you proceed without submitting, your unsaved selections will be discarded.</div>
           <div class="plan-unsaved-meta">
-            <span>Active Sheet: <b>${esc(activeTabObj.label)}</b></span>
+            <span>Active Sheet: <b>${esc(getPlanSubtabLabel(activeTabObj))}</b></span>
             <span style="color:#b45309">Status: Unsaved</span>
           </div>
         </div>`;
@@ -6641,15 +6654,45 @@
   }
 
   const PLAN_SUBTABS = [
-    { id: 'overall',       label: 'PPM Overall',        sub: 'Master' },
-    { id: 'BHS-ME3',       label: 'BHS-ME3',            sub: 'Site Patrol' },
-    { id: 'BHS-ME5',       label: 'BHS-ME5',            sub: 'Tunnel HSC' },
-    { id: 'BHS-ME10-DAY',  label: 'BHS-ME10 (Day)',     sub: 'Conv. Day' },
-    { id: 'BHS-ME10-NGT',  label: 'BHS-ME10 (Night)',   sub: 'Conv. Night' },
-    { id: 'BHS-ME24',      label: 'BHS-ME24',           sub: 'Sorter Daily' },
-    { id: 'ARP-NIGHT',     label: 'ARP Sec 1 (Night)',  sub: 'Conv. Maint' },
-    { id: 'ARP-PATROL',    label: 'ARP Sec 1 (Site Patrol)', sub: 'Site Patrol' }
+    { id: 'overall',       label: 'PPM Overall',      sub: 'Master' },
+    { id: 'BHS-ME3',       label: 'BHS-ME3',          sub: 'Site Patrol',  overallRowId: 'p1',  defaultSop: 'BHS-ME3' },
+    { id: 'BHS-ME5',       label: 'BHS-ME5',          sub: 'Tunnel HSC',   overallRowId: 'p10', defaultSop: 'BHS-ME5' },
+    { id: 'BHS-ME10-DAY',  label: 'BHS-ME10 (Day)',   sub: 'Conv. Day',    overallRowId: 'p11', defaultSop: 'BHS-ME10', suffix: ' (Day)' },
+    { id: 'BHS-ME10-NGT',  label: 'BHS-ME10 (Night)', sub: 'Conv. Night',  overallRowId: 'p11', defaultSop: 'BHS-ME10', suffix: ' (Night)' },
+    { id: 'BHS-ME24',      label: 'BHS-ME24',         sub: 'Sorter Daily', overallRowId: 'p12', defaultSop: 'BHS-ME24' },
+    { id: 'ARP-NIGHT',     label: 'BHS-ARP - ME10',   sub: 'Conv. Maint',  overallRowId: 'p13', defaultSop: 'BHS-ARP - ME10' },
+    { id: 'ARP-PATROL',    label: 'BHS-ARP - ME3',    sub: 'Site Patrol',  overallRowId: 'p14', defaultSop: 'BHS-ARP - ME3' }
   ];
+
+  function getOverallRowForSubtab(subId) {
+    const pd = ensurePlanData();
+    if (!pd || !Array.isArray(pd.rows)) return null;
+    const subObj = PLAN_SUBTABS.find(t => t.id === subId);
+    const bridge = SOP_OVERALL_BRIDGE[subId];
+    if (!subObj || !bridge) return null;
+    if (subObj.overallRowId) {
+      const byId = pd.rows.find(r => r.id === subObj.overallRowId);
+      if (byId) return byId;
+    }
+    return pd.rows.find(r => r.sop === bridge.sop)
+      || pd.rows.find(r => (subId.startsWith('ARP-') ? r.sec === 'arp' : true) && r.activity === bridge.defaultActivity)
+      || null;
+  }
+
+  function getPlanSubtabSop(subId) {
+    const bridge = SOP_OVERALL_BRIDGE[subId];
+    const masterRow = getOverallRowForSubtab(subId);
+    const liveSop = masterRow && String(masterRow.sop || '').trim();
+    return liveSop || (bridge ? bridge.sopBadge : subId);
+  }
+
+  function getPlanSubtabLabel(subOrId) {
+    const subObj = typeof subOrId === 'string' ? PLAN_SUBTABS.find(t => t.id === subOrId) : subOrId;
+    if (!subObj) return '';
+    if (subObj.id === 'overall') return subObj.label;
+    const sopCode = getPlanSubtabSop(subObj.id);
+    return subObj.suffix ? `${sopCode}${subObj.suffix}` : sopCode;
+  }
 
   // Exact lists extracted from "PPM - Details.pdf" (Pages 1–13)
   const ME3_SAT_LINES = ['BR14','BR15','BR17','BR18','BR20','BR21','BR23','BR24','HTA','HTB','HTC','NF1','NN1','NN3','NN4','NN6','NN7','TF4','FS3','BT3','BT6','NN2','NN5','SX4','TN2','TS2'];
@@ -6865,7 +6908,7 @@
   function renderPlanSubtabsHtml() {
     return `<div class="plan-subtabs" role="tablist" aria-label="Planning Mode SOP Schedules">
       ${PLAN_SUBTABS.map(t => `<button type="button" role="tab" aria-selected="${state.planSubTab === t.id}" class="plan-subtab ${state.planSubTab === t.id ? 'active' : ''}" data-plan-subtab="${t.id}">
-        <span>${esc(t.label)}</span>
+        <span>${esc(getPlanSubtabLabel(t))}</span>
         <span class="st-cnt">${getPlanSubtabCount(t.id)}</span>
       </button>`).join('')}
     </div>`;
@@ -7228,13 +7271,13 @@
     const shiftAssignedDays = monthDates.filter((_, i) => String((td.shift && td.shift[i]) || '').trim() !== '').length;
 
     const tabMetaMap = {
-      'BHS-ME3':      { h1: 'SITE PATROL BHS-ME3', h2: 'Conveyor & Sorter Site Patrol Schedule (SAT & MTB)', sopBadge: 'BHS-ME3', extraFilter: [['ALL','All Locations'],['SAT','SAT'],['MTB','MTB']] },
-      'BHS-ME5':      { h1: 'Tunnel High Speed Conveyor Inspection', h2: 'High Speed Conveyor Tunnel Daily Inspection Schedule', sopBadge: 'BHS-ME5', extraFilter: null },
-      'BHS-ME10-DAY': { h1: 'Conveyor Line Maintenance (Day Shift)', h2: '(Baggage Handling System)', sopBadge: 'BHS-ME10', extraFilter: null },
-      'BHS-ME10-NGT': { h1: 'Schedule for Conveyor Line Maintenance (Night Shift)', h2: '(Baggage Handling System)', sopBadge: 'BHS-ME10', extraFilter: [['ALL','All Closures'],['MS1','MS1'],['MS2','MS2']] },
-      'BHS-ME24':     { h1: 'SORTER CONDITION DAILY INSPECTION', h2: 'Main, Final, Transfer & EBS Sorter Carts Inspection', sopBadge: 'BHS-ME24', extraFilter: null },
-      'ARP-NIGHT':    { h1: 'Schedule for Conveyor Line Maintenance (Night Shift)', h2: 'BHS ARP Section 1', sopBadge: 'ARP Section 1', extraFilter: null },
-      'ARP-PATROL':   { h1: 'Site Patrol', h2: 'BHS ARP Section 1', sopBadge: 'ARP Section 1', extraFilter: null }
+      'BHS-ME3':      { h1: 'SITE PATROL BHS-ME3', h2: 'Conveyor & Sorter Site Patrol Schedule (SAT & MTB)', sopBadge: getPlanSubtabSop('BHS-ME3'), extraFilter: [['ALL','All Locations'],['SAT','SAT'],['MTB','MTB']] },
+      'BHS-ME5':      { h1: 'Tunnel High Speed Conveyor Inspection', h2: 'High Speed Conveyor Tunnel Daily Inspection Schedule', sopBadge: getPlanSubtabSop('BHS-ME5'), extraFilter: null },
+      'BHS-ME10-DAY': { h1: 'Conveyor Line Maintenance (Day Shift)', h2: '(Baggage Handling System)', sopBadge: getPlanSubtabSop('BHS-ME10-DAY'), extraFilter: null },
+      'BHS-ME10-NGT': { h1: 'Schedule for Conveyor Line Maintenance (Night Shift)', h2: '(Baggage Handling System)', sopBadge: getPlanSubtabSop('BHS-ME10-NGT'), extraFilter: [['ALL','All Closures'],['MS1','MS1'],['MS2','MS2']] },
+      'BHS-ME24':     { h1: 'SORTER CONDITION DAILY INSPECTION', h2: 'Main, Final, Transfer & EBS Sorter Carts Inspection', sopBadge: getPlanSubtabSop('BHS-ME24'), extraFilter: null },
+      'ARP-NIGHT':    { h1: 'Schedule for Conveyor Line Maintenance (Night Shift)', h2: 'BHS ARP Section 1', sopBadge: getPlanSubtabSop('ARP-NIGHT'), extraFilter: null },
+      'ARP-PATROL':   { h1: 'Site Patrol', h2: 'BHS ARP Section 1', sopBadge: getPlanSubtabSop('ARP-PATROL'), extraFilter: null }
     };
     const meta = tabMetaMap[tabId];
 
