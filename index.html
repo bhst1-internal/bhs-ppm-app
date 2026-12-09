@@ -107,6 +107,13 @@
   #ppm-root table.list td.grp-merged{background:#ffffff;vertical-align:top;padding-top:9px}
   #ppm-root table.list tr:hover td:not(.grp-anchor):not(.grp-merged){background:#f8fafc}
   #ppm-root .unit-count-sub{font-size:.62rem;color:var(--text-sec);font-weight:600;margin-top:2px}
+  #ppm-root .unit-expand-btn{display:inline-flex;align-items:center;gap:3px;margin-top:3px;padding:2px 6px;border-radius:5px;border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;font-size:.62rem;font-weight:700;cursor:pointer;line-height:1.2;transition:all .15s;white-space:nowrap}
+  #ppm-root .unit-expand-btn:hover{background:#dbeafe;border-color:#93c5fd}
+  #ppm-root .unit-expand-btn.expanded{background:#f1f5f9;border-color:#cbd5e1;color:#334155}
+  #ppm-root .unit-expand-btn.expanded:hover{background:#e2e8f0}
+  #ppm-root .no-expand-pill{display:inline-flex;align-items:center;gap:2px;margin-left:5px;padding:1px 6px;border-radius:999px;border:1px solid #cbd5e1;background:#f8fafc;color:#1d4ed8;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;font-size:.61rem;font-weight:700;cursor:pointer;vertical-align:middle;transition:all .15s;white-space:nowrap}
+  #ppm-root .no-expand-pill:hover{background:#eff6ff;border-color:#93c5fd}
+  #ppm-root td.no-collapsible-cell{cursor:pointer}
   #ppm-root .no-plain-txt{font-weight:800;color:var(--ink)}
   #ppm-root .table-pager{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding-top:12px;margin-top:8px;border-top:1px solid var(--line);font-size:.75rem;color:var(--text-sec)}
   #ppm-root .table-pager-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -990,6 +997,7 @@
     userChangedDateFilter: false,
     cloudFetchError: null,
     tableLimit: 10,
+    expandedTableRecords: new Set(),
     complianceGranularity: 'monthly',
     charts: { cat: null, status: null, compliance: null, complianceFull: null, sopMatrix: null }
   };
@@ -2514,20 +2522,35 @@
       } else {
         const tbodyHtml = visibleRecs.map(r => {
           const units = normalizeRecord(r).units;
-          const rowSpan = units.length;
+          const totalUnitsCount = units.length;
+          const hasMultiUnits = totalUnitsCount > 1;
+          const recKey = String(r.createdAt);
+          const isExpanded = hasMultiUnits && state.expandedTableRecords.has(recKey);
+          const displayedUnits = isExpanded ? units : [units[0]];
+          const rowSpan = displayedUnits.length;
           const syncTag = r.syncPending ? `<span class="chip-sync">Pending Sync</span>` : '';
           const statusHtml = renderStatusChipHtml(r, false) + syncTag;
 
-          return units.map((u, uIdx) => {
+          const expandToggleHtml = hasMultiUnits
+            ? `<div><button type="button" class="unit-expand-btn ${isExpanded ? 'expanded' : ''}" data-act="toggle-units" data-id="${esc(recKey)}" title="${isExpanded ? 'Click to collapse list of No.' : 'Click to expand all ' + totalUnitsCount + ' No.'}">${isExpanded ? `▾ Collapse (${totalUnitsCount} units)` : `▸ ${totalUnitsCount} units`}</button></div>`
+            : '';
+
+          return displayedUnits.map((u, uIdx) => {
             const typeList = [];
             if (u.cat2) Object.keys(CATS2).forEach(k => { if (u.cat2[k]) typeList.push(CATS2[k]); });
             const isFirst = uIdx === 0;
+            const noExtraPill = (isFirst && hasMultiUnits && !isExpanded)
+              ? `<button type="button" class="no-expand-pill" data-act="toggle-units" data-id="${esc(recKey)}" title="Click to expand all ${totalUnitsCount} No.">+${totalUnitsCount - 1} more ▸</button>`
+              : '';
+            const noCellAttrs = (isFirst && hasMultiUnits)
+              ? `class="mono-font no-plain-txt no-collapsible-cell" data-act="toggle-units" data-id="${esc(recKey)}" title="${isExpanded ? 'Click to collapse list of No.' : 'Click to expand all ' + totalUnitsCount + ' No.'}"`
+              : `class="mono-font no-plain-txt"`;
             return `<tr class="${isFirst ? 'grp-first' : 'grp-sub'}">
-              ${isFirst ? `<td rowspan="${rowSpan}" class="grp-anchor"><button class="link-btn mono-font" data-act="open" data-id="${r.createdAt}" style="text-decoration:underline;padding:0;text-align:left;font-weight:700">${esc(r.reportNo || '—')}</button>${rowSpan > 1 ? `<div class="unit-count-sub">${rowSpan} units</div>` : ''}</td>` : ''}
+              ${isFirst ? `<td rowspan="${rowSpan}" class="grp-anchor"><button class="link-btn mono-font" data-act="open" data-id="${r.createdAt}" style="text-decoration:underline;padding:0;text-align:left;font-weight:700">${esc(r.reportNo || '—')}</button>${expandToggleHtml}</td>` : ''}
               ${isFirst ? `<td rowspan="${rowSpan}" class="grp-merged mono-font">${esc(fmtDate(r))}</td>` : ''}
               ${isFirst ? `<td rowspan="${rowSpan}" class="grp-merged">${r.title ? esc(r.title) : '<span style="color:var(--line-dark)">Untitled</span>'}</td>` : ''}
               ${isFirst ? `<td rowspan="${rowSpan}" class="grp-merged">${esc(r.lineEquipment || '—')}</td>` : ''}
-              <td class="mono-font no-plain-txt">${esc(u.equipNo || '—')}</td>
+              <td ${noCellAttrs}>${esc(u.equipNo || '—')}${noExtraPill}</td>
               <td>${esc(u.conveyorItem || '—')}</td>
               <td>${typeList.length ? esc(typeList.join(', ')) : '—'}</td>
               <td>${esc(u.inspectionMethod || '—')}</td>
@@ -2549,11 +2572,22 @@
         tContainer.innerHTML = `<div class="table-scroll"><table class="list"><thead><tr><th>Report No.</th><th>Date</th><th>Title</th><th>Line</th><th>No.</th><th>Conveyor/Item</th><th>Type</th><th>Inspection Method</th><th>Task Performed</th><th>Status</th></tr></thead><tbody>${tbodyHtml}</tbody></table></div>${pagerHtml}`;
 
         tContainer.querySelectorAll('[data-act="open"]').forEach(btn => {
-          btn.addEventListener('click', () => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
             state.activeId = String(btn.getAttribute('data-id'));
             state.activeUnitIdx = 0;
             state.tab = 'input';
             render();
+          });
+        });
+        tContainer.querySelectorAll('[data-act="toggle-units"]').forEach(el => {
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const recId = String(el.getAttribute('data-id') || '');
+            if (!recId) return;
+            if (state.expandedTableRecords.has(recId)) state.expandedTableRecords.delete(recId);
+            else state.expandedTableRecords.add(recId);
+            updateDashboardUI(container);
           });
         });
         tContainer.querySelector('#dash-load-more-btn')?.addEventListener('click', () => { state.tableLimit += 10; updateDashboardUI(container); });
@@ -2720,6 +2754,7 @@
       document.getElementById('dash-line').value = '';
       document.getElementById('dash-conveyor').value = '';
       state.tableLimit = 10;
+      state.expandedTableRecords.clear();
       updateDashboardUI(container);
     });
 
@@ -3035,9 +3070,10 @@
     return sopCode === 'BHS-ME3' || sopCode === 'BHS-ME5' || sopCode === 'BHS-ARP-ME3';
   }
 
-  function isPatrolBeforeGatePending(r) {
-    if (!isPatrolSop(r)) return false;
-    if (!r || !r.plannedWorkRef || typeof r.plannedWorkRef !== 'object' || !r.plannedWorkRef.key) return false;
+  function isBeforeGatePending(r) {
+    if (!r || !r.isDraft) return false;
+    const sopCode = String(r.sopNo || r.notificationNo || '').trim();
+    if (!sopCode) return false;
     if (r._beforeGatePassed) return false;
     const firstU = Array.isArray(r.units) ? r.units[0] : null;
     if (firstU && firstU.beforeImage) return false;
@@ -3663,8 +3699,8 @@
           </div>
         </div>
 
-        ${isPatrolBeforeGatePending(r) ? (() => {
-          const firstConveyorTag = [r.lineEquipment, r.units[0]?.equipNo].filter(Boolean).join(' - ') || 'First Conveyor';
+        ${isBeforeGatePending(r) ? (() => {
+          const firstConveyorTag = [r.lineEquipment, r.units[0]?.equipNo].filter(Boolean).join(' - ') || String(r.sopNo || '').trim() || 'First Equipment';
           const readyForBefore = checkReq(r.issuedBy) && checkReq(r.issuedGroup) && !(String(r.issuedGroup).trim().toUpperCase() === 'VENDOR');
           return `<div class="before-gate-card" id="ppm-before-gate-card">
             <div class="before-gate-text">
@@ -3934,13 +3970,14 @@
     });
 
     const checkAndPromptBeforePicture = () => {
-      if (!isPatrolBeforeGatePending(r)) return;
+      if (!isBeforeGatePending(r)) return;
       const hasIssued = checkReq(r.issuedBy);
       const igStr = String(r.issuedGroup || '').trim();
       const hasGroup = checkReq(igStr) && !(igStr.toUpperCase().startsWith('VENDOR') && igStr.toUpperCase() === 'VENDOR');
       if (!hasIssued || !hasGroup) return;
 
-      const firstConveyorTag = [r.lineEquipment, r.units[0]?.equipNo].filter(Boolean).join(' - ') || 'First Conveyor';
+      const hasEquipTag = Boolean([r.lineEquipment, r.units[0]?.equipNo].filter(Boolean).length);
+      const firstConveyorTag = [r.lineEquipment, r.units[0]?.equipNo].filter(Boolean).join(' - ') || String(r.sopNo || '').trim() || 'Equipment';
       let overlay = document.getElementById('ppm-modal-overlay');
       if (!overlay) {
         overlay = document.createElement('div');
@@ -3958,7 +3995,9 @@
       msgEl.style.whiteSpace = 'normal';
       msgEl.innerHTML = `
         <div class="ng-modal-unit-tag" style="background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8">📷 ${esc(r.sopNo)} — ${esc(firstConveyorTag)}</div>
-        <div style="font-size:.85rem;color:#1f2937;line-height:1.5">Please take a <b>Before</b> picture of the first conveyor (<b>${esc(firstConveyorTag)}</b>) before proceeding to the full <b>Memo Details</b> form.</div>`;
+        <div style="font-size:.85rem;color:#1f2937;line-height:1.5">${hasEquipTag
+          ? `Please take a <b>Before</b> picture of the first conveyor/equipment (<b>${esc(firstConveyorTag)}</b>) before proceeding to the full <b>Memo Details</b> form.`
+          : `Please take a <b>Before</b> picture for <b>${esc(firstConveyorTag)}</b> before proceeding to the full <b>Memo Details</b> form.`}</div>`;
 
       actionsEl.innerHTML = '';
       const close = () => overlay.classList.remove('active');
@@ -4017,6 +4056,13 @@
           syncParentSummary(r);
           saveRecords();
           renderInput(container);
+          if (isBeforeGatePending(r)) {
+            const igNow = String(r.issuedGroup || '').trim();
+            const hasGroupNow = checkReq(igNow) && !(igNow.toUpperCase().startsWith('VENDOR') && igNow.toUpperCase() === 'VENDOR');
+            if (checkReq(r.issuedBy) && hasGroupNow) {
+              checkAndPromptBeforePicture();
+            }
+          }
           return;
         }
         if (key === 'interval') {
@@ -4060,8 +4106,15 @@
               r.lineEquipment = matchedKey;
               el.value = matchedKey;
               const allUnits = getAllUnitsForLine(matchedKey);
-              if (allUnits.length > 0 && r.units.length === 1 && !checkReq(r.units[0].equipNo) && !r.units[0].beforeImage) {
+              if (allUnits.length > 0 && r.units.length === 1 && !checkReq(r.units[0].equipNo)) {
+                const prevU0 = r.units[0];
                 r.units = allUnits;
+                if (prevU0 && prevU0.beforeImage) {
+                  r.units[0].beforeImage = prevU0.beforeImage;
+                  r.units[0].beforeImageDate = prevU0.beforeImageDate || '';
+                  r.units[0].beforeImageTime = prevU0.beforeImageTime || '';
+                  syncDateTimeFromFirstBefore(r);
+                }
                 state.activeUnitIdx = 0;
                 syncParentSummary(r);
                 saveRecords();
@@ -4084,7 +4137,7 @@
         saveRecords();
         refreshToolbarStatus(container, r);
         updateInputHighlights(container, r, u);
-        if (key === 'issuedBy' && isPatrolBeforeGatePending(r)) {
+        if (key === 'issuedBy' && isBeforeGatePending(r)) {
           renderInput(container);
           const igNow = String(r.issuedGroup || '').trim();
           const hasGroupNow = checkReq(igNow) && !(igNow.toUpperCase().startsWith('VENDOR') && igNow.toUpperCase() === 'VENDOR');
@@ -4106,7 +4159,7 @@
         const vVal = wrp.querySelector('[data-part="vendor"]')?.value || '';
         r.issuedGroup = bVal === 'Vendor' ? (vVal ? `Vendor: ${vVal}` : 'Vendor') : bVal;
         saveRecords();
-        if (isPatrolBeforeGatePending(r)) {
+        if (isBeforeGatePending(r)) {
           renderInput(container);
           const igNow = String(r.issuedGroup || '').trim();
           const hasGroupNow = checkReq(igNow) && !(igNow.toUpperCase().startsWith('VENDOR') && igNow.toUpperCase() === 'VENDOR');
@@ -4126,7 +4179,7 @@
           const vVal = el.value || '';
           r.issuedGroup = bVal === 'Vendor' ? (vVal ? `Vendor: ${vVal}` : 'Vendor') : bVal;
           saveRecords();
-          if (!isPatrolBeforeGatePending(r)) updateInputHighlights(container, r, u);
+          if (!isBeforeGatePending(r)) updateInputHighlights(container, r, u);
         });
       }
     });
