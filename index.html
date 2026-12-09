@@ -4,8 +4,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f2937'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-size='22' font-weight='800'%3EPPM%3C/text%3E%3C/svg%3E">
 <meta name="theme-color" content="#1f2937">
-<link rel="apple-touch-icon" href="icon-192.png">
-<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta charset="UTF-8"/>
@@ -4749,6 +4748,34 @@
     });
   }
 
+  function getGridLineCoords(start, end, boxMode = false) {
+    const coords = [];
+    if (boxMode || start.rIdx === end.rIdx || start.cIdx === end.cIdx) {
+      const minR = Math.min(start.rIdx, end.rIdx), maxR = Math.max(start.rIdx, end.rIdx);
+      const minC = Math.min(start.cIdx, end.cIdx), maxC = Math.max(start.cIdx, end.cIdx);
+      for (let r = minR; r <= maxR; r++) {
+        for (let c = minC; c <= maxC; c++) {
+          coords.push({ rIdx: r, cIdx: c });
+        }
+      }
+      return coords;
+    }
+    let r0 = start.rIdx, c0 = start.cIdx;
+    const r1 = end.rIdx, c1 = end.cIdx;
+    const dr = Math.abs(r1 - r0), dc = Math.abs(c1 - c0);
+    const sr = r0 < r1 ? 1 : -1;
+    const sc = c0 < c1 ? 1 : -1;
+    let err = dr - dc;
+    while (true) {
+      coords.push({ rIdx: r0, cIdx: c0 });
+      if (r0 === r1 && c0 === c1) break;
+      const e2 = 2 * err;
+      if (e2 > -dc) { err -= dc; r0 += sr; }
+      if (e2 < dr) { err += dr; c0 += sc; }
+    }
+    return coords;
+  }
+
   function attachTableDragSelect(scrollEl, config) {
     if (!scrollEl) return;
     let activeDrag = null;
@@ -4772,8 +4799,8 @@
           activeDrag.moved = true;
         }
         activeDrag.end = coord;
-        config.highlightRange(activeDrag.start, activeDrag.end);
       }
+      config.highlightRange(activeDrag.start, activeDrag.end, activeDrag.boxMode);
     };
 
     const runAutoScroll = () => {
@@ -4804,34 +4831,45 @@
       e.stopPropagation();
 
       closePlanPopover();
-      activeDrag = { start: coord, end: coord, moved: false };
+      activeDrag = { start: coord, end: coord, moved: false, boxMode: Boolean(e.shiftKey) };
       lastClientX = e.clientX;
       lastClientY = e.clientY;
-      config.highlightRange(coord, coord);
+      config.highlightRange(coord, coord, activeDrag.boxMode);
 
       const onMouseMove = mv => {
         if (!activeDrag) return;
         lastClientX = mv.clientX;
         lastClientY = mv.clientY;
+        activeDrag.boxMode = Boolean(mv.shiftKey);
         updateSelectionAtPoint(mv.clientX, mv.clientY);
+      };
+
+      const onKeyToggle = kv => {
+        if (!activeDrag || kv.key !== 'Shift') return;
+        activeDrag.boxMode = Boolean(kv.shiftKey);
+        config.highlightRange(activeDrag.start, activeDrag.end, activeDrag.boxMode);
       };
 
       const onMouseUp = () => {
         document.removeEventListener('mousemove', onMouseMove);
         document.removeEventListener('mouseup', onMouseUp);
+        document.removeEventListener('keydown', onKeyToggle);
+        document.removeEventListener('keyup', onKeyToggle);
         stopAutoScroll();
         if (!activeDrag) return;
-        const { start, end, moved } = activeDrag;
+        const { start, end, moved, boxMode } = activeDrag;
         activeDrag = null;
         window._ppmSuppressDocClickUntil = Date.now() + 260;
-        const cells = config.getCellsInRange(start, end);
+        const cells = config.getCellsInRange(start, end, boxMode);
         if (cells.length > 0) {
-          config.onComplete(cells, start, end, moved);
+          config.onComplete(cells, start, end, moved, boxMode);
         }
       };
 
       document.addEventListener('mousemove', onMouseMove);
       document.addEventListener('mouseup', onMouseUp);
+      document.addEventListener('keydown', onKeyToggle);
+      document.addEventListener('keyup', onKeyToggle);
       if (!isTouch) {
         stopAutoScroll();
         autoScrollRaf = requestAnimationFrame(runAutoScroll);
@@ -5211,7 +5249,7 @@
           <div>
             <div class="plan-hero-badge"><span class="plan-live-dot"></span> KLIA T1 • Interactive Planning Mode ${renderPlanSaveStatusBadge()}</div>
             <h2 class="plan-hero-title">BHS Daily PPM Master Schedule Planner</h2>
-            <div class="plan-hero-sub">Click or drag across cells in <b>SOP NO.</b>, <b>Maintenance Activity</b>, <b>Shift</b>, <b>Min. Manpower</b>, <b>Category</b>, <b>Cycle</b>, or <b>Time</b> to select from its dropdown list.</div>
+            <div class="plan-hero-sub">Click or drag (horizontally, vertically, or diagonally) across cells in <b>SOP NO.</b>, <b>Maintenance Activity</b>, <b>Shift</b>, <b>Min. Manpower</b>, <b>Category</b>, <b>Cycle</b>, or <b>Time</b> to select from its dropdown list.</div>
           </div>
           <div style="display:flex;gap:7px;flex-wrap:wrap">
             <button type="button" class="plan-btn primary" id="pm-add-top-row">✚ Add Activity Row</button>
@@ -5302,18 +5340,20 @@
         if (col === 'time') return { group: 'time', rIdx, cIdx: Number(td.getAttribute('data-hidx')) };
         return { group: 'col_' + col, rIdx, cIdx: 0 };
       },
-      getCellsInRange: (start, end) => {
-        const minR = Math.min(start.rIdx, end.rIdx), maxR = Math.max(start.rIdx, end.rIdx);
-        const minC = Math.min(start.cIdx, end.cIdx), maxC = Math.max(start.cIdx, end.cIdx);
+      getCellsInRange: (start, end, boxMode = false) => {
         if (start.group === 'time') {
+          const lineCoords = getGridLineCoords(start, end, boxMode);
+          const coordSet = new Set(lineCoords.map(pt => `${pt.rIdx}:${pt.cIdx}`));
+          const orderMap = new Map(lineCoords.map((pt, i) => [`${pt.rIdx}:${pt.cIdx}`, i]));
           return Array.from(overallScrollEl.querySelectorAll('td[data-col="time"]'))
-            .filter(td => {
-              const r = Number(td.getAttribute('data-ridx'));
-              const h = Number(td.getAttribute('data-hidx'));
-              return r >= minR && r <= maxR && h >= minC && h <= maxC;
-            })
-            .sort((a, b) => Number(a.getAttribute('data-ridx')) - Number(b.getAttribute('data-ridx')) || Number(a.getAttribute('data-hidx')) - Number(b.getAttribute('data-hidx')));
+            .filter(td => coordSet.has(`${Number(td.getAttribute('data-ridx'))}:${Number(td.getAttribute('data-hidx'))}`))
+            .sort((a, b) => {
+              const ka = `${Number(a.getAttribute('data-ridx'))}:${Number(a.getAttribute('data-hidx'))}`;
+              const kb = `${Number(b.getAttribute('data-ridx'))}:${Number(b.getAttribute('data-hidx'))}`;
+              return (orderMap.get(ka) ?? 0) - (orderMap.get(kb) ?? 0);
+            });
         }
+        const minR = Math.min(start.rIdx, end.rIdx), maxR = Math.max(start.rIdx, end.rIdx);
         const col = start.group.slice(4);
         return Array.from(overallScrollEl.querySelectorAll(`td[data-col="${col}"]`))
           .filter(td => {
@@ -5322,18 +5362,17 @@
           })
           .sort((a, b) => Number(a.getAttribute('data-ridx')) - Number(b.getAttribute('data-ridx')));
       },
-      highlightRange: (start, end) => {
+      highlightRange: (start, end, boxMode = false) => {
         overallScrollEl.querySelectorAll('.pm-cell-drag-selected').forEach(el => el.classList.remove('pm-cell-drag-selected'));
         const cells = [];
-        const minR = Math.min(start.rIdx, end.rIdx), maxR = Math.max(start.rIdx, end.rIdx);
-        const minC = Math.min(start.cIdx, end.cIdx), maxC = Math.max(start.cIdx, end.cIdx);
         if (start.group === 'time') {
+          const coordSet = new Set(getGridLineCoords(start, end, boxMode).map(pt => `${pt.rIdx}:${pt.cIdx}`));
           overallScrollEl.querySelectorAll('td[data-col="time"]').forEach(td => {
-            const r = Number(td.getAttribute('data-ridx'));
-            const h = Number(td.getAttribute('data-hidx'));
-            if (r >= minR && r <= maxR && h >= minC && h <= maxC) cells.push(td);
+            const key = `${Number(td.getAttribute('data-ridx'))}:${Number(td.getAttribute('data-hidx'))}`;
+            if (coordSet.has(key)) cells.push(td);
           });
         } else {
+          const minR = Math.min(start.rIdx, end.rIdx), maxR = Math.max(start.rIdx, end.rIdx);
           const col = start.group.slice(4);
           overallScrollEl.querySelectorAll(`td[data-col="${col}"]`).forEach(td => {
             const r = Number(td.getAttribute('data-ridx'));
@@ -6248,7 +6287,7 @@
           <div>
             <div class="plan-hero-badge"><span class="plan-live-dot"></span> KLIA T1 • Planning Mode — ${esc(meta.sopBadge)} ${renderPlanSaveStatusBadge()}</div>
             <h2 class="plan-hero-title">${esc(meta.h1)}</h2>
-            <div class="plan-hero-sub">Click or drag across cells (dates <b>1–${daysCount}</b>, <b>WORK DONE</b>, or <b>SHIFT</b>) to select from its dropdown list.</div>
+            <div class="plan-hero-sub">Click or drag (horizontally, vertically, or diagonally) across cells (dates <b>1–${daysCount}</b>, <b>WORK DONE</b>, or <b>SHIFT</b>) to select from its dropdown list.</div>
           </div>
           <div style="display:flex;gap:7px;flex-wrap:wrap">
             <button type="button" class="plan-btn primary" id="pmd-add-row">✚ Add Row</button>
@@ -6361,18 +6400,20 @@
         }
         return null;
       },
-      getCellsInRange: (start, end) => {
-        const minR = Math.min(start.rIdx, end.rIdx), maxR = Math.max(start.rIdx, end.rIdx);
-        const minC = Math.min(start.cIdx, end.cIdx), maxC = Math.max(start.cIdx, end.cIdx);
+      getCellsInRange: (start, end, boxMode = false) => {
         if (start.group === 'dayCell') {
+          const lineCoords = getGridLineCoords(start, end, boxMode);
+          const coordSet = new Set(lineCoords.map(pt => `${pt.rIdx}:${pt.cIdx}`));
+          const orderMap = new Map(lineCoords.map((pt, i) => [`${pt.rIdx}:${pt.cIdx}`, i]));
           return Array.from(detScrollEl.querySelectorAll('td[data-det-kind="dayCell"]'))
-            .filter(c => {
-              const r = Number(c.getAttribute('data-ridx'));
-              const d = Number(c.getAttribute('data-day'));
-              return r >= minR && r <= maxR && d >= minC && d <= maxC;
-            })
-            .sort((a, b) => Number(a.getAttribute('data-ridx')) - Number(b.getAttribute('data-ridx')) || Number(a.getAttribute('data-day')) - Number(b.getAttribute('data-day')));
+            .filter(c => coordSet.has(`${Number(c.getAttribute('data-ridx'))}:${Number(c.getAttribute('data-day'))}`))
+            .sort((a, b) => {
+              const ka = `${Number(a.getAttribute('data-ridx'))}:${Number(a.getAttribute('data-day'))}`;
+              const kb = `${Number(b.getAttribute('data-ridx'))}:${Number(b.getAttribute('data-day'))}`;
+              return (orderMap.get(ka) ?? 0) - (orderMap.get(kb) ?? 0);
+            });
         }
+        const minC = Math.min(start.cIdx, end.cIdx), maxC = Math.max(start.cIdx, end.cIdx);
         return Array.from(detScrollEl.querySelectorAll(`td[data-det-kind="${start.group}"]`))
           .filter(c => {
             const idx = Number(c.getAttribute('data-day-idx'));
@@ -6380,17 +6421,16 @@
           })
           .sort((a, b) => Number(a.getAttribute('data-day-idx')) - Number(b.getAttribute('data-day-idx')));
       },
-      highlightRange: (start, end) => {
+      highlightRange: (start, end, boxMode = false) => {
         detScrollEl.querySelectorAll('.pm-cell-drag-selected').forEach(el => el.classList.remove('pm-cell-drag-selected'));
-        const minR = Math.min(start.rIdx, end.rIdx), maxR = Math.max(start.rIdx, end.rIdx);
-        const minC = Math.min(start.cIdx, end.cIdx), maxC = Math.max(start.cIdx, end.cIdx);
         if (start.group === 'dayCell') {
+          const coordSet = new Set(getGridLineCoords(start, end, boxMode).map(pt => `${pt.rIdx}:${pt.cIdx}`));
           detScrollEl.querySelectorAll('td[data-det-kind="dayCell"]').forEach(c => {
-            const r = Number(c.getAttribute('data-ridx'));
-            const d = Number(c.getAttribute('data-day'));
-            if (r >= minR && r <= maxR && d >= minC && d <= maxC) c.classList.add('pm-cell-drag-selected');
+            const key = `${Number(c.getAttribute('data-ridx'))}:${Number(c.getAttribute('data-day'))}`;
+            if (coordSet.has(key)) c.classList.add('pm-cell-drag-selected');
           });
         } else {
+          const minC = Math.min(start.cIdx, end.cIdx), maxC = Math.max(start.cIdx, end.cIdx);
           detScrollEl.querySelectorAll(`td[data-det-kind="${start.group}"]`).forEach(c => {
             const idx = Number(c.getAttribute('data-day-idx'));
             if (idx >= minC && idx <= maxC) c.classList.add('pm-cell-drag-selected');
@@ -6642,8 +6682,8 @@
     notifyOfflineEntry(false);
   });
 
-  // 30-second automatic background refresh
-  setInterval(runBackgroundRefresh, 30000);
+  // 90-second automatic background refresh
+  setInterval(runBackgroundRefresh, 90000);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') runBackgroundRefresh();
   });
