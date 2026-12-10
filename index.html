@@ -954,6 +954,19 @@
 
     return { status: '', rangeTxt: '' };
   }
+  function evaluateChecklistMeasuredStatus(uItem, spec) {
+    if (!uItem) return '';
+    const hasCur = checkReq(uItem.paramCurrent);
+    const hasSpd = checkReq(uItem.paramSpeed);
+    if (!hasCur && !hasSpd) return '';
+
+    const curEval = evaluateMeasuredCondition('paramCurrent', uItem.paramCurrent, spec);
+    const spdEval = evaluateMeasuredCondition('paramSpeed', uItem.paramSpeed, spec);
+
+    // Both Measured Value (A) and Measured Value (m/min) must be entered and within range for OK
+    if (curEval.status === 'OK' && spdEval.status === 'OK') return 'OK';
+    return 'NG';
+  }
   function syncUnitChkMirror(unitItem) {
     if (!unitItem || typeof unitItem !== 'object') return;
     UNIT_LIST_COLUMNS.forEach(col => {
@@ -3341,6 +3354,15 @@
     return sopCode === 'BHS-ME10' || sopCode === 'BHS-ARP-ME10';
   }
 
+  function isInitialSopPending(r) {
+    if (!r || !r.isDraft) return false;
+    const sopCode = String(r.sopNo || r.notificationNo || '').trim();
+    const firstU = Array.isArray(r.units) ? r.units[0] : null;
+    if (firstU && firstU.beforeImage) return false;
+    if (r._beforeGatePassed) return false;
+    return !sopCode;
+  }
+
   function isBeforeGatePending(r) {
     if (!r || !r.isDraft) return false;
     const sopCode = String(r.sopNo || r.notificationNo || '').trim();
@@ -3982,18 +4004,18 @@
           </div>
         </div>
 
-        ${isBeforeGatePending(r) ? (() => {
+        ${isInitialSopPending(r) ? '' : (isBeforeGatePending(r) ? (() => {
           const firstConveyorTag = [r.lineEquipment, r.units[0]?.equipNo].filter(Boolean).join(' - ') || String(r.sopNo || '').trim() || 'First Equipment';
           const readyForBefore = checkReq(r.issuedBy) && checkReq(r.issuedGroup) && !(String(r.issuedGroup).trim().toUpperCase() === 'VENDOR');
           return `<div class="before-gate-card" id="ppm-before-gate-card">
             <div class="before-gate-text">
-              <div style="font-weight:800;font-size:.86rem;margin-bottom:2px">📷 Step 1: Capture "Before" Reference Photo (${esc(firstConveyorTag)})</div>
+              <div style="font-weight:800;font-size:.86rem;margin-bottom:2px">Step 1: Capture "Before" Reference Photo (${esc(firstConveyorTag)})</div>
               <div>${readyForBefore
                 ? '<b>Issued By</b> and <b>Group</b> are complete. Take the <b>Before</b> picture to unlock the full Memo Details form.'
                 : 'Please complete <b>Issued By</b> and <b>Group</b> above to capture the <b>Before</b> picture before continuing.'}</div>
             </div>
             <input type="file" accept="image/*" capture="environment" id="ppm-gate-before-input" style="display:none"/>
-            ${readyForBefore ? `<button type="button" class="btn btn-primary" id="ppm-gate-before-btn">📷 Take "Before" Photo</button>` : ''}
+            ${readyForBefore ? `<button type="button" class="btn btn-primary" id="ppm-gate-before-btn">Take "Before" Photo</button>` : ''}
           </div>`;
         })() : `
         <div class="sec" id="sec-category">
@@ -4070,78 +4092,12 @@
 
         <div class="sec" id="sec-result">
           ${isPatrolSop(r) ? buildPatrolResultSummaryHtml(r) : (() => {
-            const isChkSop = isChecklistSop(r);
             const activeLineCode = u.lineOverride || r.lineEquipment || '';
-            const spec = isChkSop ? getUnitTechSpec(activeLineCode, u.equipNo) : null;
             const activeSpec = getUnitTechSpec(activeLineCode, u.equipNo);
             const curEval = evaluateMeasuredCondition('paramCurrent', u.paramCurrent, activeSpec);
             const spdEval = evaluateMeasuredCondition('paramSpeed', u.paramSpeed, activeSpec);
             const ampOutOfRange = curEval.status === 'NG';
             const spdOutOfRange = spdEval.status === 'NG';
-
-            const me10ChecklistHtml = !isChkSop ? '' : `
-              <div class="me10-chk-box">
-                <div class="me10-chk-head">
-                  <div class="me10-chk-title">📋 Conveyor Checklist Parameters (${esc([activeLineCode, u.equipNo].filter(Boolean).join(' - ') || 'Unit ' + (state.activeUnitIdx + 1))})</div>
-                  <div style="display:flex;gap:6px;flex-wrap:wrap">
-                    <button type="button" class="btn btn-sm btn-ghost" id="me10-mark-unit-ok" style="background:#d1fae5;color:#065f46;border:1px solid #6ee7b7">✓ Mark This Unit All OK / Done</button>
-                    ${r.units.length > 1 ? `<button type="button" class="btn btn-sm btn-ghost" id="me10-mark-all-ok" style="background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc">✓ Apply All OK / Done to All ${r.units.length} Units</button>` : ''}
-                  </div>
-                </div>
-                ${spec ? `<div class="me10-spec-strip">
-                  <span style="font-weight:800;color:#0369a1">Technical Info:</span>
-                  <span class="me10-spec-pill">Motor: ${esc(spec.kw || '—')} kW</span>
-                  <span class="me10-spec-pill">Full Load Current: ${esc(spec.amp || '—')} A (±10%)</span>
-                  <span class="me10-spec-pill">Design Speed: ${esc(spec.designSpeed || '—')} m/min</span>
-                  ${spec.minSpeed && spec.minSpeed !== 'SERVO' ? `<span class="me10-spec-pill">Range (-5% / +10%): ${esc(spec.minSpeed)} – ${esc(spec.maxSpeed)} m/min</span>` : (spec.minSpeed === 'SERVO' ? `<span class="me10-spec-pill">SERVO</span>` : '')}
-                </div>` : ''}
-                <div class="grid g2" style="margin-bottom:10px">
-                  <label class="f">Tool No. (Speedo Meter / Thermometer)<input type="text" data-field="toolNo" placeholder="e.g. SM-01 / TH-02" value="${esc(r.toolNo)}"/></label>
-                  ${makeSelect('Team Leader (Specialist Conveyor)', 'data-field="teamLeader"', r.teamLeader, TECH_NAMES)}
-                </div>
-                <div class="me10-insp-grid">
-                  <div class="me10-insp-item">
-                    <div class="me10-insp-lbl">1. Drive Unit Inspection</div>
-                    <div class="me10-insp-sub">Motor (gearbox) &amp; temp, sprocket/chain/timing pulley, motor base plate, cover, bolt &amp; screw</div>
-                    <div class="me10-tog-row">
-                      <button type="button" class="me10-tog-btn ok ${u.chkDriveUnit === 'OK' ? 'active' : ''}" data-chk-field="chkDriveUnit" data-chk-val="OK">✓ OK</button>
-                      <button type="button" class="me10-tog-btn ng ${u.chkDriveUnit === 'NG' ? 'active' : ''}" data-chk-field="chkDriveUnit" data-chk-val="NG">✕ NG</button>
-                    </div>
-                  </div>
-                  <div class="me10-insp-item">
-                    <div class="me10-insp-lbl">2. Chain / TB</div>
-                    <div class="me10-insp-sub">Lubrication &amp; adjustment of chain / timing belt</div>
-                    <div class="me10-tog-row">
-                      <button type="button" class="me10-tog-btn ok ${u.chkChainTb === 'Done' ? 'active' : ''}" data-chk-field="chkChainTb" data-chk-val="Done">✓ Done</button>
-                      <button type="button" class="me10-tog-btn ng ${u.chkChainTb === 'Not Done' ? 'active' : ''}" data-chk-field="chkChainTb" data-chk-val="Not Done">✕ Not Done</button>
-                    </div>
-                  </div>
-                  <div class="me10-insp-item">
-                    <div class="me10-insp-lbl">3. Belt &amp; Conveyor Inspection</div>
-                    <div class="me10-insp-sub">Belt condition, belt alignment, side frame, remove any dirt and oil</div>
-                    <div class="me10-tog-row">
-                      <button type="button" class="me10-tog-btn ok ${u.chkBeltConv === 'OK' ? 'active' : ''}" data-chk-field="chkBeltConv" data-chk-val="OK">✓ OK</button>
-                      <button type="button" class="me10-tog-btn ng ${u.chkBeltConv === 'NG' ? 'active' : ''}" data-chk-field="chkBeltConv" data-chk-val="NG">✕ NG</button>
-                    </div>
-                  </div>
-                  <div class="me10-insp-item">
-                    <div class="me10-insp-lbl">4. Pulley / Roller Inspection</div>
-                    <div class="me10-insp-sub">Roller condition, end cap roller, roller surface (*Take temperature for tunnel roller)</div>
-                    <div class="me10-tog-row">
-                      <button type="button" class="me10-tog-btn ok ${u.chkPulleyRoller === 'OK' ? 'active' : ''}" data-chk-field="chkPulleyRoller" data-chk-val="OK">✓ OK</button>
-                      <button type="button" class="me10-tog-btn ng ${u.chkPulleyRoller === 'NG' ? 'active' : ''}" data-chk-field="chkPulleyRoller" data-chk-val="NG">✕ NG</button>
-                    </div>
-                  </div>
-                  <div class="me10-insp-item">
-                    <div class="me10-insp-lbl">5. Tunnel / Spiral Conveyor &amp; Power Curve</div>
-                    <div class="me10-insp-sub">Greasing wire rope, V-pulley bearing, GTU rail, chain track (top &amp; bottom), bearing unit &amp; guide bearing</div>
-                    <div class="me10-tog-row">
-                      <button type="button" class="me10-tog-btn ok ${u.chkTunnelSpiral === 'OK' ? 'active' : ''}" data-chk-field="chkTunnelSpiral" data-chk-val="OK">✓ OK</button>
-                      <button type="button" class="me10-tog-btn ng ${u.chkTunnelSpiral === 'NG' ? 'active' : ''}" data-chk-field="chkTunnelSpiral" data-chk-val="NG">✕ NG</button>
-                    </div>
-                  </div>
-                </div>
-              </div>`;
 
             return `
             <div class="sec-title">Result</div>
@@ -4158,8 +4114,7 @@
             ${spdOutOfRange ? `<div style="margin-top:4px;font-size:.73rem;font-weight:700;color:#dc2626">⚠ Measured Value (m/min) (${esc(u.paramSpeed)} m/min) is outside MIN–MAX speed (${esc(spdEval.rangeTxt)}) — NG.</div>` : ''}
             <div style="margin-top:10px">
               <label class="f">Detail / Status<textarea data-unit-field="resultDetail">${esc(u.resultDetail)}</textarea></label>
-            </div>
-            ${me10ChecklistHtml}`;
+            </div>`;
           })()}
         </div>
 
@@ -4188,7 +4143,7 @@
             <button type="button" class="btn btn-primary" id="ppm-submit-btn-bottom" style="background:var(--ok)">Submit ✔</button>
             <button type="button" class="btn btn-primary" id="ppm-view-btn-bottom">View Memo ➜</button>
           </div>
-        </div>`}
+        </div>`)}
       </div>
     `;
 
@@ -4325,7 +4280,7 @@
         saveRecords();
         renderInput(container);
       } catch (err) {
-        if (gateBtn) { gateBtn.textContent = '📷 Take "Before" Photo'; gateBtn.disabled = false; }
+        if (gateBtn) { gateBtn.textContent = 'Take "Before" Photo'; gateBtn.disabled = false; }
         await showModal("Camera Error", "Unable to process captured photo.", { errorMode: true });
       }
     });
@@ -4355,7 +4310,7 @@
       inputEl.style.display = 'none';
       msgEl.style.whiteSpace = 'normal';
       msgEl.innerHTML = `
-        <div class="ng-modal-unit-tag" style="background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8">📷 ${esc(r.sopNo)} — ${esc(firstConveyorTag)}</div>
+        <div class="ng-modal-unit-tag" style="background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8">${esc(r.sopNo)} — ${esc(firstConveyorTag)}</div>
         <div style="font-size:.85rem;color:#1f2937;line-height:1.5">${hasEquipTag
           ? `Please take a <b>Before</b> picture of the first conveyor/equipment (<b>${esc(firstConveyorTag)}</b>) before proceeding to the full <b>Memo Details</b> form.`
           : `Please take a <b>Before</b> picture for <b>${esc(firstConveyorTag)}</b> before proceeding to the full <b>Memo Details</b> form.`}</div>`;
@@ -4372,7 +4327,7 @@
       const camBtn = document.createElement('button');
       camBtn.type = 'button';
       camBtn.className = 'btn btn-primary';
-      camBtn.textContent = '📷 Take "Before" Picture';
+      camBtn.textContent = 'Take "Before" Picture';
       camBtn.onclick = () => {
         close();
         triggerGateBeforeCamera();
@@ -5106,49 +5061,6 @@
       });
     });
 
-    // Conveyor Checklist Parameters listeners (BHS-ME10 & BHS-ARP - ME10) — mirrored with Equipment No. List
-    container.querySelectorAll('[data-chk-field]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const fKey = btn.getAttribute('data-chk-field');
-        const fVal = btn.getAttribute('data-chk-val');
-        state.isDirty = true;
-        const nextVal = (u[fKey] === fVal) ? '' : fVal;
-        u[fKey] = nextVal;
-        const matchingCol = UNIT_LIST_COLUMNS.find(c => c.chkKey === fKey);
-        if (matchingCol) u[matchingCol.key] = nextVal;
-        syncParentSummary(r);
-        saveRecords();
-        renderInput(container);
-      });
-    });
-
-    container.querySelector('#me10-mark-unit-ok')?.addEventListener('click', () => {
-      state.isDirty = true;
-      UNIT_LIST_COLUMNS.forEach(col => {
-        u[col.key] = col.okVal;
-        u[col.chkKey] = col.okVal;
-      });
-      if (!u.condition) u.condition = 'OK';
-      if (!u.resultCat) u.resultCat = 'testedOK';
-      syncParentSummary(r);
-      saveRecords();
-      renderInput(container);
-    });
-
-    container.querySelector('#me10-mark-all-ok')?.addEventListener('click', () => {
-      state.isDirty = true;
-      r.units.forEach(unitItem => {
-        UNIT_LIST_COLUMNS.forEach(col => {
-          unitItem[col.key] = col.okVal;
-          unitItem[col.chkKey] = col.okVal;
-        });
-        if (!unitItem.condition) unitItem.condition = 'OK';
-        if (!unitItem.resultCat) unitItem.resultCat = 'testedOK';
-      });
-      syncParentSummary(r);
-      saveRecords();
-      renderInput(container);
-    });
 
     // Unit Category checkboxes (reflected to all "No." for BHS-ME3 & BHS-ME5)
     container.querySelectorAll('[data-unit-cat]').forEach(cb => {
@@ -8310,12 +8222,18 @@
     }).join('');
 
     const units = rec.units || [];
+    const getUnitMeasStatus = (uItem) => {
+      const lineCode = uItem.lineOverride || rec.lineEquipment || '';
+      const spec = getUnitTechSpec(lineCode, uItem.equipNo);
+      return evaluateChecklistMeasuredStatus(uItem, spec);
+    };
+
     const filteredUnits = units
-      .map((uItem, idx) => ({ uItem, idx }))
-      .filter(({ uItem }) => {
-        if (state.checklistFilter === 'OK') return uItem.condition === 'OK';
-        if (state.checklistFilter === 'NG') return uItem.condition === 'NG';
-        if (state.checklistFilter === 'PENDING') return !checkReq(uItem.condition);
+      .map((uItem, idx) => ({ uItem, idx, measStatus: getUnitMeasStatus(uItem) }))
+      .filter(({ measStatus }) => {
+        if (state.checklistFilter === 'OK') return measStatus === 'OK';
+        if (state.checklistFilter === 'NG') return measStatus === 'NG';
+        if (state.checklistFilter === 'PENDING') return !checkReq(measStatus);
         return true;
       });
 
@@ -8339,7 +8257,7 @@
 
     const rowsHtml = filteredUnits.length === 0
       ? `<tr><td colspan="18" style="padding:20px;color:#64748b;font-style:italic">No conveyor units match the selected filter (${esc(state.checklistFilter)}).</td></tr>`
-      : filteredUnits.map(({ uItem, idx }) => {
+      : filteredUnits.map(({ uItem, idx, measStatus }) => {
           const lineCode = uItem.lineOverride || rec.lineEquipment || '';
           const spec = getUnitTechSpec(lineCode, uItem.equipNo);
           const displayLine = spec ? spec.pdfLine : lineCode;
@@ -8355,7 +8273,8 @@
           const ampWarn = curEval.status === 'NG';
           const spdWarn = spdEval.status === 'NG';
 
-          const isNgRow = uItem.condition === 'NG'
+          const isNgRow = measStatus === 'NG'
+            || uItem.condition === 'NG'
             || ampWarn
             || spdWarn
             || uItem.chkDriveUnit === 'NG'
@@ -8381,7 +8300,7 @@
             <td class="mono-font b ${spdWarn ? 'chk-spd-warn' : ''}" title="${esc(spdEval.rangeTxt || '')}">${esc(uItem.paramSpeed || '')}</td>
             <td class="mono-font">${esc(minSpdVal || '—')}</td>
             <td class="mono-font">${esc(maxSpdVal || '—')}</td>
-            <td>${renderCondCell(uItem.condition)}</td>
+            <td title="${esc([curEval.rangeTxt, spdEval.rangeTxt].filter(Boolean).join(' | '))}">${renderCondCell(measStatus)}</td>
             <td>${renderCondCell(uItem.chkDriveUnit)}</td>
             <td>${renderDoneCell(uItem.chkChainTb)}</td>
             <td>${renderCondCell(uItem.chkBeltConv)}</td>
@@ -8391,9 +8310,10 @@
           </tr>`;
         }).join('');
 
-    const okCnt = units.filter(x => x.condition === 'OK').length;
-    const ngCnt = units.filter(x => x.condition === 'NG').length;
-    const pendCnt = units.filter(x => !checkReq(x.condition)).length;
+    const allMeasStatuses = units.map(getUnitMeasStatus);
+    const okCnt = allMeasStatuses.filter(st => st === 'OK').length;
+    const ngCnt = allMeasStatuses.filter(st => st === 'NG').length;
+    const pendCnt = allMeasStatuses.filter(st => !checkReq(st)).length;
 
     container.innerHTML = `
       <div class="chk-shell">
@@ -8596,9 +8516,75 @@
       btn.textContent = 'Exporting...';
       btn.disabled = true;
       try {
-        const canvas = await window.html2canvas(sheetEl, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
+        const exportScale = 3;
+        // Pre-render each vertical .chk-vtxt label onto a high-DPI rotated canvas dataURL
+        // because html2canvas does not support CSS writing-mode: vertical-rl + rotate(180deg)
+        const vtxtSnapshots = Array.from(sheetEl.querySelectorAll('.chk-vtxt')).map(el => {
+          const txt = (el.textContent || '').trim();
+          const cs = window.getComputedStyle(el);
+          const fontSizePx = parseFloat(cs.fontSize) || 8.8;
+          const fontFamily = cs.fontFamily || 'Arial, Helvetica, sans-serif';
+          const fontWeight = cs.fontWeight || '800';
+          const color = cs.color || '#0f172a';
+
+          const dpr = 4;
+          const measureCanvas = document.createElement('canvas');
+          const mCtx = measureCanvas.getContext('2d');
+          mCtx.font = `${fontWeight} ${fontSizePx * dpr}px ${fontFamily}`;
+          const textW = Math.ceil(mCtx.measureText(txt).width + 8 * dpr);
+          const textH = Math.ceil(fontSizePx * 1.45 * dpr);
+
+          // Rotated -90 deg (bottom-to-top, matching writing-mode:vertical-rl + rotate(180deg))
+          const c = document.createElement('canvas');
+          c.width = textH;
+          c.height = textW;
+          const ctx = c.getContext('2d');
+          ctx.translate(c.width / 2, c.height / 2);
+          ctx.rotate(-Math.PI / 2);
+          ctx.font = `${fontWeight} ${fontSizePx * dpr}px ${fontFamily}`;
+          ctx.fillStyle = color;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(txt, 0, 0);
+
+          return {
+            dataUrl: c.toDataURL('image/png'),
+            cssW: Math.round(c.width / dpr),
+            cssH: Math.round(c.height / dpr)
+          };
+        });
+
+        const canvas = await window.html2canvas(sheetEl, {
+          scale: exportScale,
+          backgroundColor: '#ffffff',
+          useCORS: true,
+          windowWidth: Math.max(sheetEl.scrollWidth + 60, 1280),
+          onclone: (clonedDoc) => {
+            const clonedSheet = clonedDoc.getElementById('ppm-checklist-sheet');
+            if (!clonedSheet) return;
+            const clonedScroll = clonedSheet.closest('.chk-scroll');
+            if (clonedScroll) {
+              clonedScroll.style.overflow = 'visible';
+              clonedScroll.style.width = 'auto';
+            }
+            clonedSheet.style.width = `${sheetEl.scrollWidth}px`;
+            const clonedVtxts = clonedSheet.querySelectorAll('.chk-vtxt');
+            clonedVtxts.forEach((vEl, i) => {
+              const snap = vtxtSnapshots[i];
+              if (!snap) return;
+              const img = clonedDoc.createElement('img');
+              img.src = snap.dataUrl;
+              img.style.width = `${snap.cssW}px`;
+              img.style.height = `${snap.cssH}px`;
+              img.style.display = 'block';
+              img.style.margin = '0 auto';
+              vEl.replaceWith(img);
+            });
+          }
+        });
+
         const link = document.createElement('a');
-        link.href = canvas.toDataURL('image/jpeg', 0.95);
+        link.href = canvas.toDataURL('image/jpeg', 0.96);
         link.download = `Checklist_${(rec.sopNo || 'BHS_ME10').replace(/[^a-zA-Z0-9_-]/g, '_')}_${(rec.reportNo || 'Draft').replace(/[^a-zA-Z0-9_-]/g, '_')}.jpg`;
         document.body.appendChild(link);
         link.click();
@@ -8667,6 +8653,24 @@
       const targetTab = b.getAttribute('data-tab');
       if (state.tab === 'input' && targetTab !== 'input' && !await wrapUnsaved()) return;
       if (state.tab === 'planning' && targetTab !== 'planning' && !await wrapPlanningUnsaved(ROOT.querySelector('#ppm-content'), 'Switch Tab')) return;
+      if (targetTab === 'input' && state.tab !== 'input') {
+        let existingBlankDraft = state.records.find(x =>
+          x.isDraft &&
+          !checkReq(x.sopNo || x.notificationNo) &&
+          !x.plannedWorkRef &&
+          !(Array.isArray(x.units) && x.units[0] && x.units[0].beforeImage)
+        );
+        if (!existingBlankDraft) {
+          existingBlankDraft = blankRecord();
+          existingBlankDraft.reportNo = getNextReportNo();
+          state.records.unshift(existingBlankDraft);
+          saveRecords();
+        }
+        state.activeId = existingBlankDraft.createdAt;
+        state.activeUnitIdx = 0;
+        state.showErrors = false;
+        state.isDirty = false;
+      }
       state.tab = targetTab;
       render();
       if (targetTab === 'input' && !navigator.onLine) notifyOfflineEntry(false);
