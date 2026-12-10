@@ -2768,6 +2768,9 @@
         const tbodyHtml = visibleRecs.map(r => {
           const units = normalizeRecord(r).units;
           const totalUnitsCount = units.length;
+          const testedOkCount = units.filter(x => x.condition === 'OK' || x.resultCat === 'testedOK').length;
+          const ngCount = units.filter(x => x.condition === 'NG').length;
+          const intervalTxt = String(r.interval || '').trim() || '—';
           const hasMultiUnits = totalUnitsCount > 1;
           const recKey = String(r.createdAt);
           const isExpanded = hasMultiUnits && state.expandedTableRecords.has(recKey);
@@ -2798,13 +2801,10 @@
               <td ${noCellAttrs}>${esc(u.equipNo || '—')}${noExtraPill}</td>
               <td>${esc(u.conveyorItem || '—')}</td>
               <td>${typeList.length ? esc(typeList.join(', ')) : '—'}</td>
-              <td class="mono-font">${esc(u.paramCurrent || '—')}</td>
-              <td class="mono-font">${esc(u.paramSpeed || '—')}</td>
-              <td>${esc(u.inspectionMethod || '—')}</td>
-              <td>${esc(u.taskPerformed || '—')}</td>
-              <td>${esc(u.beltConvMethod || '—')}</td>
-              <td>${esc(u.pulleyRollerMethod || '—')}</td>
-              <td>${esc(u.tunnelSpiralMethod || '—')}</td>
+              ${isFirst ? `<td rowspan="${rowSpan}" class="grp-merged mono-font" style="font-weight:700">${esc(intervalTxt)}</td>` : ''}
+              ${isFirst ? `<td rowspan="${rowSpan}" class="grp-merged mono-font tc" style="font-weight:800">${totalUnitsCount}</td>` : ''}
+              ${isFirst ? `<td rowspan="${rowSpan}" class="grp-merged mono-font tc" style="font-weight:800;color:${testedOkCount > 0 ? 'var(--ok)' : 'var(--text-sec)'}">${testedOkCount}</td>` : ''}
+              ${isFirst ? `<td rowspan="${rowSpan}" class="grp-merged mono-font tc" style="font-weight:800;color:${ngCount > 0 ? 'var(--crit)' : 'var(--text-sec)'}">${ngCount}</td>` : ''}
               ${isFirst ? `<td rowspan="${rowSpan}" class="grp-merged">${statusHtml}</td>` : ''}
             </tr>`;
           }).join('');
@@ -2819,7 +2819,7 @@
           </div>
         </div>`;
 
-        tContainer.innerHTML = `<div class="table-scroll"><table class="list"><thead><tr><th>Report No.</th><th>Date</th><th>Title</th><th>Line</th><th>No.</th><th>Conveyor/Item</th><th>Type</th><th>Measured Value (A)</th><th>Measured Value (m/min)</th><th>Drive Unit Inspection</th><th>Chain / TB</th><th>Belt &amp; Conveyor Inspection</th><th>Pulley / Roller Inspection</th><th>Tunnel / Spiral Conveyor &amp; Power Curve</th><th>Status</th></tr></thead><tbody>${tbodyHtml}</tbody></table></div>${pagerHtml}`;
+        tContainer.innerHTML = `<div class="table-scroll"><table class="list"><thead><tr><th>Report No.</th><th>Date</th><th>Title</th><th>Line</th><th>No.</th><th>Conveyor/Item</th><th>Type</th><th>Interval</th><th class="tc">Total Conveyor</th><th class="tc">Tested OK</th><th class="tc">NG</th><th>Status</th></tr></thead><tbody>${tbodyHtml}</tbody></table></div>${pagerHtml}`;
 
         tContainer.querySelectorAll('[data-act="open"]').forEach(btn => {
           btn.addEventListener('click', (e) => {
@@ -3011,16 +3011,21 @@
     container.querySelector('#dash-export-btn').addEventListener('click', () => {
       const filteredForExport = getFilteredDashboardRecords().sort((a, b) => Number(b.createdAt) - Number(a.createdAt));
       if (filteredForExport.length === 0) return showModal("Export Failed", "No records to export based on current filters.", { errorMode: true });
-      const csvRows = [['Report No.', 'Date', 'Title', 'Line', 'No.', 'Conveyor/Item', 'Type', 'Measured Value (A)', 'Measured Value (m/min)', 'Drive Unit Inspection', 'Chain / TB', 'Belt & Conveyor Inspection', 'Pulley / Roller Inspection', 'Tunnel / Spiral Conveyor & Power Curve', 'Status']];
+      const csvRows = [['Report No.', 'Date', 'Title', 'Line', 'No.', 'Conveyor/Item', 'Type', 'Interval', 'Total Conveyor', 'Tested OK', 'NG', 'Status']];
       filteredForExport.forEach(r => {
         const stLabel = getStatusLabel(getStatus(r));
-        normalizeRecord(r).units.forEach(u => {
+        const units = normalizeRecord(r).units;
+        const totalUnitsCount = units.length;
+        const testedOkCount = units.filter(x => x.condition === 'OK' || x.resultCat === 'testedOK').length;
+        const ngCount = units.filter(x => x.condition === 'NG').length;
+        const intervalTxt = String(r.interval || '').trim();
+        units.forEach(u => {
           const typeList = [];
           if (u.cat2) Object.keys(CATS2).forEach(k => { if (u.cat2[k]) typeList.push(CATS2[k]); });
           csvRows.push([
             `"${r.reportNo || ''}"`, `"${fmtDate(r)}"`, `"${(r.title || '').replace(/"/g, '""')}"`,
             `"${r.lineEquipment || ''}"`, `"${u.equipNo || ''}"`, `"${(u.conveyorItem || '').replace(/"/g, '""')}"`,
-            `"${typeList.join(', ')}"`, `"${u.paramCurrent || ''}"`, `"${u.paramSpeed || ''}"`, `"${u.inspectionMethod || ''}"`, `"${u.taskPerformed || ''}"`, `"${u.beltConvMethod || ''}"`, `"${u.pulleyRollerMethod || ''}"`, `"${u.tunnelSpiralMethod || ''}"`, `"${stLabel}"`
+            `"${typeList.join(', ')}"`, `"${intervalTxt}"`, `"${totalUnitsCount}"`, `"${testedOkCount}"`, `"${ngCount}"`, `"${stLabel}"`
           ]);
         });
       });
@@ -8549,14 +8554,7 @@
       return evaluateChecklistMeasuredStatus(uItem, spec);
     };
 
-    const filteredUnits = units
-      .map((uItem, idx) => ({ uItem, idx, measStatus: getUnitMeasStatus(uItem) }))
-      .filter(({ measStatus }) => {
-        if (state.checklistFilter === 'OK') return measStatus === 'OK';
-        if (state.checklistFilter === 'NG') return measStatus === 'NG';
-        if (state.checklistFilter === 'PENDING') return !checkReq(measStatus);
-        return true;
-      });
+    const filteredUnits = units.map((uItem, idx) => ({ uItem, idx, measStatus: getUnitMeasStatus(uItem) }));
 
     const shiftDisplay = (() => {
       const g = String(rec.issuedGroup || '').trim();
@@ -8577,7 +8575,7 @@
     };
 
     const rowsHtml = filteredUnits.length === 0
-      ? `<tr><td colspan="18" style="padding:20px;color:#64748b;font-style:italic">No conveyor units match the selected filter (${esc(state.checklistFilter)}).</td></tr>`
+      ? `<tr><td colspan="18" style="padding:20px;color:#64748b;font-style:italic">No conveyor units recorded for this checklist.</td></tr>`
       : filteredUnits.map(({ uItem, idx, measStatus }) => {
           const lineCode = uItem.lineOverride || rec.lineEquipment || '';
           const spec = getUnitTechSpec(lineCode, uItem.equipNo);
@@ -8631,38 +8629,24 @@
           </tr>`;
         }).join('');
 
-    const allMeasStatuses = units.map(getUnitMeasStatus);
-    const okCnt = allMeasStatuses.filter(st => st === 'OK').length;
-    const ngCnt = allMeasStatuses.filter(st => st === 'NG').length;
-    const pendCnt = allMeasStatuses.filter(st => !checkReq(st)).length;
-
     container.innerHTML = `
-      <div class="chk-shell">
-        <div class="chk-toolbar">
-          <div class="rec-select">
-            <span class="b" style="color:#0c4a6e;white-space:nowrap">Checklist Record:</span>
-            <select class="recpick" id="chk-recpick">${recOptionsHtml}</select>
-            <div class="toolbar-status-box" style="background:#ffffff;border-color:#bae6fd">
-              <span style="font-weight:700;color:#475569">Status:</span>
-              ${renderStatusChipHtml(rec, true)}
-              ${rec.isDraft ? `<span class="status-chip chip-open" style="border:1px dashed #94a3b8">Draft</span>` : ''}
-            </div>
-          </div>
-          <div class="chk-toolbar-right">
-            <div class="chk-filter-grp" role="group" aria-label="Filter checklist units">
-              <button type="button" class="chk-filter-btn ${state.checklistFilter === 'ALL' ? 'active' : ''}" data-chk-flt="ALL">All (${units.length})</button>
-              <button type="button" class="chk-filter-btn ${state.checklistFilter === 'OK' ? 'active' : ''}" data-chk-flt="OK">OK (${okCnt})</button>
-              <button type="button" class="chk-filter-btn ${state.checklistFilter === 'NG' ? 'active' : ''}" data-chk-flt="NG">NG (${ngCnt})</button>
-              <button type="button" class="chk-filter-btn ${state.checklistFilter === 'PENDING' ? 'active' : ''}" data-chk-flt="PENDING">Pending (${pendCnt})</button>
-            </div>
-            <div class="btn-row">
-              <button type="button" class="btn btn-ghost" id="chk-edit-btn">← Edit this record</button>
-              <button type="button" class="btn btn-ghost" id="chk-jpeg-btn">Save as JPEG</button>
-              <button type="button" class="btn btn-primary" id="chk-print-btn">Print / Save as PDF</button>
-            </div>
+      <div class="doc-toolbar">
+        <div class="rec-select" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span class="b" style="white-space:nowrap">Checklist Record:</span>
+          <select class="recpick" id="chk-recpick">${recOptionsHtml}</select>
+          <div class="toolbar-status-box">
+            <span style="font-weight:700;color:#475569">Status:</span>
+            ${renderStatusChipHtml(rec, true)}
+            ${rec.isDraft ? `<span class="status-chip chip-open" style="border:1px dashed #94a3b8">Draft</span>` : ''}
           </div>
         </div>
-
+        <div class="btn-row">
+          <button type="button" class="btn btn-ghost" id="chk-edit-btn">← Edit this record</button>
+          <button type="button" class="btn btn-ghost" id="chk-jpeg-btn">Save as JPEG</button>
+          <button type="button" class="btn btn-primary" id="chk-print-btn">Print / Save as PDF</button>
+        </div>
+      </div>
+      <div class="chk-shell">
         <div class="chk-scroll">
           <div class="chk-sheet" id="ppm-checklist-sheet">
             <div class="chk-doc-title">CONVEYOR LINES PREVENTIVE MAINTENANCE CHECKLIST</div>
@@ -8782,7 +8766,7 @@
 
             <div class="chk-doc-foot">
               <span>Controlled Copy - This document must not be copied or disseminated in any way. Internal Use Only</span>
-              <span class="mono-font">${esc(rec.sopNo || 'BHS-ME10')} • ${filteredUnits.length} of ${units.length} Conveyor Unit(s)</span>
+              <span class="mono-font">${esc(rec.sopNo || 'BHS-ME10')} • ${units.length} Conveyor Unit(s)</span>
             </div>
           </div>
         </div>
@@ -8792,13 +8776,6 @@
     container.querySelector('#chk-recpick')?.addEventListener('change', (e) => {
       state.checklistId = String(e.target.value);
       renderChecklist(container);
-    });
-
-    container.querySelectorAll('[data-chk-flt]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.checklistFilter = btn.getAttribute('data-chk-flt') || 'ALL';
-        renderChecklist(container);
-      });
     });
 
     container.querySelector('#chk-edit-btn')?.addEventListener('click', () => {
@@ -8936,7 +8913,7 @@
               ${state.planningUnlocked ? `<button type="button" class="tab-btn tab-btn-planning ${state.tab === 'planning' ? 'active' : ''}" data-tab="planning"><span class="plan-live-dot"></span>Planning Mode</button>` : ''}
               <button type="button" class="tab-btn ${state.tab === 'input' ? 'active' : ''}" data-tab="input">Memo Details</button>
               <button type="button" class="tab-btn ${state.tab === 'document' ? 'active' : ''}" data-tab="document">Memo View</button>
-              <button type="button" class="tab-btn ${state.tab === 'checklist' ? 'active' : ''}" data-tab="checklist">Check List</button>
+              <button type="button" class="tab-btn ${state.tab === 'checklist' ? 'active' : ''}" data-tab="checklist">Checklist</button>
             </div>
           </div>
         </div>
