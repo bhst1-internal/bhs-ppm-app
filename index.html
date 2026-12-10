@@ -200,6 +200,17 @@
   #ppm-root .unit-hdr-btn .uh-caret{font-size:.55rem;opacity:.75;flex-shrink:0}
   #ppm-root .unit-pills{display:flex;flex-direction:column;gap:5px;max-height:290px;min-width:1040px;overflow-y:auto;padding:6px;background:#ffffff}
   #ppm-root .unit-pill{display:grid;grid-template-columns:minmax(90px,1.05fr) 98px 112px repeat(5,minmax(108px,1.15fr)) 88px 24px;align-items:center;gap:6px;width:100%;padding:6px 8px;border-radius:7px;border:1px solid #e2e8f0;background:#f8fafc;color:var(--ink);font-size:.74rem;font-weight:700;cursor:pointer;transition:all .15s;text-align:left}
+  /* BHS-ME3 & BHS-ARP - ME3 Equipment No. List (Exact index.html Format) */
+  #ppm-root .unit-list-box.me3-style{overflow:hidden}
+  #ppm-root .unit-list-box.me3-style .unit-list-header{grid-template-columns:minmax(96px,1.15fr) minmax(125px,1.4fr) minmax(140px,1.55fr) 92px 24px;min-width:0;font-size:.67rem;font-weight:400;letter-spacing:.04em}
+  #ppm-root .unit-list-box.me3-style .unit-hdr-btn{font-size:.67rem;font-weight:400;letter-spacing:.04em;justify-content:flex-start;width:auto;text-align:left}
+  #ppm-root .unit-list-box.me3-style .unit-hdr-btn.center{justify-content:center;width:100%}
+  #ppm-root .unit-list-box.me3-style .unit-hdr-btn span:first-child{white-space:nowrap}
+  #ppm-root .unit-list-box.me3-style .unit-pills{min-width:0}
+  #ppm-root .unit-list-box.me3-style .unit-pill{grid-template-columns:minmax(96px,1.15fr) minmax(125px,1.4fr) minmax(140px,1.55fr) 92px 24px}
+  #ppm-root .unit-list-box.me3-style .unit-pill:not(.cond-ok):not(.cond-ng):hover{background:#f1f5f9;border-color:#cbd5e1}
+  #ppm-root .unit-list-box.me3-style .unit-pill.cond-ok{background:#ecfdf5;border-color:#6ee7b7}
+  #ppm-root .unit-list-box.me3-style .unit-pill.cond-ok:hover{background:#d1fae5;border-color:#34d399}
   #ppm-root .unit-meas-inp{width:100%;min-width:0;min-height:29px!important;padding:4px 6px!important;font-size:.73rem!important;font-weight:700;text-align:center;border:1px solid #cbd5e1;border-radius:6px;background:#ffffff;color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;transition:border-color .14s,background .14s,color .14s}
   #ppm-root .unit-meas-inp:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(37,99,235,.15)}
   #ppm-root .unit-meas-inp.meas-ok{background:#ecfdf5;border-color:#6ee7b7;color:#065f46;font-weight:800}
@@ -658,6 +669,7 @@
     #ppm-root .planned-work-banner{flex:1 1 auto;width:100%;max-width:100%}
     #ppm-root .unit-bar-wrap{padding:8px 8px;min-width:0;max-width:100%}
     #ppm-root .unit-list-header,#ppm-root .unit-pill{grid-template-columns:72px 86px 96px repeat(5,minmax(102px,1fr)) 74px 20px;min-width:940px;gap:4px;padding:6px 5px}
+    #ppm-root .unit-list-box.me3-style .unit-list-header,#ppm-root .unit-list-box.me3-style .unit-pill{grid-template-columns:56px minmax(0,1fr) minmax(0,1fr) 72px 20px;min-width:0;gap:4px;padding:6px 5px}
     #ppm-root .unit-list-header,#ppm-root .unit-hdr-btn{font-size:.6rem;letter-spacing:.02em}
     #ppm-root .unit-hdr-btn{padding:2px 3px}
     #ppm-root .unit-row-dd-btn{padding:4px 5px;font-size:.68rem}
@@ -1213,15 +1225,24 @@
 
   function getStatus(r) {
     const units = normalizeRecord(r).units;
+    const me3Mode = isMe3TableSop(r);
     const allUnitsComplete = units.every(u =>
-      UNIT_LIST_COLUMNS.every(col => parseMultiList(u[col.key]).length > 0) &&
-      UNIT_MEASURED_COLUMNS.every(mc => isValidMeasuredDecimal(u[mc.key], mc.minIntDigits, mc.maxIntDigits, mc.decDigits)) &&
-      (checkReq(u.condition) || checkReq(u.resultCat))
+      me3Mode
+        ? (parseMultiList(u.inspectionMethod).length > 0 &&
+           parseMultiList(u.taskPerformed).length > 0 &&
+           (checkReq(u.condition) || checkReq(u.resultCat)))
+        : (UNIT_LIST_COLUMNS.every(col => parseMultiList(u[col.key]).length > 0) &&
+           UNIT_MEASURED_COLUMNS.every(mc => isValidMeasuredDecimal(u[mc.key], mc.minIntDigits, mc.maxIntDigits, mc.decDigits)) &&
+           (checkReq(u.condition) || checkReq(u.resultCat)))
     );
     const anyUnitProgress = units.some(u =>
-      UNIT_LIST_COLUMNS.some(col => parseMultiList(u[col.key]).length > 0) ||
-      UNIT_MEASURED_COLUMNS.some(mc => checkReq(u[mc.key])) ||
-      checkReq(u.condition) || checkReq(u.resultCat) || checkReq(u.afterImage)
+      me3Mode
+        ? (parseMultiList(u.inspectionMethod).length > 0 ||
+           parseMultiList(u.taskPerformed).length > 0 ||
+           checkReq(u.condition) || checkReq(u.resultCat) || checkReq(u.afterImage))
+        : (UNIT_LIST_COLUMNS.some(col => parseMultiList(u[col.key]).length > 0) ||
+           UNIT_MEASURED_COLUMNS.some(mc => checkReq(u[mc.key])) ||
+           checkReq(u.condition) || checkReq(u.resultCat) || checkReq(u.afterImage))
     );
     const doneValid = parseMultiList(r.doneByName).length > 0;
     const checkValid = (r.checkByName || '').trim().length >= 3;
@@ -1237,16 +1258,22 @@
 
   function getPendingItems(r) {
     const units = normalizeRecord(r).units;
+    const me3Mode = isMe3TableSop(r);
     const pending = [];
     const multi = units.length > 1;
     units.forEach((u, idx) => {
       const miss = [];
-      UNIT_LIST_COLUMNS.forEach(col => {
-        if (parseMultiList(u[col.key]).length === 0) miss.push(col.label);
-      });
-      UNIT_MEASURED_COLUMNS.forEach(mc => {
-        if (!isValidMeasuredDecimal(u[mc.key], mc.minIntDigits, mc.maxIntDigits, mc.decDigits)) miss.push(`${mc.label} (${mc.placeholder})`);
-      });
+      if (me3Mode) {
+        if (parseMultiList(u.inspectionMethod).length === 0) miss.push('Inspection Method');
+        if (parseMultiList(u.taskPerformed).length === 0) miss.push('Task Performed');
+      } else {
+        UNIT_LIST_COLUMNS.forEach(col => {
+          if (parseMultiList(u[col.key]).length === 0) miss.push(col.label);
+        });
+        UNIT_MEASURED_COLUMNS.forEach(mc => {
+          if (!isValidMeasuredDecimal(u[mc.key], mc.minIntDigits, mc.maxIntDigits, mc.decDigits)) miss.push(`${mc.label} (${mc.placeholder})`);
+        });
+      }
       if (!checkReq(u.condition) && !checkReq(u.resultCat)) miss.push('Condition (OK/NG)');
       if (miss.length > 0) {
         const label = u.equipNo ? `${u.equipNo}` : `Unit ${idx + 1}`;
@@ -3148,7 +3175,13 @@
   }
 
   // ==================== MEMO DETAILS TAB ====================
-  function isUnitComplete(u) {
+  function isUnitComplete(u, r) {
+    if (r && isMe3TableSop(r)) {
+      return checkReq(u.equipNo) &&
+             parseMultiList(u.inspectionMethod).length > 0 &&
+             parseMultiList(u.taskPerformed).length > 0 &&
+             checkReq(u.condition);
+    }
     return checkReq(u.equipNo) &&
            UNIT_LIST_COLUMNS.every(col => parseMultiList(u[col.key]).length > 0) &&
            UNIT_MEASURED_COLUMNS.every(mc => isValidMeasuredDecimal(u[mc.key], mc.minIntDigits, mc.maxIntDigits, mc.decDigits)) &&
@@ -3344,6 +3377,11 @@
     return { lineEquipment: rawLine, equipNo: '', conveyorItem: '', units: [] };
   }
 
+  function isMe3TableSop(r) {
+    const sopCode = String((r && (r.sopNo || r.notificationNo)) || '').trim().toUpperCase().replace(/\s*-\s*/g, '-');
+    return sopCode === 'BHS-ME3' || sopCode === 'BHS-ARP-ME3';
+  }
+
   function isPatrolSop(r) {
     const sopCode = String((r && (r.sopNo || r.notificationNo)) || '').trim().toUpperCase().replace(/\s*-\s*/g, '-');
     return sopCode === 'BHS-ME3' || sopCode === 'BHS-ME5' || sopCode === 'BHS-ARP-ME3';
@@ -3533,6 +3571,10 @@
         <div class="patrol-res-meta">
           <div class="patrol-res-meta-item"><span class="patrol-res-meta-lbl">Line / Scope:</span><span class="patrol-res-meta-val">${esc(rangeTxt)}</span></div>
           <div class="patrol-res-meta-item"><span class="patrol-res-meta-lbl">Category:</span><span class="patrol-res-meta-val">${esc(cats.join(', ') || '—')}</span></div>
+          ${isMe3TableSop(r) ? `
+          <div class="patrol-res-meta-item"><span class="patrol-res-meta-lbl">Inspection Method:</span><span class="patrol-res-meta-val">${esc(methods.join(', ') || '—')}</span></div>
+          <div class="patrol-res-meta-item"><span class="patrol-res-meta-lbl">Task Performed:</span><span class="patrol-res-meta-val">${esc(tasks.join(', ') || '—')}</span></div>
+          ` : `
           <div class="patrol-res-meta-item"><span class="patrol-res-meta-lbl">Drive Unit Inspection:</span><span class="patrol-res-meta-val">${esc(methods.join(', ') || '—')}</span></div>
           <div class="patrol-res-meta-item"><span class="patrol-res-meta-lbl">Chain / TB:</span><span class="patrol-res-meta-val">${esc(tasks.join(', ') || '—')}</span></div>
           <div class="patrol-res-meta-item"><span class="patrol-res-meta-lbl">Belt &amp; Conveyor Inspection:</span><span class="patrol-res-meta-val">${esc(beltMethods.join(', ') || '—')}</span></div>
@@ -3540,6 +3582,7 @@
           <div class="patrol-res-meta-item" style="grid-column:1/-1"><span class="patrol-res-meta-lbl">Tunnel / Spiral Conveyor &amp; Power Curve:</span><span class="patrol-res-meta-val">${esc(tunnelMethods.join(', ') || '—')}</span></div>
           <div class="patrol-res-meta-item"><span class="patrol-res-meta-lbl">Measured Value (A):</span><span class="patrol-res-meta-val">${esc(measCurrents.join(', ') || '—')}</span></div>
           <div class="patrol-res-meta-item"><span class="patrol-res-meta-lbl">Measured Value (m/min):</span><span class="patrol-res-meta-val">${esc(measSpeeds.join(', ') || '—')}</span></div>
+          `}
           <div class="patrol-res-meta-item" style="grid-column:1/-1"><span class="patrol-res-meta-lbl">Reference Photos:</span><span class="patrol-res-meta-val">${esc(photoSummary)}</span></div>
         </div>
         ${statusBannerHtml}
@@ -3748,21 +3791,31 @@
     if (!ig || (ig.toUpperCase().startsWith('VENDOR') && ig.trim().toUpperCase() === 'VENDOR')) {
       container.querySelectorAll('[data-calc-group="issuedGroup"]').forEach(el => el.classList.add('err-highlight'));
     }
+    const me3Mode = isMe3TableSop(r);
     r.units.forEach((unitItem, idx) => {
       if (!checkReq(unitItem.equipNo)) {
         container.querySelector(`[data-inline-no="${idx}"]`)?.classList.add('err-highlight');
         container.querySelector(`[data-unit-tab="${idx}"]`)?.classList.add('err-highlight');
       }
-      UNIT_LIST_COLUMNS.forEach(col => {
-        if (parseMultiList(unitItem[col.key]).length === 0) {
-          container.querySelector(`[data-unit-status="${col.key}"][data-unit-idx="${idx}"]`)?.classList.add('err-highlight');
+      if (me3Mode) {
+        if (parseMultiList(unitItem.inspectionMethod).length === 0) {
+          container.querySelector(`[data-unit-dd="inspectionMethod"][data-unit-idx="${idx}"]`)?.classList.add('err-highlight');
         }
-      });
-      UNIT_MEASURED_COLUMNS.forEach(mc => {
-        if (!isValidMeasuredDecimal(unitItem[mc.key], mc.minIntDigits, mc.maxIntDigits, mc.decDigits)) {
-          container.querySelector(`[data-unit-meas="${mc.key}"][data-unit-idx="${idx}"]`)?.classList.add('err-highlight');
+        if (parseMultiList(unitItem.taskPerformed).length === 0) {
+          container.querySelector(`[data-unit-dd="taskPerformed"][data-unit-idx="${idx}"]`)?.classList.add('err-highlight');
         }
-      });
+      } else {
+        UNIT_LIST_COLUMNS.forEach(col => {
+          if (parseMultiList(unitItem[col.key]).length === 0) {
+            container.querySelector(`[data-unit-status="${col.key}"][data-unit-idx="${idx}"]`)?.classList.add('err-highlight');
+          }
+        });
+        UNIT_MEASURED_COLUMNS.forEach(mc => {
+          if (!isValidMeasuredDecimal(unitItem[mc.key], mc.minIntDigits, mc.maxIntDigits, mc.decDigits)) {
+            container.querySelector(`[data-unit-meas="${mc.key}"][data-unit-idx="${idx}"]`)?.classList.add('err-highlight');
+          }
+        });
+      }
       if (!checkReq(unitItem.condition)) {
         container.querySelector(`[data-unit-cond-grp="${idx}"]`)?.classList.add('err-highlight');
       }
@@ -3782,11 +3835,20 @@
 
     r.units.forEach((unitItem, idx) => {
       if (unitItem.condition === 'NG') {
-        UNIT_LIST_COLUMNS.forEach(col => {
-          if (parseMultiList(unitItem[col.key]).length === 0) {
-            container.querySelector(`[data-ng-rem-dd="${col.key}"][data-ng-idx="${idx}"] .dd-btn`)?.classList.add('err-highlight');
+        if (me3Mode) {
+          if (parseMultiList(unitItem.inspectionMethod).length === 0) {
+            container.querySelector(`[data-ng-rem-dd="inspectionMethod"][data-ng-idx="${idx}"] .dd-btn`)?.classList.add('err-highlight');
           }
-        });
+          if (parseMultiList(unitItem.taskPerformed).length === 0) {
+            container.querySelector(`[data-ng-rem-dd="taskPerformed"][data-ng-idx="${idx}"] .dd-btn`)?.classList.add('err-highlight');
+          }
+        } else {
+          UNIT_LIST_COLUMNS.forEach(col => {
+            if (parseMultiList(unitItem[col.key]).length === 0) {
+              container.querySelector(`[data-ng-rem-dd="${col.key}"][data-ng-idx="${idx}"] .dd-btn`)?.classList.add('err-highlight');
+            }
+          });
+        }
         if ((unitItem.reasonDetail || '').trim().split(/\s+/).filter(Boolean).length < 2) {
           container.querySelector(`[data-ng-rem-detail="${idx}"]`)?.classList.add('err-highlight');
         }
@@ -3877,12 +3939,45 @@
       .map((unitItem, idx) => ({ unit: unitItem, idx }))
       .filter(x => x.unit.condition === 'NG');
 
+    const isMe3Table = isMe3TableSop(r);
+
     const remarksSectionHtml = ngUnitsList.length === 0 ? '' : `
         <div class="sec" id="sec-remarks">
           <div class="sec-title">Remarks${ngUnitsList.length > 1 ? ` (${ngUnitsList.length} NG Conveyors)` : ''}</div>
           ${ngUnitsList.map(({ unit: ngU, idx: ngIdx }) => {
             const ngUnitTitle = [r.lineEquipment, ngU.equipNo].filter(Boolean).join(' - ') || ('Unit ' + (ngIdx + 1));
             const ngUnitFull = ngU.conveyorItem ? `${ngUnitTitle} — ${ngU.conveyorItem}` : ngUnitTitle;
+            if (isMe3Table) {
+              const ngInsp = parseMultiList(ngU.inspectionMethod);
+              const ngTasks = parseMultiList(ngU.taskPerformed);
+              const ngInspLabel = ngInsp.length === 0 ? 'Select method(s)...' : ngInsp.join(', ');
+              const ngTaskLabel = ngTasks.length === 0 ? 'Select task(s)...' : ngTasks.join(', ');
+              return `<div class="ng-rem-card" data-ng-rem-card="${ngIdx}">
+                <div class="ng-rem-card-head">
+                  <span class="ng-rem-badge">⚠ NG Conveyor: ${esc(ngUnitFull)}</span>
+                  <span style="font-size:.69rem;font-weight:600;color:#64748b">Row #${ngIdx + 1}</span>
+                </div>
+                <div class="grid g2" style="margin-bottom:10px">
+                  <label class="f">Inspection Method (Multiple Selection)
+                    <div class="dd-wrapper" data-ng-rem-dd="inspectionMethod" data-ng-idx="${ngIdx}">
+                      <button type="button" class="dd-btn"><span>${esc(ngInspLabel)}</span></button>
+                      <div class="dd-menu">
+                        ${INSPECTION_METHODS.map(m => `<label class="chk"><input type="checkbox" value="${esc(m)}" ${ngInsp.includes(m) ? 'checked' : ''}/> <span>${esc(m)}</span></label>`).join('')}
+                      </div>
+                    </div>
+                  </label>
+                  <label class="f">Task Performed (Multiple Selection)
+                    <div class="dd-wrapper" data-ng-rem-dd="taskPerformed" data-ng-idx="${ngIdx}">
+                      <button type="button" class="dd-btn"><span>${esc(ngTaskLabel)}</span></button>
+                      <div class="dd-menu">
+                        ${TASKS_PERFORMED.map(t => `<label class="chk"><input type="checkbox" value="${esc(t)}" ${ngTasks.includes(t) ? 'checked' : ''}/> <span>${esc(t)}</span></label>`).join('')}
+                      </div>
+                    </div>
+                  </label>
+                </div>
+                <label class="f">Describe the details<textarea data-ng-rem-detail="${ngIdx}">${esc(ngU.reasonDetail)}</textarea></label>
+              </div>`;
+            }
             return `<div class="ng-rem-card" data-ng-rem-card="${ngIdx}">
               <div class="ng-rem-card-head">
                 <span class="ng-rem-badge">⚠ NG Conveyor: ${esc(ngUnitFull)}</span>
@@ -3917,12 +4012,37 @@
 
     const unitPillsHtml = r.units.map((item, idx) => {
       const isAct = idx === state.activeUnitIdx;
-      const done = isUnitComplete(item);
+      const done = isUnitComplete(item, r);
       const icon = isAct ? '●' : (done ? '✓' : '○');
       const hasNo = checkReq(item.equipNo);
       const noColHtml = hasNo
         ? `<div class="unit-col-no"><span class="unit-pill-no">${icon} ${esc(item.equipNo)}</span>${item.conveyorItem ? `<span class="unit-pill-desc" title="${esc(item.conveyorItem)}">${esc(item.conveyorItem)}</span>` : ''}</div>`
         : `<div class="unit-col-no"><input type="text" class="unit-inline-no-inp" data-inline-no="${idx}" value="${esc(item.equipNo)}" list="dl-equip-no" autocomplete="off" placeholder="${isArpSop ? 'e.g. CHB01' : 'e.g. 01'}"/></div>`;
+
+      if (isMe3Table) {
+        const inspList = parseMultiList(item.inspectionMethod);
+        const taskList = parseMultiList(item.taskPerformed);
+        const inspTxt = inspList.length ? inspList.join(', ') : 'Select...';
+        const taskTxt = taskList.length ? taskList.join(', ') : 'Select...';
+        const condCls = item.condition === 'OK' ? 'cond-ok' : (item.condition === 'NG' ? 'cond-ng' : '');
+        return `<div class="unit-pill ${isAct ? 'active' : ''} ${condCls}" data-unit-tab="${idx}">
+          ${noColHtml}
+          <button type="button" class="unit-row-dd-btn ${inspList.length ? '' : 'empty'}" data-unit-dd="inspectionMethod" data-unit-idx="${idx}" title="${esc(inspList.length ? inspList.join(', ') : 'Select Inspection Method')}">
+            <span class="unit-row-dd-txt">${esc(inspTxt)}</span>
+            <span class="unit-row-dd-caret">▼</span>
+          </button>
+          <button type="button" class="unit-row-dd-btn ${taskList.length ? '' : 'empty'}" data-unit-dd="taskPerformed" data-unit-idx="${idx}" title="${esc(taskList.length ? taskList.join(', ') : 'Select Task Performed')}">
+            <span class="unit-row-dd-txt">${esc(taskTxt)}</span>
+            <span class="unit-row-dd-caret">▼</span>
+          </button>
+          <div class="unit-cond-grp" data-unit-cond-grp="${idx}" role="group" aria-label="Condition">
+            <button type="button" class="unit-cond-btn ok ${item.condition === 'OK' ? 'active' : ''}" data-unit-cond-idx="${idx}" data-cond-val="OK">OK</button>
+            <button type="button" class="unit-cond-btn ng ${item.condition === 'NG' ? 'active' : ''}" data-unit-cond-idx="${idx}" data-cond-val="NG">NG</button>
+          </div>
+          ${(r.units.length > 1 && !(!r.isDraft && idx === 0 && item.beforeImage)) ? `<button type="button" class="u-rm" data-unit-rm="${idx}" title="Remove row">×</button>` : '<span></span>'}
+        </div>`;
+      }
+
       const condCls = item.condition === 'NG' ? 'cond-ng' : '';
       const rowLineCode = item.lineOverride || r.lineEquipment || '';
       const rowSpec = getUnitTechSpec(rowLineCode, item.equipNo);
@@ -4042,12 +4162,18 @@
               <div class="unit-bar-title">Equipment No. List <strong class="unit-bar-count">(${r.units.length} Unit${r.units.length === 1 ? '' : 's'})</strong></div>
             </div>
             <datalist id="dl-equip-no">${noOptions.map(n => `<option value="${esc(n)}">${esc(lineEquipMap && lineEquipMap[n] ? `${n} — ${lineEquipMap[n]}` : n)}</option>`).join('')}${currentLine ? '<option value="OTHERS">OTHERS</option>' : ''}</datalist>
-            <div class="unit-list-box">
+            <div class="unit-list-box ${isMe3Table ? 'me3-style' : ''}">
               <div class="unit-list-header">
                 <div>No.</div>
+                ${isMe3Table ? `
+                <button type="button" class="unit-hdr-btn" data-unit-hdr-dd="inspectionMethod" title="Click to pre-select Inspection Method for all No."><span>Inspection Method</span><span class="uh-caret">▾</span></button>
+                <button type="button" class="unit-hdr-btn" data-unit-hdr-dd="taskPerformed" title="Click to pre-select Task Performed for all No."><span>Task Performed</span><span class="uh-caret">▾</span></button>
+                <button type="button" class="unit-hdr-btn center" data-unit-hdr-cond="1" title="Click to select Condition (OK / NG) for all No."><span>Condition</span><span class="uh-caret">▾</span></button>
+                ` : `
                 ${UNIT_MEASURED_COLUMNS.map(mc => `<div class="unit-hdr-lbl" title="${esc(mc.label)} (${esc(mc.formatHint)})">${esc(mc.label)}</div>`).join('')}
                 ${UNIT_LIST_COLUMNS.map(col => `<div class="unit-hdr-lbl" title="${esc(col.label)}">${esc(col.label)}</div>`).join('')}
                 <button type="button" class="unit-hdr-btn center" data-unit-hdr-cond="1" title="Click to select Condition (OK / NG) or Clear All for all No."><span>Condition</span><span class="uh-caret">▾</span></button>
+                `}
                 <div></div>
               </div>
               <div class="unit-pills">${unitPillsHtml}</div>
@@ -4338,7 +4464,22 @@
         state.isDirty = true;
         r[key] = newVal;
         if (key === 'sopNo') {
+          const wasMe3 = isMe3TableSop(r);
           r.notificationNo = newVal;
+          const nowMe3 = isMe3TableSop(r);
+          if (wasMe3 !== nowMe3) {
+            r.units.forEach(unitItem => {
+              if (nowMe3) {
+                if (OK_NG_OPTIONS.includes(unitItem.inspectionMethod)) unitItem.inspectionMethod = '';
+                if (DONE_NOT_DONE_OPTIONS.includes(unitItem.taskPerformed)) unitItem.taskPerformed = '';
+              } else {
+                const imVals = parseMultiList(unitItem.inspectionMethod);
+                if (imVals.some(v => INSPECTION_METHODS.includes(v))) unitItem.inspectionMethod = unitItem.condition === 'OK' ? 'OK' : '';
+                const tpVals = parseMultiList(unitItem.taskPerformed);
+                if (tpVals.some(v => TASKS_PERFORMED.includes(v))) unitItem.taskPerformed = unitItem.condition === 'OK' ? 'Done' : '';
+              }
+            });
+          }
           const matchedSop = sopOptionsList.find(o => o.code === newVal);
           if (matchedSop) {
             if (!checkReq(r.maintenanceType)) r.maintenanceType = 'Preventive';
@@ -4510,7 +4651,7 @@
       const pillNo = container.querySelector(`[data-unit-tab="${idx}"] .unit-pill-no`);
       if (pillNo && checkReq(unitItem.equipNo)) {
         const isAct = idx === state.activeUnitIdx;
-        const icon = isAct ? '●' : (isUnitComplete(unitItem) ? '✓' : '○');
+        const icon = isAct ? '●' : (isUnitComplete(unitItem, r) ? '✓' : '○');
         pillNo.textContent = `${icon} ${unitItem.equipNo}`;
       }
     };
@@ -4542,9 +4683,9 @@
 
       const allOk = r.units.length > 0 && r.units.every(x => x.condition === 'OK');
       const allNg = r.units.length > 0 && r.units.every(x => x.condition === 'NG');
-      const anySet = r.units.some(x =>
-        checkReq(x.condition) || UNIT_LIST_COLUMNS.some(col => checkReq(x[col.key]) || checkReq(x[col.chkKey]))
-      );
+      const anySet = isMe3Table
+        ? r.units.some(x => checkReq(x.condition))
+        : r.units.some(x => checkReq(x.condition) || UNIT_LIST_COLUMNS.some(col => checkReq(x[col.key]) || checkReq(x[col.chkKey])));
 
       pop.innerHTML = `
         <div class="urp-head">
@@ -4565,7 +4706,7 @@
           const condVal = optBtn.getAttribute('data-bulk-cond');
           closeUnitRowPopover();
           if (condVal === 'NG') {
-            const initNgCols = UNIT_LIST_COLUMNS
+            const initNgCols = isMe3Table ? [] : UNIT_LIST_COLUMNS
               .filter(col => String(u[col.key] || '').trim() === col.ngVal)
               .map(col => col.key);
             const ngRes = await openNgRemarksModal(
@@ -4585,15 +4726,22 @@
               else if (unitItem.resultCat === 'testedOK') unitItem.resultCat = '';
               unitItem.reasonDetail = ngRes.remarks;
               unitItem.acmIssued = Boolean(ngRes.acmIssued);
-              UNIT_LIST_COLUMNS.forEach(col => {
-                if (ngSet.has(col.key)) {
-                  unitItem[col.key] = col.ngVal;
-                  unitItem[col.chkKey] = col.ngVal;
-                } else if (unitItem[col.key] === col.ngVal || !checkReq(unitItem[col.key])) {
-                  unitItem[col.key] = col.okVal;
-                  unitItem[col.chkKey] = col.okVal;
-                }
-              });
+              if (isMe3Table) {
+                const tList = parseMultiList(unitItem.taskPerformed);
+                if (ngRes.acmIssued && !tList.includes('ACM Issued')) tList.push('ACM Issued');
+                else if (!ngRes.acmIssued && tList.includes('ACM Issued')) tList.splice(tList.indexOf('ACM Issued'), 1);
+                unitItem.taskPerformed = tList.join(', ');
+              } else {
+                UNIT_LIST_COLUMNS.forEach(col => {
+                  if (ngSet.has(col.key)) {
+                    unitItem[col.key] = col.ngVal;
+                    unitItem[col.chkKey] = col.ngVal;
+                  } else if (unitItem[col.key] === col.ngVal || !checkReq(unitItem[col.key])) {
+                    unitItem[col.key] = col.okVal;
+                    unitItem[col.chkKey] = col.okVal;
+                  }
+                });
+              }
             });
             syncParentSummary(r);
             saveRecords();
@@ -4608,21 +4756,29 @@
               unitItem.resultCat = 'testedOK';
               unitItem.reasonDetail = '';
               unitItem.acmIssued = false;
-              UNIT_LIST_COLUMNS.forEach(col => {
-                if (unitItem[col.key] === col.ngVal || !checkReq(unitItem[col.key])) {
-                  unitItem[col.key] = col.okVal;
-                  unitItem[col.chkKey] = col.okVal;
-                }
-              });
+              if (isMe3Table) {
+                unitItem.taskPerformed = parseMultiList(unitItem.taskPerformed)
+                  .filter(t => t !== 'ACM Issued')
+                  .join(', ');
+              } else {
+                UNIT_LIST_COLUMNS.forEach(col => {
+                  if (unitItem[col.key] === col.ngVal || !checkReq(unitItem[col.key])) {
+                    unitItem[col.key] = col.okVal;
+                    unitItem[col.chkKey] = col.okVal;
+                  }
+                });
+              }
             } else if (condVal === '') {
-              // Clear All: reset Condition & all 5 inspection status cells, while keeping Measured Value (A) & Measured Value (m/min)
               unitItem.reasonDetail = '';
               unitItem.acmIssued = false;
               unitItem.resultCat = '';
-              UNIT_LIST_COLUMNS.forEach(col => {
-                unitItem[col.key] = '';
-                unitItem[col.chkKey] = '';
-              });
+              if (!isMe3Table) {
+                // Clear All: reset Condition & all 5 inspection status cells, while keeping Measured Value (A) & Measured Value (m/min)
+                UNIT_LIST_COLUMNS.forEach(col => {
+                  unitItem[col.key] = '';
+                  unitItem[col.chkKey] = '';
+                });
+              }
             }
           });
 
@@ -4633,9 +4789,157 @@
       });
     });
 
+    // Header "Inspection Method" & "Task Performed" Pre-Select Popups (BHS-ME3 & BHS-ARP - ME3)
+    container.querySelectorAll('[data-unit-hdr-dd]').forEach(hdrBtn => {
+      hdrBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        const fieldKey = hdrBtn.getAttribute('data-unit-hdr-dd');
+        const pop = getOrCreateUnitListPopover();
+        if (pop.classList.contains('open') && pop.dataset.hdrMode === fieldKey) {
+          closeUnitRowPopover();
+          return;
+        }
+        pop.dataset.unitIdx = '';
+        pop.dataset.fieldKey = '';
+        pop.dataset.hdrMode = fieldKey;
+
+        const opts = fieldKey === 'inspectionMethod' ? INSPECTION_METHODS : TASKS_PERFORMED;
+        const titleText = fieldKey === 'inspectionMethod' ? 'Inspection Method' : 'Task Performed';
+        const commonSelected = opts.filter(opt =>
+          r.units.length > 0 && r.units.every(unitItem => parseMultiList(unitItem[fieldKey]).includes(opt))
+        );
+
+        pop.innerHTML = `
+          <div class="urp-head">
+            <span>Pre-Select ${esc(titleText)}</span>
+            <button type="button" class="urp-close" id="urp-close-btn">✕</button>
+          </div>
+          <div class="urp-sub">Applies to all ${r.units.length} No. (individual rows remain editable):</div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            ${opts.map(opt => `<label class="chk"><input type="checkbox" name="urp-hdr-chk" value="${esc(opt)}" ${commonSelected.includes(opt) ? 'checked' : ''}/> <span>${esc(opt)}</span></label>`).join('')}
+          </div>
+          <div class="urp-bulk-actions">
+            <button type="button" class="urp-mini-btn" id="urp-hdr-all">Select All</button>
+            <button type="button" class="urp-mini-btn" id="urp-hdr-clear">Clear All</button>
+          </div>`;
+
+        positionUnitListPopover(pop, hdrBtn);
+        pop.querySelector('#urp-close-btn')?.addEventListener('click', closeUnitRowPopover);
+
+        const applyBulkMulti = () => {
+          state.isDirty = true;
+          const nextSel = Array.from(pop.querySelectorAll('input[name="urp-hdr-chk"]:checked')).map(c => c.value);
+          const joinedVal = nextSel.join(', ');
+
+          r.units.forEach((unitItem, idx) => {
+            unitItem[fieldKey] = joinedVal;
+            const rowBtn = container.querySelector(`[data-unit-dd="${fieldKey}"][data-unit-idx="${idx}"]`);
+            if (rowBtn) {
+              const txtSpan = rowBtn.querySelector('.unit-row-dd-txt');
+              if (txtSpan) txtSpan.textContent = nextSel.length ? joinedVal : 'Select...';
+              rowBtn.classList.toggle('empty', nextSel.length === 0);
+              rowBtn.title = nextSel.length ? joinedVal : `Select ${titleText}`;
+            }
+            refreshRowIcon(unitItem, idx);
+          });
+
+          container.querySelectorAll(`[data-ng-rem-dd="${fieldKey}"]`).forEach(remWrap => {
+            const rSpan = remWrap.querySelector('.dd-btn span');
+            if (rSpan) rSpan.textContent = nextSel.length ? joinedVal : (fieldKey === 'inspectionMethod' ? 'Select method(s)...' : 'Select task(s)...');
+            remWrap.querySelectorAll('input[type="checkbox"]').forEach(rcb => {
+              rcb.checked = nextSel.includes(rcb.value);
+            });
+          });
+
+          syncParentSummary(r);
+          saveRecords();
+          const resSec = container.querySelector('#sec-result');
+          if (resSec) resSec.innerHTML = buildPatrolResultSummaryHtml(r);
+          refreshToolbarStatus(container, r);
+          updateInputHighlights(container, r, u);
+        };
+
+        pop.querySelectorAll('input[name="urp-hdr-chk"]').forEach(cb => cb.addEventListener('change', applyBulkMulti));
+        pop.querySelector('#urp-hdr-all')?.addEventListener('click', () => {
+          pop.querySelectorAll('input[name="urp-hdr-chk"]').forEach(cb => { cb.checked = true; });
+          applyBulkMulti();
+        });
+        pop.querySelector('#urp-hdr-clear')?.addEventListener('click', () => {
+          pop.querySelectorAll('input[name="urp-hdr-chk"]').forEach(cb => { cb.checked = false; });
+          applyBulkMulti();
+        });
+      });
+    });
+
+    // Per-row Inspection Method & Task Performed multi-select floating popover (BHS-ME3 & BHS-ARP - ME3)
+    container.querySelectorAll('[data-unit-dd]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const unitIdx = Number(btn.getAttribute('data-unit-idx'));
+        const fieldKey = btn.getAttribute('data-unit-dd');
+        const targetU = r.units[unitIdx];
+        if (!targetU) return;
+        const pop = getOrCreateUnitListPopover();
+
+        if (pop.classList.contains('open') && pop.dataset.unitIdx === String(unitIdx) && pop.dataset.fieldKey === fieldKey) {
+          closeUnitRowPopover();
+          return;
+        }
+
+        pop.dataset.hdrMode = '';
+        pop.dataset.unitIdx = String(unitIdx);
+        pop.dataset.fieldKey = fieldKey;
+        const opts = fieldKey === 'inspectionMethod' ? INSPECTION_METHODS : TASKS_PERFORMED;
+        const titleText = fieldKey === 'inspectionMethod' ? 'Inspection Method' : 'Task Performed';
+        const noLabel = targetU.equipNo ? ` (${targetU.equipNo})` : '';
+        const selected = parseMultiList(targetU[fieldKey]);
+
+        pop.innerHTML = `
+          <div class="urp-head">
+            <span>${esc(titleText + noLabel)}</span>
+            <button type="button" class="urp-close" id="urp-close-btn">✕</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            ${opts.map(opt => `<label class="chk"><input type="checkbox" name="urp-opt-chk" value="${esc(opt)}" ${selected.includes(opt) ? 'checked' : ''}/> <span>${esc(opt)}</span></label>`).join('')}
+          </div>`;
+
+        positionUnitListPopover(pop, btn);
+        pop.querySelector('#urp-close-btn')?.addEventListener('click', closeUnitRowPopover);
+        pop.querySelectorAll('input[name="urp-opt-chk"]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            state.isDirty = true;
+            const nextSel = Array.from(pop.querySelectorAll('input[name="urp-opt-chk"]:checked')).map(c => c.value);
+            targetU[fieldKey] = nextSel.join(', ');
+
+            const txtSpan = btn.querySelector('.unit-row-dd-txt');
+            if (txtSpan) txtSpan.textContent = nextSel.length ? targetU[fieldKey] : 'Select...';
+            btn.classList.toggle('empty', nextSel.length === 0);
+            btn.title = nextSel.length ? targetU[fieldKey] : `Select ${titleText}`;
+            refreshRowIcon(targetU, unitIdx);
+
+            const remWrap = container.querySelector(`[data-ng-rem-dd="${fieldKey}"][data-ng-idx="${unitIdx}"]`);
+            if (remWrap) {
+              const rSpan = remWrap.querySelector('.dd-btn span');
+              if (rSpan) rSpan.textContent = nextSel.length ? targetU[fieldKey] : (fieldKey === 'inspectionMethod' ? 'Select method(s)...' : 'Select task(s)...');
+              remWrap.querySelectorAll('input[type="checkbox"]').forEach(rcb => {
+                rcb.checked = nextSel.includes(rcb.value);
+              });
+            }
+
+            syncParentSummary(r);
+            saveRecords();
+            const resSec = container.querySelector('#sec-result');
+            if (resSec) resSec.innerHTML = buildPatrolResultSummaryHtml(r);
+            refreshToolbarStatus(container, r);
+            updateInputHighlights(container, r, u);
+          });
+        });
+      });
+    });
+
     container.querySelectorAll('[data-unit-tab]').forEach(pill => {
       pill.addEventListener('click', (e) => {
-        if (e.target.closest('[data-unit-rm], [data-unit-meas], [data-unit-cond-idx], [data-inline-no]')) return;
+        if (e.target.closest('[data-unit-rm], [data-unit-dd], [data-unit-meas], [data-unit-cond-idx], [data-inline-no]')) return;
         closeUnitRowPopover();
         state.activeUnitIdx = Number(pill.getAttribute('data-unit-tab'));
         renderInput(container);
@@ -4727,7 +5031,7 @@
         const actionsEl = overlay.querySelector('#ppm-modal-actions');
 
         const ngSet = new Set(Array.isArray(initialNgCols) ? initialNgCols : []);
-        const ngItemsHtml = `
+        const ngItemsHtml = isMe3Table ? '' : `
           <label class="ng-modal-lbl">Select NG Item(s) <span style="color:#dc2626">*</span></label>
           <div class="ng-items-grid" id="ng-items-grid">
             ${UNIT_LIST_COLUMNS.map(col => {
@@ -4752,7 +5056,7 @@
           </div>
           <div id="ng-res-err" class="ng-modal-err" style="margin-top:-6px;margin-bottom:8px">Please select a Result (Normal Run, Force Run, or Stopped).</div>`;
 
-        titleEl.textContent = 'NG Condition';
+        titleEl.textContent = isMe3Table ? 'NG Condition — Remarks Required' : 'NG Condition';
         inputEl.style.display = 'none';
         msgEl.style.whiteSpace = 'normal';
         msgEl.innerHTML = `
@@ -4766,7 +5070,7 @@
             <input type="checkbox" id="ng-acm-chk" ${initialAcm ? 'checked' : ''}/>
             <div class="ng-acm-box-txt">
               <span class="ng-acm-box-title">ACM Issued</span>
-              <span class="ng-acm-box-sub">Flags this NG conveyor with "ACM Issued"</span>
+              <span class="ng-acm-box-sub">${isMe3Table ? 'Automatically selects "ACM Issued" in Task Performed' : 'Flags this NG conveyor with "ACM Issued"'}</span>
             </div>
           </label>`;
 
@@ -4832,7 +5136,7 @@
         saveBtn.textContent = 'Confirm NG ✔';
         saveBtn.onclick = () => {
           const pickedNgCols = Array.from(msgEl.querySelectorAll('[data-ng-col-chk]:checked')).map(c => c.getAttribute('data-ng-col-chk'));
-          if (pickedNgCols.length === 0) {
+          if (!isMe3Table && pickedNgCols.length === 0) {
             itemsGridEl?.classList.add('err');
             itemsErrEl?.classList.add('visible');
             return;
@@ -4879,7 +5183,7 @@
           const unitTitle = [r.lineEquipment, targetU.equipNo].filter(Boolean).join(' - ') || `Unit ${idx + 1}`;
           const unitFullLabel = targetU.conveyorItem ? `${unitTitle} (${targetU.conveyorItem})` : unitTitle;
           const initialAcm = Boolean(targetU.acmIssued || parseMultiList(targetU.taskPerformed).includes('ACM Issued'));
-          const initialNgCols = UNIT_LIST_COLUMNS
+          const initialNgCols = isMe3Table ? [] : UNIT_LIST_COLUMNS
             .filter(col => String(targetU[col.key] || '').trim() === col.ngVal)
             .map(col => col.key);
           const ngRes = await openNgRemarksModal(
@@ -4900,16 +5204,26 @@
           targetU.reasonDetail = ngRes.remarks;
           targetU.acmIssued = Boolean(ngRes.acmIssued);
 
-          const ngSet = new Set(ngRes.ngCols || []);
-          UNIT_LIST_COLUMNS.forEach(col => {
-            if (ngSet.has(col.key)) {
-              targetU[col.key] = col.ngVal;
-              targetU[col.chkKey] = col.ngVal;
-            } else if (targetU[col.key] === col.ngVal || !checkReq(targetU[col.key])) {
-              targetU[col.key] = col.okVal;
-              targetU[col.chkKey] = col.okVal;
+          if (isMe3Table) {
+            const nextTasks = parseMultiList(targetU.taskPerformed);
+            if (ngRes.acmIssued && !nextTasks.includes('ACM Issued')) {
+              nextTasks.push('ACM Issued');
+            } else if (!ngRes.acmIssued && nextTasks.includes('ACM Issued')) {
+              nextTasks.splice(nextTasks.indexOf('ACM Issued'), 1);
             }
-          });
+            targetU.taskPerformed = nextTasks.join(', ');
+          } else {
+            const ngSet = new Set(ngRes.ngCols || []);
+            UNIT_LIST_COLUMNS.forEach(col => {
+              if (ngSet.has(col.key)) {
+                targetU[col.key] = col.ngVal;
+                targetU[col.chkKey] = col.ngVal;
+              } else if (targetU[col.key] === col.ngVal || !checkReq(targetU[col.key])) {
+                targetU[col.key] = col.okVal;
+                targetU[col.chkKey] = col.okVal;
+              }
+            });
+          }
 
           syncParentSummary(r);
           saveRecords();
@@ -4924,12 +5238,18 @@
           targetU.resultCat = 'testedOK';
           targetU.reasonDetail = '';
           targetU.acmIssued = false;
-          UNIT_LIST_COLUMNS.forEach(col => {
-            if (targetU[col.key] === col.ngVal || !checkReq(targetU[col.key])) {
-              targetU[col.key] = col.okVal;
-              targetU[col.chkKey] = col.okVal;
-            }
-          });
+          if (isMe3Table) {
+            targetU.taskPerformed = parseMultiList(targetU.taskPerformed)
+              .filter(t => t !== 'ACM Issued')
+              .join(', ');
+          } else {
+            UNIT_LIST_COLUMNS.forEach(col => {
+              if (targetU[col.key] === col.ngVal || !checkReq(targetU[col.key])) {
+                targetU[col.key] = col.okVal;
+                targetU[col.chkKey] = col.okVal;
+              }
+            });
+          }
         }
 
         syncParentSummary(r);
@@ -4940,18 +5260,20 @@
           return;
         }
 
-        UNIT_LIST_COLUMNS.forEach(col => {
-          updateRowStatusDisplay(idx, col, targetU[col.key]);
-        });
-        refreshRowIcon(targetU, idx);
-
-        if (idx === state.activeUnitIdx) {
+        if (isMe3Table) {
+          const taskRowBtn = container.querySelector(`[data-unit-dd="taskPerformed"][data-unit-idx="${idx}"]`);
+          if (taskRowBtn) {
+            const sp = taskRowBtn.querySelector('.unit-row-dd-txt');
+            if (sp) sp.textContent = targetU.taskPerformed || 'Select...';
+            taskRowBtn.classList.toggle('empty', !targetU.taskPerformed);
+            taskRowBtn.title = targetU.taskPerformed || 'Select Task Performed';
+          }
+        } else {
           UNIT_LIST_COLUMNS.forEach(col => {
-            container.querySelectorAll(`[data-chk-field="${col.chkKey}"]`).forEach(tb => {
-              tb.classList.toggle('active', Boolean(targetU[col.chkKey]) && tb.getAttribute('data-chk-val') === targetU[col.chkKey]);
-            });
+            updateRowStatusDisplay(idx, col, targetU[col.key]);
           });
         }
+        refreshRowIcon(targetU, idx);
 
         const grpEl = container.querySelector(`[data-unit-cond-grp="${idx}"]`);
         grpEl?.querySelectorAll('.unit-cond-btn').forEach(b => {
@@ -4959,7 +5281,7 @@
         });
         const pillEl = container.querySelector(`[data-unit-tab="${idx}"]`);
         if (pillEl) {
-          pillEl.classList.remove('cond-ok');
+          pillEl.classList.toggle('cond-ok', isMe3Table && condVal === 'OK');
           pillEl.classList.toggle('cond-ng', condVal === 'NG');
         }
 
@@ -5064,8 +5386,12 @@
       const dBtn = ddWrap.querySelector('.dd-btn');
       const dMenu = ddWrap.querySelector('.dd-menu');
       const colMeta = UNIT_COL_META[fieldKey] || UNIT_LIST_COLUMNS[0];
-      const emptyPlaceholder = colMeta.placeholder;
-      const titleText = colMeta.label;
+      const emptyPlaceholder = isMe3Table
+        ? (fieldKey === 'inspectionMethod' ? 'Select method(s)...' : 'Select task(s)...')
+        : colMeta.placeholder;
+      const titleText = isMe3Table
+        ? (fieldKey === 'inspectionMethod' ? 'Inspection Method' : 'Task Performed')
+        : colMeta.label;
 
       dBtn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -5077,19 +5403,32 @@
       dMenu.querySelectorAll('input[type="checkbox"]').forEach(cb => {
         cb.addEventListener('change', () => {
           state.isDirty = true;
-          if (cb.checked) {
-            dMenu.querySelectorAll('input[type="checkbox"]').forEach(other => {
-              if (other !== cb) other.checked = false;
-            });
+          if (isMe3Table) {
+            const sel = Array.from(dMenu.querySelectorAll('input[type="checkbox"]:checked')).map(c => c.value);
+            targetNgU[fieldKey] = sel.join(', ');
+            dBtn.querySelector('span').textContent = sel.length ? targetNgU[fieldKey] : emptyPlaceholder;
+
+            const rowBtn = container.querySelector(`[data-unit-dd="${fieldKey}"][data-unit-idx="${ngIdx}"]`);
+            if (rowBtn) {
+              const sp = rowBtn.querySelector('.unit-row-dd-txt');
+              if (sp) sp.textContent = sel.length ? targetNgU[fieldKey] : 'Select...';
+              rowBtn.classList.toggle('empty', sel.length === 0);
+              rowBtn.title = sel.length ? targetNgU[fieldKey] : `Select ${titleText}`;
+            }
+          } else {
+            if (cb.checked) {
+              dMenu.querySelectorAll('input[type="checkbox"]').forEach(other => {
+                if (other !== cb) other.checked = false;
+              });
+            }
+            const chosenVal = cb.checked ? cb.value : '';
+            targetNgU[fieldKey] = chosenVal;
+            targetNgU[colMeta.chkKey] = chosenVal;
+            dBtn.querySelector('span').textContent = chosenVal || emptyPlaceholder;
+            updateRowStatusDisplay(ngIdx, colMeta, chosenVal);
           }
-          const chosenVal = cb.checked ? cb.value : '';
-          targetNgU[fieldKey] = chosenVal;
-          targetNgU[colMeta.chkKey] = chosenVal;
-          dBtn.querySelector('span').textContent = chosenVal || emptyPlaceholder;
 
-          updateRowStatusDisplay(ngIdx, colMeta, chosenVal);
           refreshRowIcon(targetNgU, ngIdx);
-
           syncParentSummary(r);
           saveRecords();
           const resSec = container.querySelector('#sec-result');
@@ -5271,16 +5610,21 @@
         if (!Object.keys(CATS2).some(k => unit.cat2 && unit.cat2[k])) errs.push(`[${tag}] Select at least one Category`);
         if (uRules.beforeRequired && !unit.beforeImage) errs.push(`[${tag}] Capture 'Before' reference image`);
         if (uRules.afterRequired && !unit.afterImage) errs.push(`[${tag}] Capture 'After' reference image`);
-        UNIT_LIST_COLUMNS.forEach(col => {
-          if (parseMultiList(unit[col.key]).length === 0) {
-            errs.push(`[${tag}] Select ${col.opts.join(' or ')} for ${col.label}`);
-          }
-        });
-        UNIT_MEASURED_COLUMNS.forEach(mc => {
-          if (!isValidMeasuredDecimal(unit[mc.key], mc.minIntDigits, mc.maxIntDigits, mc.decDigits)) {
-            errs.push(`[${tag}] Enter ${mc.label} in format ${mc.placeholder} (${mc.formatHint})`);
-          }
-        });
+        if (isMe3Table) {
+          if (parseMultiList(unit.inspectionMethod).length === 0) errs.push(`[${tag}] Select at least one Inspection Method`);
+          if (parseMultiList(unit.taskPerformed).length === 0) errs.push(`[${tag}] Select at least one Task Performed`);
+        } else {
+          UNIT_LIST_COLUMNS.forEach(col => {
+            if (parseMultiList(unit[col.key]).length === 0) {
+              errs.push(`[${tag}] Select ${col.opts.join(' or ')} for ${col.label}`);
+            }
+          });
+          UNIT_MEASURED_COLUMNS.forEach(mc => {
+            if (!isValidMeasuredDecimal(unit[mc.key], mc.minIntDigits, mc.maxIntDigits, mc.decDigits)) {
+              errs.push(`[${tag}] Enter ${mc.label} in format ${mc.placeholder} (${mc.formatHint})`);
+            }
+          });
+        }
         if (!checkReq(unit.condition)) errs.push(`[${tag}] Select Condition (OK or NG)`);
         if (unit.condition === 'NG' && (unit.reasonDetail || '').trim().split(/\s+/).filter(Boolean).length < 2) errs.push(`[${tag}] Write at least 2 words in Remarks`);
       });
@@ -5515,6 +5859,12 @@
         <div class="ppm-sec">
           <div class="ppm-sec-bar"><span><span class="sec-num">03</span>Inspection &amp; Remarks</span></div>
           <table>
+            ${isMe3TableSop(r) ? `
+            <tr>
+              <td class="ppm-lbl" style="width:18%">Inspection Method</td><td class="ppm-val" style="width:32%">${esc(u.inspectionMethod) || '—'}</td>
+              <td class="ppm-lbl" style="width:18%">Task Performed</td><td class="ppm-val" style="width:32%">${esc(u.taskPerformed) || '—'}</td>
+            </tr>
+            ` : `
             <tr>
               <td class="ppm-lbl" style="width:20%">Drive Unit Insp.</td><td class="ppm-val" style="width:30%">${esc(u.inspectionMethod) || '—'}</td>
               <td class="ppm-lbl" style="width:20%">Chain / TB</td><td class="ppm-val" style="width:30%">${esc(u.taskPerformed) || '—'}</td>
@@ -5526,6 +5876,7 @@
             <tr>
               <td class="ppm-lbl">Tunnel / Spiral / PC</td><td class="ppm-val" colspan="3">${esc(u.tunnelSpiralMethod) || '—'}</td>
             </tr>
+            `}
             <tr><td colspan="4" class="ppm-notes-box" style="padding:6px 8px"><div style="font-size:9px;font-weight:800;color:#475569;text-transform:uppercase;margin-bottom:3px">Remarks / Details:</div><div>${esc(u.reasonDetail) || '—'}</div></td></tr>
           </table>
         </div>
@@ -5571,13 +5922,13 @@
           <td class="tc b mono-font">${esc(u.equipNo || '—')}</td>
           <td>${esc(u.conveyorItem || '—')}</td>
           <td>${esc(cats)}</td>
-          <td>
-            <div><b>Drive:</b> ${esc(u.inspectionMethod || '—')}</div>
+          <td>${isMe3TableSop(r)
+            ? `<b>${esc(u.inspectionMethod || '—')}</b><br/><span style="color:#475569">${esc(u.taskPerformed || '—')}</span>`
+            : `<div><b>Drive:</b> ${esc(u.inspectionMethod || '—')}</div>
             <div><b>Chain/TB:</b> ${esc(u.taskPerformed || '—')}</div>
             <div><b>Belt/Conv:</b> ${esc(u.beltConvMethod || '—')}</div>
             <div><b>Pulley/Rlr:</b> ${esc(u.pulleyRollerMethod || '—')}</div>
-            <div><b>Tunnel/PC:</b> ${esc(u.tunnelSpiralMethod || '—')}</div>
-          </td>
+            <div><b>Tunnel/PC:</b> ${esc(u.tunnelSpiralMethod || '—')}</div>`}</td>
           <td>${esc(u.reasonDetail || '—')}</td>
           <td>${u.condition ? `<span style="display:inline-block;padding:1px 5px;border-radius:4px;font-size:8.5px;font-weight:800;margin-right:4px;${u.condition === 'NG' ? 'background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5' : 'background:#d1fae5;color:#065f46;border:1px solid #6ee7b7'}">${esc(u.condition)}</span>` : ''}<b>${esc(resLbl)}</b>${u.resultDetail ? `<br/><span style="color:#475569">${esc(u.resultDetail)}</span>` : ''}${params ? `<br/><span class="mono-font" style="font-size:8.5px;color:#334155">${esc(params)}</span>` : ''}</td>
         </tr>`;
