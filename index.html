@@ -218,10 +218,8 @@
   #ppm-root .ng-item-chk-state{font-size:.68rem;font-weight:800;padding:2px 7px;border-radius:999px;background:#d1fae5;color:#065f46;border:1px solid #6ee7b7;flex-shrink:0}
   #ppm-root .ng-item-chk-lbl.checked .ng-item-chk-state{background:#fee2e2;color:#b91c1c;border-color:#fca5a5}
   #ppm-root .ng-items-grid.err{padding:5px;border-radius:9px;border:1.5px solid #dc2626;background:#fef2f2}
-  #ppm-root .unit-pill:not(.cond-ok):not(.cond-ng):hover{background:#f1f5f9;border-color:#cbd5e1}
+  #ppm-root .unit-pill:not(.cond-ng):hover{background:#f1f5f9;border-color:#cbd5e1}
   #ppm-root .unit-pill.active{background:#f1f5f9;border-color:#94a3b8;box-shadow:inset 3px 0 0 #475569,0 1px 3px rgba(15,23,42,.08)}
-  #ppm-root .unit-pill.cond-ok{background:#ecfdf5;border-color:#6ee7b7}
-  #ppm-root .unit-pill.cond-ok:hover{background:#d1fae5;border-color:#34d399}
   #ppm-root .unit-pill.cond-ng{background:#fef2f2;border-color:#fca5a5}
   #ppm-root .unit-pill.cond-ng:hover{background:#fee2e2;border-color:#f87171}
   #ppm-root .unit-col-no{display:flex;flex-direction:column;min-width:0}
@@ -3849,7 +3847,7 @@
       const noColHtml = hasNo
         ? `<div class="unit-col-no"><span class="unit-pill-no">${icon} ${esc(item.equipNo)}</span>${item.conveyorItem ? `<span class="unit-pill-desc" title="${esc(item.conveyorItem)}">${esc(item.conveyorItem)}</span>` : ''}</div>`
         : `<div class="unit-col-no"><input type="text" class="unit-inline-no-inp" data-inline-no="${idx}" value="${esc(item.equipNo)}" list="dl-equip-no" autocomplete="off" placeholder="${isArpSop ? 'e.g. CHB01' : 'e.g. 01'}"/></div>`;
-      const condCls = item.condition === 'OK' ? 'cond-ok' : (item.condition === 'NG' ? 'cond-ng' : '');
+      const condCls = item.condition === 'NG' ? 'cond-ng' : '';
       const measHtml = UNIT_MEASURED_COLUMNS.map(mc => {
         const curVal = sanitizeMeasuredDecimal(item[mc.key], mc.intDigits, mc.decDigits);
         return `<input type="text" class="unit-meas-inp" data-unit-meas="${mc.key}" data-unit-idx="${idx}" data-meas-int="${mc.intDigits}" data-meas-dec="${mc.decDigits}" inputmode="decimal" maxlength="${mc.maxLen}" placeholder="${mc.placeholder}" value="${esc(curVal)}" title="${esc(mc.label)} — ${esc(mc.formatHint)}"/>`;
@@ -3965,8 +3963,8 @@
               <div class="unit-list-header">
                 <div>No.</div>
                 ${UNIT_MEASURED_COLUMNS.map(mc => `<div class="unit-hdr-lbl" title="${esc(mc.label)} (${esc(mc.formatHint)})">${esc(mc.label)}</div>`).join('')}
-                ${UNIT_LIST_COLUMNS.map(col => `<button type="button" class="unit-hdr-btn" data-unit-hdr-dd="${col.key}" title="Click to pre-select ${esc(col.label)} for all No."><span>${esc(col.label)}</span><span class="uh-caret">▾</span></button>`).join('')}
-                <button type="button" class="unit-hdr-btn center" data-unit-hdr-cond="1" title="Click to select Condition (OK / NG) for all No."><span>Condition</span><span class="uh-caret">▾</span></button>
+                ${UNIT_LIST_COLUMNS.map(col => `<div class="unit-hdr-lbl" title="${esc(col.label)}">${esc(col.label)}</div>`).join('')}
+                <button type="button" class="unit-hdr-btn center" data-unit-hdr-cond="1" title="Click to select Condition (OK / NG) or Clear All for all No."><span>Condition</span><span class="uh-caret">▾</span></button>
                 <div></div>
               </div>
               <div class="unit-pills">${unitPillsHtml}</div>
@@ -4534,7 +4532,7 @@
       cell.title = `${colMeta.label}: ${txt}`;
     };
 
-    // Header "Condition" Popup: select OK or NG to apply to ALL No. in the list
+    // Header "Condition" Popup: select OK, NG, or Clear All across all No. in the list
     container.querySelector('[data-unit-hdr-cond]')?.addEventListener('click', e => {
       e.stopPropagation();
       const hdrBtn = e.currentTarget;
@@ -4550,7 +4548,9 @@
 
       const allOk = r.units.length > 0 && r.units.every(x => x.condition === 'OK');
       const allNg = r.units.length > 0 && r.units.every(x => x.condition === 'NG');
-      const anySet = r.units.some(x => checkReq(x.condition));
+      const anySet = r.units.some(x =>
+        checkReq(x.condition) || UNIT_LIST_COLUMNS.some(col => checkReq(x[col.key]) || checkReq(x[col.chkKey]))
+      );
 
       pop.innerHTML = `
         <div class="urp-head">
@@ -4621,89 +4621,21 @@
                   unitItem[col.chkKey] = col.okVal;
                 }
               });
-            } else if (condVal === '' && (isPatrol || unitItem.resultCat === 'testedOK')) {
-              unitItem.resultCat = '';
+            } else if (condVal === '') {
+              // Clear All: reset Condition & all 5 inspection status cells, while keeping Measured Value (A) & Measured Value (m/min)
+              unitItem.reasonDetail = '';
+              unitItem.acmIssued = false;
+              if (isPatrol || unitItem.resultCat === 'testedOK') unitItem.resultCat = '';
+              UNIT_LIST_COLUMNS.forEach(col => {
+                unitItem[col.key] = '';
+                unitItem[col.chkKey] = '';
+              });
             }
           });
 
           syncParentSummary(r);
           saveRecords();
           renderInput(container);
-        });
-      });
-    });
-
-    // Header Pre-Select Popups for all 5 Inspection/Task Columns (updates status display across all No.)
-    container.querySelectorAll('[data-unit-hdr-dd]').forEach(hdrBtn => {
-      hdrBtn.addEventListener('click', e => {
-        e.stopPropagation();
-        const fieldKey = hdrBtn.getAttribute('data-unit-hdr-dd');
-        const pop = getOrCreateUnitListPopover();
-        const isSameOpen = pop.classList.contains('open') && pop.dataset.hdrMode === fieldKey;
-        if (isSameOpen) {
-          closeUnitRowPopover();
-          return;
-        }
-        pop.dataset.unitIdx = '';
-        pop.dataset.fieldKey = '';
-        pop.dataset.hdrMode = fieldKey;
-
-        const colMeta = UNIT_COL_META[fieldKey] || UNIT_LIST_COLUMNS[0];
-        const opts = colMeta.opts;
-        const titleText = colMeta.label;
-        const allOkOpt = r.units.length > 0 && r.units.every(unitItem => String(unitItem[fieldKey] || '').trim() === colMeta.okVal);
-        const allNgOpt = r.units.length > 0 && r.units.every(unitItem => String(unitItem[fieldKey] || '').trim() === colMeta.ngVal);
-        const anySet = r.units.some(unitItem => checkReq(unitItem[fieldKey]));
-
-        pop.innerHTML = `
-          <div class="urp-head">
-            <span>Pre-Select ${esc(titleText)}</span>
-            <button type="button" class="urp-close" id="urp-close-btn">✕</button>
-          </div>
-          <div class="urp-sub">Applies to all ${r.units.length} No. (select NG in Condition to flag individual NG items):</div>
-          <div class="urp-cond-row">
-            <button type="button" class="urp-cond-opt ok ${allOkOpt ? 'active' : ''}" data-urp-hdr-val="${esc(colMeta.okVal)}">${esc(opts[0])}</button>
-            <button type="button" class="urp-cond-opt ng ${allNgOpt ? 'active' : ''}" data-urp-hdr-val="${esc(colMeta.ngVal)}">${esc(opts[1])}</button>
-          </div>
-          ${anySet ? `<div class="urp-bulk-actions"><button type="button" class="urp-mini-btn" data-urp-hdr-val="">Clear All</button></div>` : ''}`;
-
-        positionUnitListPopover(pop, hdrBtn);
-        pop.querySelector('#urp-close-btn')?.addEventListener('click', closeUnitRowPopover);
-
-        pop.querySelectorAll('[data-urp-hdr-val]').forEach(optBtn => {
-          optBtn.addEventListener('click', () => {
-            const chosenVal = optBtn.getAttribute('data-urp-hdr-val') || '';
-            closeUnitRowPopover();
-            state.isDirty = true;
-
-            r.units.forEach((unitItem, idx) => {
-              unitItem[fieldKey] = chosenVal;
-              unitItem[colMeta.chkKey] = chosenVal;
-              updateRowStatusDisplay(idx, colMeta, chosenVal);
-              refreshRowIcon(unitItem, idx);
-            });
-
-            container.querySelectorAll(`[data-chk-field="${colMeta.chkKey}"]`).forEach(tb => {
-              tb.classList.toggle('active', Boolean(chosenVal) && tb.getAttribute('data-chk-val') === chosenVal);
-            });
-
-            container.querySelectorAll(`[data-ng-rem-dd="${fieldKey}"]`).forEach(remWrap => {
-              const rSpan = remWrap.querySelector('.dd-btn span');
-              if (rSpan) rSpan.textContent = chosenVal || colMeta.placeholder;
-              remWrap.querySelectorAll('input[type="checkbox"]').forEach(rcb => {
-                rcb.checked = Boolean(chosenVal) && rcb.value === chosenVal;
-              });
-            });
-
-            syncParentSummary(r);
-            saveRecords();
-            if (isPatrolSop(r)) {
-              const resSec = container.querySelector('#sec-result');
-              if (resSec) resSec.innerHTML = buildPatrolResultSummaryHtml(r);
-            }
-            refreshToolbarStatus(container, r);
-            updateInputHighlights(container, r, u);
-          });
         });
       });
     });
@@ -5015,7 +4947,7 @@
         });
         const pillEl = container.querySelector(`[data-unit-tab="${idx}"]`);
         if (pillEl) {
-          pillEl.classList.toggle('cond-ok', condVal === 'OK');
+          pillEl.classList.remove('cond-ok');
           pillEl.classList.toggle('cond-ng', condVal === 'NG');
         }
 
