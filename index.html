@@ -725,9 +725,6 @@
   #ppm-exit-toast .exit-reopen-btn:hover{background:#1f2937}
 
   /* ==================== CHECK LIST TAB (CONVEYOR LINES PREVENTIVE MAINTENANCE CHECKLIST) ==================== */
-  #ppm-root .tab-btn.tab-btn-checklist{background:linear-gradient(135deg,#e0f2fe 0%,#bae6fd 60%,#7dd3fc 100%);color:#0c4a6e;font-weight:800;border:1px solid #0284c7;display:inline-flex;align-items:center;gap:6px;box-shadow:0 2px 6px rgba(2,132,199,.22);transition:all .18s ease}
-  #ppm-root .tab-btn.tab-btn-checklist:hover{background:linear-gradient(135deg,#bae6fd 0%,#7dd3fc 60%,#38bdf8 100%);color:#082f49;transform:translateY(-1px)}
-  #ppm-root .tab-btn.tab-btn-checklist.active{background:linear-gradient(135deg,#0284c7 0%,#0369a1 100%);color:#ffffff;border-color:#075985;box-shadow:0 4px 12px rgba(2,132,199,.38)}
   #ppm-root .chk-shell{background:#ffffff;border:2px solid #0284c7;border-radius:14px;padding:16px 18px 22px;box-shadow:0 10px 28px rgba(2,132,199,.12)}
   #ppm-root .chk-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:10px 14px;margin-bottom:14px}
   #ppm-root .chk-toolbar .rec-select{display:flex;align-items:center;gap:8px;font-size:.875rem;flex-wrap:wrap;min-width:0}
@@ -3863,7 +3860,12 @@
       state.records.unshift(r); state.activeId = r.createdAt; state.activeUnitIdx = 0; state.isDirty = false;
     }
     normalizeRecord(r);
+    const sharedCat = {};
+    Object.keys(CATS2).forEach(k => {
+      if ((r.cat2 && r.cat2[k]) || r.units.some(unitItem => unitItem.cat2 && unitItem.cat2[k])) sharedCat[k] = true;
+    });
     r.units.forEach(unitItem => {
+      unitItem.cat2 = { ...sharedCat };
       if (unitItem.condition === 'OK') unitItem.resultCat = 'testedOK';
     });
     if (state.activeUnitIdx >= r.units.length) state.activeUnitIdx = 0;
@@ -4183,7 +4185,7 @@
 
         <div class="active-unit-banner" id="ppm-active-unit-banner">
           <span>Editing Unit ${state.activeUnitIdx + 1} of ${r.units.length}: <b>${esc([r.lineEquipment, u.equipNo].filter(Boolean).join(' - ') || 'Unspecified')}</b>${u.conveyorItem ? ' — ' + esc(u.conveyorItem) : ''}</span>
-          <span style="font-weight:600;color:#475569">${isPatrolSop(r) ? 'Category applies to all No. • All OK conveyors auto-set to Tested OK' : 'Category &amp; Reference Image apply to this No. • All OK conveyors auto-set to Tested OK'}</span>
+          <span style="font-weight:600;color:#475569">${isPatrolSop(r) ? 'Category applies to all No. • All OK conveyors auto-set to Tested OK' : 'Category applies to all No. • Reference Image applies to this No. • All OK conveyors auto-set to Tested OK'}</span>
         </div>
 
         <div class="sec" id="sec-ref-images">
@@ -4546,6 +4548,8 @@
               const allUnits = getAllUnitsForLine(matchedKey);
               if (allUnits.length > 0 && r.units.length === 1 && !checkReq(r.units[0].equipNo)) {
                 const prevU0 = r.units[0];
+                const prevCat = (prevU0 && prevU0.cat2 && typeof prevU0.cat2 === 'object') ? { ...prevU0.cat2 } : {};
+                allUnits.forEach(nu => { nu.cat2 = { ...prevCat }; });
                 r.units = allUnits;
                 if (prevU0 && prevU0.beforeImage) {
                   r.units[0].beforeImage = prevU0.beforeImage;
@@ -5355,20 +5359,15 @@
     });
 
 
-    // Unit Category checkboxes (reflected to all "No." for BHS-ME3 & BHS-ME5)
+    // Unit Category checkboxes (reflected to all "No." across all SOPs)
     container.querySelectorAll('[data-unit-cat]').forEach(cb => {
       cb.addEventListener('change', () => {
         state.isDirty = true;
         const catKey = cb.getAttribute('data-unit-cat');
-        if (isPatrolSop(r)) {
-          r.units.forEach(unitItem => {
-            if (!unitItem.cat2) unitItem.cat2 = {};
-            unitItem.cat2[catKey] = cb.checked;
-          });
-        } else {
-          if (!u.cat2) u.cat2 = {};
-          u.cat2[catKey] = cb.checked;
-        }
+        r.units.forEach(unitItem => {
+          if (!unitItem.cat2) unitItem.cat2 = {};
+          unitItem.cat2[catKey] = cb.checked;
+        });
         syncParentSummary(r);
         saveRecords();
         const resSec = container.querySelector('#sec-result');
@@ -8928,16 +8927,16 @@
         <div class="topbar">
           <div class="brand">
             <div class="k">KLIA - Baggage Handling System T1</div>
-            <div class="t">BHS Maintenance : Planned Preventative Maintenance <span id="ppm-secret-trigger" class="ppm-secret-trigger ${state.planningUnlocked ? 'unlocked' : ''}" role="button" tabindex="0" title="${state.planningUnlocked ? 'Planning Mode & Check List Unlocked (Click to view or lock)' : 'Click to unlock Planning Mode & Check List'}">(PPM)</span></div>
+            <div class="t">BHS Maintenance : Planned Preventative Maintenance <span id="ppm-secret-trigger" class="ppm-secret-trigger ${state.planningUnlocked ? 'unlocked' : ''}" role="button" tabindex="0" title="${state.planningUnlocked ? 'Planning Mode Unlocked (Click to view or lock)' : 'Click to unlock Planning Mode'}">(PPM)</span></div>
           </div>
           <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
             <div id="ppm-net-status" class="net-status-wrap"></div>
             <div class="tabs">
               <button type="button" class="tab-btn ${state.tab === 'dashboard' ? 'active' : ''}" data-tab="dashboard">Dashboard</button>
               ${state.planningUnlocked ? `<button type="button" class="tab-btn tab-btn-planning ${state.tab === 'planning' ? 'active' : ''}" data-tab="planning"><span class="plan-live-dot"></span>Planning Mode</button>` : ''}
-              ${state.planningUnlocked ? `<button type="button" class="tab-btn tab-btn-checklist ${state.tab === 'checklist' ? 'active' : ''}" data-tab="checklist">Check List</button>` : ''}
               <button type="button" class="tab-btn ${state.tab === 'input' ? 'active' : ''}" data-tab="input">Memo Details</button>
               <button type="button" class="tab-btn ${state.tab === 'document' ? 'active' : ''}" data-tab="document">Memo View</button>
+              <button type="button" class="tab-btn ${state.tab === 'checklist' ? 'active' : ''}" data-tab="checklist">Check List</button>
             </div>
           </div>
         </div>
@@ -9002,7 +9001,7 @@
     if (!state.loaded) { content.innerHTML = `<div class="empty-state">Loading records…</div>`; return; }
     if (state.tab === 'dashboard') renderDashboard(content);
     else if (state.tab === 'planning' && state.planningUnlocked) renderPlanningRoot(content);
-    else if (state.tab === 'checklist' && state.planningUnlocked) renderChecklist(content);
+    else if (state.tab === 'checklist') renderChecklist(content);
     else if (state.tab === 'input') renderInput(content);
     else renderDocument(content);
   }
