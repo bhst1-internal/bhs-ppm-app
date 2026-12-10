@@ -200,8 +200,10 @@
   #ppm-root .unit-hdr-btn .uh-caret{font-size:.55rem;opacity:.75;flex-shrink:0}
   #ppm-root .unit-pills{display:flex;flex-direction:column;gap:5px;max-height:290px;min-width:1040px;overflow-y:auto;padding:6px;background:#ffffff}
   #ppm-root .unit-pill{display:grid;grid-template-columns:minmax(90px,1.05fr) 98px 112px repeat(5,minmax(108px,1.15fr)) 88px 24px;align-items:center;gap:6px;width:100%;padding:6px 8px;border-radius:7px;border:1px solid #e2e8f0;background:#f8fafc;color:var(--ink);font-size:.74rem;font-weight:700;cursor:pointer;transition:all .15s;text-align:left}
-  #ppm-root .unit-meas-inp{width:100%;min-width:0;min-height:29px!important;padding:4px 6px!important;font-size:.73rem!important;font-weight:700;text-align:center;border:1px solid #cbd5e1;border-radius:6px;background:#ffffff;color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+  #ppm-root .unit-meas-inp{width:100%;min-width:0;min-height:29px!important;padding:4px 6px!important;font-size:.73rem!important;font-weight:700;text-align:center;border:1px solid #cbd5e1;border-radius:6px;background:#ffffff;color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;transition:border-color .14s,background .14s,color .14s}
   #ppm-root .unit-meas-inp:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(37,99,235,.15)}
+  #ppm-root .unit-meas-inp.meas-ok{background:#ecfdf5;border-color:#6ee7b7;color:#065f46;font-weight:800}
+  #ppm-root .unit-meas-inp.meas-ng{background:#fef2f2;border-color:#fca5a5;color:#b91c1c;font-weight:800}
   #ppm-root .unit-meas-inp.err-highlight{border-color:var(--crit)!important;background:#fef2f2!important}
   #ppm-root .unit-status-cell{width:100%;min-width:0;min-height:29px;padding:4px 6px;border-radius:6px;border:1px solid transparent;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.71rem;font-weight:800;line-height:1.15;user-select:none}
   #ppm-root .unit-status-cell.empty{color:#9ca3af;font-weight:600;background:rgba(255,255,255,.55);border-color:#e2e8f0}
@@ -732,7 +734,7 @@
   #ppm-root table.chk-table thead th.chk-th-desc{background:#f8fafc;font-weight:600;text-align:left;vertical-align:top;font-size:8.5px;line-height:1.3;padding:5px 6px}
   #ppm-root table.chk-table thead th.chk-th-cond{background:#f1f5f9;font-size:8.5px;font-weight:800;text-align:center}
   #ppm-root table.chk-table thead th.chk-th-leg{background:#fffbeb;font-size:8.5px;font-weight:800;text-align:center;line-height:1.3}
-  #ppm-root .chk-vtxt{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;display:inline-block;padding:3px 0;font-size:8.5px;font-weight:800;letter-spacing:.02em}
+  #ppm-root .chk-vtxt{writing-mode:vertical-rl;text-orientation:mixed;white-space:nowrap;display:inline-block;padding:4px 0;font-size:8.5px;font-weight:800;letter-spacing:.02em;line-height:1.2}
   #ppm-root table.chk-table tbody td{text-align:center;font-size:9.5px;color:#0f172a}
   #ppm-root table.chk-table tbody td.chk-name-cell{text-align:left;padding-left:6px;font-weight:700}
   #ppm-root table.chk-table tbody td.chk-rem-cell{text-align:left;padding-left:6px;font-size:9px}
@@ -888,22 +890,57 @@
   ];
   const UNIT_COL_META = Object.fromEntries(UNIT_LIST_COLUMNS.map(c => [c.key, c]));
   const UNIT_MEASURED_COLUMNS = [
-    { key: 'paramCurrent', label: 'Measured Value (A)',     intDigits: 1, decDigits: 1, maxLen: 3, placeholder: '0.0',  formatHint: '1 digit + 1 decimal (e.g. 1.2)' },
-    { key: 'paramSpeed',   label: 'Measured Value (m/min)', intDigits: 2, decDigits: 1, maxLen: 4, placeholder: '00.0', formatHint: '2 digits + 1 decimal (e.g. 50.0)' }
+    { key: 'paramCurrent', label: 'Measured Value (A)',     minIntDigits: 1, maxIntDigits: 2, decDigits: 1, maxLen: 4, placeholder: '0.0',  formatHint: '1–2 digits + 1 decimal (e.g. 1.2 or 12.5)' },
+    { key: 'paramSpeed',   label: 'Measured Value (m/min)', minIntDigits: 2, maxIntDigits: 3, decDigits: 1, maxLen: 5, placeholder: '00.0', formatHint: '2–3 digits + 1 decimal (e.g. 50.0 or 110.0)' }
   ];
-  function sanitizeMeasuredDecimal(rawVal, intDigits, decDigits = 1) {
+  function sanitizeMeasuredDecimal(rawVal, maxIntDigits, decDigits = 1) {
     const cleaned = String(rawVal || '').replace(/[^0-9.]/g, '');
     const dotIdx = cleaned.indexOf('.');
     if (dotIdx === -1) {
-      return cleaned.slice(0, intDigits);
+      return cleaned.slice(0, maxIntDigits);
     }
-    const intPart = cleaned.slice(0, dotIdx).slice(0, intDigits);
+    const intPart = cleaned.slice(0, dotIdx).slice(0, maxIntDigits);
     const decPart = cleaned.slice(dotIdx + 1).replace(/\./g, '').slice(0, decDigits);
     return `${intPart}.${decPart}`;
   }
-  function isValidMeasuredDecimal(rawVal, intDigits, decDigits = 1) {
+  function isValidMeasuredDecimal(rawVal, minIntDigits, maxIntDigits, decDigits = 1) {
     const s = String(rawVal || '').trim();
-    return new RegExp('^\\d{' + intDigits + '}\\.\\d{' + decDigits + '}$').test(s);
+    return new RegExp('^\\d{' + minIntDigits + ',' + maxIntDigits + '}\\.\\d{' + decDigits + '}$').test(s);
+  }
+  function evaluateMeasuredCondition(fieldKey, rawVal, spec) {
+    const mc = UNIT_MEASURED_COLUMNS.find(c => c.key === fieldKey);
+    if (!mc || !isValidMeasuredDecimal(rawVal, mc.minIntDigits, mc.maxIntDigits, mc.decDigits)) {
+      return { status: '', rangeTxt: '' };
+    }
+    const num = parseFloat(String(rawVal || '').trim());
+    if (isNaN(num) || !spec) return { status: '', rangeTxt: '' };
+
+    if (fieldKey === 'paramCurrent') {
+      const fla = parseFloat(String(spec.amp || '').trim());
+      if (isNaN(fla) || fla <= 0) return { status: '', rangeTxt: '' };
+      const minA = Number((fla * 0.9).toFixed(4));
+      const maxA = Number((fla * 1.1).toFixed(4));
+      const dispMin = Number((fla * 0.9).toFixed(2));
+      const dispMax = Number((fla * 1.1).toFixed(2));
+      const isOk = num >= minA - 1e-9 && num <= maxA + 1e-9;
+      return {
+        status: isOk ? 'OK' : 'NG',
+        rangeTxt: `FLA ${spec.amp} A (±10%: ${dispMin}–${dispMax} A)`
+      };
+    }
+
+    if (fieldKey === 'paramSpeed') {
+      const minSpd = parseFloat(String(spec.minSpeed || '').trim());
+      const maxSpd = parseFloat(String(spec.maxSpeed || '').trim());
+      if (isNaN(minSpd) || isNaN(maxSpd)) return { status: '', rangeTxt: '' };
+      const isOk = num >= minSpd - 1e-9 && num <= maxSpd + 1e-9;
+      return {
+        status: isOk ? 'OK' : 'NG',
+        rangeTxt: `MIN ${spec.minSpeed} – MAX ${spec.maxSpeed} m/min`
+      };
+    }
+
+    return { status: '', rangeTxt: '' };
   }
   function syncUnitChkMirror(unitItem) {
     if (!unitItem || typeof unitItem !== 'object') return;
@@ -1153,7 +1190,7 @@
     const units = normalizeRecord(r).units;
     const allUnitsComplete = units.every(u =>
       UNIT_LIST_COLUMNS.every(col => parseMultiList(u[col.key]).length > 0) &&
-      UNIT_MEASURED_COLUMNS.every(mc => isValidMeasuredDecimal(u[mc.key], mc.intDigits, mc.decDigits)) &&
+      UNIT_MEASURED_COLUMNS.every(mc => isValidMeasuredDecimal(u[mc.key], mc.minIntDigits, mc.maxIntDigits, mc.decDigits)) &&
       (checkReq(u.condition) || checkReq(u.resultCat))
     );
     const anyUnitProgress = units.some(u =>
@@ -1183,7 +1220,7 @@
         if (parseMultiList(u[col.key]).length === 0) miss.push(col.label);
       });
       UNIT_MEASURED_COLUMNS.forEach(mc => {
-        if (!isValidMeasuredDecimal(u[mc.key], mc.intDigits, mc.decDigits)) miss.push(`${mc.label} (${mc.placeholder})`);
+        if (!isValidMeasuredDecimal(u[mc.key], mc.minIntDigits, mc.maxIntDigits, mc.decDigits)) miss.push(`${mc.label} (${mc.placeholder})`);
       });
       if (!checkReq(u.condition) && !checkReq(u.resultCat)) miss.push('Condition (OK/NG)');
       if (miss.length > 0) {
@@ -3089,7 +3126,7 @@
   function isUnitComplete(u) {
     return checkReq(u.equipNo) &&
            UNIT_LIST_COLUMNS.every(col => parseMultiList(u[col.key]).length > 0) &&
-           UNIT_MEASURED_COLUMNS.every(mc => isValidMeasuredDecimal(u[mc.key], mc.intDigits, mc.decDigits)) &&
+           UNIT_MEASURED_COLUMNS.every(mc => isValidMeasuredDecimal(u[mc.key], mc.minIntDigits, mc.maxIntDigits, mc.decDigits)) &&
            checkReq(u.condition);
   }
 
@@ -3681,7 +3718,7 @@
         }
       });
       UNIT_MEASURED_COLUMNS.forEach(mc => {
-        if (!isValidMeasuredDecimal(unitItem[mc.key], mc.intDigits, mc.decDigits)) {
+        if (!isValidMeasuredDecimal(unitItem[mc.key], mc.minIntDigits, mc.maxIntDigits, mc.decDigits)) {
           container.querySelector(`[data-unit-meas="${mc.key}"][data-unit-idx="${idx}"]`)?.classList.add('err-highlight');
         }
       });
@@ -3848,9 +3885,16 @@
         ? `<div class="unit-col-no"><span class="unit-pill-no">${icon} ${esc(item.equipNo)}</span>${item.conveyorItem ? `<span class="unit-pill-desc" title="${esc(item.conveyorItem)}">${esc(item.conveyorItem)}</span>` : ''}</div>`
         : `<div class="unit-col-no"><input type="text" class="unit-inline-no-inp" data-inline-no="${idx}" value="${esc(item.equipNo)}" list="dl-equip-no" autocomplete="off" placeholder="${isArpSop ? 'e.g. CHB01' : 'e.g. 01'}"/></div>`;
       const condCls = item.condition === 'NG' ? 'cond-ng' : '';
+      const rowLineCode = item.lineOverride || r.lineEquipment || '';
+      const rowSpec = getUnitTechSpec(rowLineCode, item.equipNo);
       const measHtml = UNIT_MEASURED_COLUMNS.map(mc => {
-        const curVal = sanitizeMeasuredDecimal(item[mc.key], mc.intDigits, mc.decDigits);
-        return `<input type="text" class="unit-meas-inp" data-unit-meas="${mc.key}" data-unit-idx="${idx}" data-meas-int="${mc.intDigits}" data-meas-dec="${mc.decDigits}" inputmode="decimal" maxlength="${mc.maxLen}" placeholder="${mc.placeholder}" value="${esc(curVal)}" title="${esc(mc.label)} — ${esc(mc.formatHint)}"/>`;
+        const curVal = sanitizeMeasuredDecimal(item[mc.key], mc.maxIntDigits, mc.decDigits);
+        const ev = evaluateMeasuredCondition(mc.key, curVal, rowSpec);
+        const measCls = ev.status === 'OK' ? 'meas-ok' : (ev.status === 'NG' ? 'meas-ng' : '');
+        const tipTxt = ev.status
+          ? `${mc.label}: ${curVal} (${ev.status} • ${ev.rangeTxt})`
+          : `${mc.label} — ${mc.formatHint}${ev.rangeTxt ? ' • ' + ev.rangeTxt : ''}`;
+        return `<input type="text" class="unit-meas-inp ${measCls}" data-unit-meas="${mc.key}" data-unit-idx="${idx}" data-meas-maxint="${mc.maxIntDigits}" data-meas-dec="${mc.decDigits}" inputmode="decimal" maxlength="${mc.maxLen}" placeholder="${mc.placeholder}" value="${esc(curVal)}" title="${esc(tipTxt)}"/>`;
       }).join('');
       const colsHtml = UNIT_LIST_COLUMNS.map(col => {
         const list = parseMultiList(item[col.key]);
@@ -4017,10 +4061,11 @@
             const isChkSop = isChecklistSop(r);
             const activeLineCode = u.lineOverride || r.lineEquipment || '';
             const spec = isChkSop ? getUnitTechSpec(activeLineCode, u.equipNo) : null;
-            const spdNum = parseFloat(String(u.paramSpeed || '').trim());
-            const minNum = spec ? parseFloat(spec.minSpeed) : NaN;
-            const maxNum = spec ? parseFloat(spec.maxSpeed) : NaN;
-            const spdOutOfRange = !isNaN(spdNum) && !isNaN(minNum) && !isNaN(maxNum) && (spdNum < minNum || spdNum > maxNum);
+            const activeSpec = getUnitTechSpec(activeLineCode, u.equipNo);
+            const curEval = evaluateMeasuredCondition('paramCurrent', u.paramCurrent, activeSpec);
+            const spdEval = evaluateMeasuredCondition('paramSpeed', u.paramSpeed, activeSpec);
+            const ampOutOfRange = curEval.status === 'NG';
+            const spdOutOfRange = spdEval.status === 'NG';
 
             const me10ChecklistHtml = !isChkSop ? '' : `
               <div class="me10-chk-box">
@@ -4033,8 +4078,8 @@
                 </div>
                 ${spec ? `<div class="me10-spec-strip">
                   <span style="font-weight:800;color:#0369a1">Technical Info:</span>
-                  <span class="me10-spec-pill">Motor: ${esc(spec.kw || '—')} KW</span>
-                  <span class="me10-spec-pill">Full Load Amp: ${esc(spec.amp || '—')} A</span>
+                  <span class="me10-spec-pill">Motor: ${esc(spec.kw || '—')} kW</span>
+                  <span class="me10-spec-pill">Full Load Current: ${esc(spec.amp || '—')} A (±10%)</span>
                   <span class="me10-spec-pill">Design Speed: ${esc(spec.designSpeed || '—')} m/min</span>
                   ${spec.minSpeed && spec.minSpeed !== 'SERVO' ? `<span class="me10-spec-pill">Range (-5% / +10%): ${esc(spec.minSpeed)} – ${esc(spec.maxSpeed)} m/min</span>` : (spec.minSpeed === 'SERVO' ? `<span class="me10-spec-pill">SERVO</span>` : '')}
                 </div>` : ''}
@@ -4092,12 +4137,13 @@
               ${Object.entries(STANDARD_RESULT_CAT).map(([k, l]) => `<label class="rad"><input type="radio" name="unitResultCat" data-unit-field="resultCat" value="${k}" ${u.resultCat === k ? 'checked' : ''}/> ${l}</label>`).join('')}
             </div>
             <div class="grid g4" style="margin-top:10px">
-              <label class="f">Speed (m/min) — Measured (00.0)${spec && spec.minSpeed && spec.minSpeed !== 'SERVO' ? ` <span style="color:#0369a1;font-weight:700">[${esc(spec.minSpeed)}–${esc(spec.maxSpeed)}]</span>` : ''}<input type="text" inputmode="decimal" maxlength="4" placeholder="00.0" data-unit-field="paramSpeed" value="${esc(sanitizeMeasuredDecimal(u.paramSpeed, 2, 1))}" style="${spdOutOfRange ? 'border-color:#d97706;background:#fffbeb' : ''}"/></label>
+              <label class="f">Speed (m/min) — Measured (2–3 digits + .0)${activeSpec && activeSpec.minSpeed && activeSpec.minSpeed !== 'SERVO' ? ` <span style="color:#0369a1;font-weight:700">[${esc(activeSpec.minSpeed)}–${esc(activeSpec.maxSpeed)}]</span>` : ''}<input type="text" inputmode="decimal" maxlength="5" placeholder="00.0" data-unit-field="paramSpeed" value="${esc(sanitizeMeasuredDecimal(u.paramSpeed, 3, 1))}" style="${spdOutOfRange ? 'border-color:#dc2626;background:#fef2f2;color:#b91c1c' : (spdEval.status === 'OK' ? 'border-color:#6ee7b7;background:#ecfdf5;color:#065f46' : '')}"/></label>
               <label class="f">Temp (°C)<input type="text" data-unit-field="paramTemp" value="${esc(u.paramTemp)}"/></label>
-              <label class="f">Current (A) — Measured (0.0)${spec && spec.amp ? ` <span style="color:#0369a1;font-weight:700">[FLA: ${esc(spec.amp)}A]</span>` : ''}<input type="text" inputmode="decimal" maxlength="3" placeholder="0.0" data-unit-field="paramCurrent" value="${esc(sanitizeMeasuredDecimal(u.paramCurrent, 1, 1))}"/></label>
+              <label class="f">Current (A) — Measured (1–2 digits + .0)${activeSpec && activeSpec.amp ? ` <span style="color:#0369a1;font-weight:700">[FLA: ${esc(activeSpec.amp)} A ±10%]</span>` : ''}<input type="text" inputmode="decimal" maxlength="4" placeholder="0.0" data-unit-field="paramCurrent" value="${esc(sanitizeMeasuredDecimal(u.paramCurrent, 2, 1))}" style="${ampOutOfRange ? 'border-color:#dc2626;background:#fef2f2;color:#b91c1c' : (curEval.status === 'OK' ? 'border-color:#6ee7b7;background:#ecfdf5;color:#065f46' : '')}"/></label>
               <label class="f">Voltage (V)<input type="text" data-unit-field="paramVoltage" value="${esc(u.paramVoltage)}"/></label>
             </div>
-            ${spdOutOfRange ? `<div style="margin-top:6px;font-size:.73rem;font-weight:700;color:#b45309">⚠ Measured speed (${esc(u.paramSpeed)} m/min) is outside the allowable -5% / +10% range (${esc(spec.minSpeed)} – ${esc(spec.maxSpeed)} m/min).</div>` : ''}
+            ${ampOutOfRange ? `<div style="margin-top:6px;font-size:.73rem;font-weight:700;color:#dc2626">⚠ Measured Value (A) (${esc(u.paramCurrent)} A) is outside ±10% of Full Load Current (${esc(curEval.rangeTxt)}) — NG.</div>` : ''}
+            ${spdOutOfRange ? `<div style="margin-top:4px;font-size:.73rem;font-weight:700;color:#dc2626">⚠ Measured Value (m/min) (${esc(u.paramSpeed)} m/min) is outside MIN–MAX speed (${esc(spdEval.rangeTxt)}) — NG.</div>` : ''}
             <div style="margin-top:10px">
               <label class="f">Detail / Status<textarea data-unit-field="resultDetail">${esc(u.resultDetail)}</textarea></label>
             </div>
@@ -4649,24 +4695,46 @@
       });
     });
 
-    // Per-row Measured Value (A) [1 digit + 1 decimal] & Measured Value (m/min) [2 digits + 1 decimal]
+    const applyMeasuredEvalStyle = (inpEl, unitItem, fieldKey) => {
+      if (!inpEl || !unitItem) return;
+      const mc = UNIT_MEASURED_COLUMNS.find(c => c.key === fieldKey);
+      const uLine = unitItem.lineOverride || r.lineEquipment || '';
+      const uSpec = getUnitTechSpec(uLine, unitItem.equipNo);
+      const ev = evaluateMeasuredCondition(fieldKey, unitItem[fieldKey], uSpec);
+      inpEl.classList.toggle('meas-ok', ev.status === 'OK');
+      inpEl.classList.toggle('meas-ng', ev.status === 'NG');
+      if (mc) {
+        inpEl.title = ev.status
+          ? `${mc.label}: ${unitItem[fieldKey]} (${ev.status} • ${ev.rangeTxt})`
+          : `${mc.label} — ${mc.formatHint}${ev.rangeTxt ? ' • ' + ev.rangeTxt : ''}`;
+      }
+      return ev;
+    };
+
+    // Per-row Measured Value (A) [1–2 digits + 1 decimal] & Measured Value (m/min) [2–3 digits + 1 decimal]
     container.querySelectorAll('[data-unit-meas]').forEach(inp => {
       inp.addEventListener('click', e => e.stopPropagation());
       inp.addEventListener('input', () => {
         const idx = Number(inp.getAttribute('data-unit-idx'));
         const fieldKey = inp.getAttribute('data-unit-meas');
-        const intD = Number(inp.getAttribute('data-meas-int')) || 1;
+        const maxIntD = Number(inp.getAttribute('data-meas-maxint')) || 2;
         const decD = Number(inp.getAttribute('data-meas-dec')) || 1;
         const targetU = r.units[idx];
         if (!targetU) return;
-        const cleaned = sanitizeMeasuredDecimal(inp.value, intD, decD);
+        const cleaned = sanitizeMeasuredDecimal(inp.value, maxIntD, decD);
         if (inp.value !== cleaned) inp.value = cleaned;
         state.isDirty = true;
         targetU[fieldKey] = cleaned;
+        const ev = applyMeasuredEvalStyle(inp, targetU, fieldKey);
         refreshRowIcon(targetU, idx);
         if (idx === state.activeUnitIdx) {
           const resInp = container.querySelector(`[data-unit-field="${fieldKey}"]`);
-          if (resInp && resInp.value !== cleaned) resInp.value = cleaned;
+          if (resInp) {
+            if (resInp.value !== cleaned) resInp.value = cleaned;
+            resInp.style.borderColor = ev && ev.status === 'NG' ? '#dc2626' : (ev && ev.status === 'OK' ? '#6ee7b7' : '');
+            resInp.style.background = ev && ev.status === 'NG' ? '#fef2f2' : (ev && ev.status === 'OK' ? '#ecfdf5' : '');
+            resInp.style.color = ev && ev.status === 'NG' ? '#b91c1c' : (ev && ev.status === 'OK' ? '#065f46' : '');
+          }
         }
         syncParentSummary(r);
         saveRecords();
@@ -4988,12 +5056,18 @@
         const key = el.getAttribute('data-unit-field');
         state.isDirty = true;
         if (key === 'paramCurrent' || key === 'paramSpeed') {
-          const intD = key === 'paramCurrent' ? 1 : 2;
-          const cleaned = sanitizeMeasuredDecimal(el.value, intD, 1);
+          const maxIntD = key === 'paramCurrent' ? 2 : 3;
+          const cleaned = sanitizeMeasuredDecimal(el.value, maxIntD, 1);
           if (el.value !== cleaned) el.value = cleaned;
           u[key] = cleaned;
           const rowMeasInp = container.querySelector(`[data-unit-meas="${key}"][data-unit-idx="${state.activeUnitIdx}"]`);
-          if (rowMeasInp && rowMeasInp.value !== cleaned) rowMeasInp.value = cleaned;
+          if (rowMeasInp) {
+            if (rowMeasInp.value !== cleaned) rowMeasInp.value = cleaned;
+            const ev = applyMeasuredEvalStyle(rowMeasInp, u, key);
+            el.style.borderColor = ev && ev.status === 'NG' ? '#dc2626' : (ev && ev.status === 'OK' ? '#6ee7b7' : '');
+            el.style.background = ev && ev.status === 'NG' ? '#fef2f2' : (ev && ev.status === 'OK' ? '#ecfdf5' : '');
+            el.style.color = ev && ev.status === 'NG' ? '#b91c1c' : (ev && ev.status === 'OK' ? '#065f46' : '');
+          }
           refreshRowIcon(u, state.activeUnitIdx);
         } else {
           u[key] = el.value;
@@ -5308,7 +5382,7 @@
           }
         });
         UNIT_MEASURED_COLUMNS.forEach(mc => {
-          if (!isValidMeasuredDecimal(unit[mc.key], mc.intDigits, mc.decDigits)) {
+          if (!isValidMeasuredDecimal(unit[mc.key], mc.minIntDigits, mc.maxIntDigits, mc.decDigits)) {
             errs.push(`[${tag}] Enter ${mc.label} in format ${mc.placeholder} (${mc.formatHint})`);
           }
         });
@@ -8264,12 +8338,14 @@
           const minSpdVal = spec ? spec.minSpeed : '—';
           const maxSpdVal = spec ? spec.maxSpeed : '—';
 
-          const spdNum = parseFloat(String(uItem.paramSpeed || '').trim());
-          const minNum = spec ? parseFloat(spec.minSpeed) : NaN;
-          const maxNum = spec ? parseFloat(spec.maxSpeed) : NaN;
-          const spdWarn = !isNaN(spdNum) && !isNaN(minNum) && !isNaN(maxNum) && (spdNum < minNum || spdNum > maxNum);
+          const curEval = evaluateMeasuredCondition('paramCurrent', uItem.paramCurrent, spec);
+          const spdEval = evaluateMeasuredCondition('paramSpeed', uItem.paramSpeed, spec);
+          const ampWarn = curEval.status === 'NG';
+          const spdWarn = spdEval.status === 'NG';
 
           const isNgRow = uItem.condition === 'NG'
+            || ampWarn
+            || spdWarn
             || uItem.chkDriveUnit === 'NG'
             || uItem.chkChainTb === 'Not Done'
             || uItem.chkBeltConv === 'NG'
@@ -8288,9 +8364,9 @@
             <td class="chk-name-cell">${esc(itemName)}</td>
             <td class="mono-font">${esc(kwVal || '—')}</td>
             <td class="mono-font">${esc(flaVal || '—')}</td>
-            <td class="mono-font b">${esc(uItem.paramCurrent || '')}</td>
+            <td class="mono-font b ${ampWarn ? 'chk-spd-warn' : ''}" title="${esc(curEval.rangeTxt || '')}">${esc(uItem.paramCurrent || '')}</td>
             <td class="mono-font">${esc(dSpdVal || '—')}</td>
-            <td class="mono-font b ${spdWarn ? 'chk-spd-warn' : ''}">${esc(uItem.paramSpeed || '')}</td>
+            <td class="mono-font b ${spdWarn ? 'chk-spd-warn' : ''}" title="${esc(spdEval.rangeTxt || '')}">${esc(uItem.paramSpeed || '')}</td>
             <td class="mono-font">${esc(minSpdVal || '—')}</td>
             <td class="mono-font">${esc(maxSpdVal || '—')}</td>
             <td>${renderCondCell(uItem.condition)}</td>
@@ -8398,8 +8474,8 @@
                 <tr>
                   <th rowspan="3"><span class="chk-vtxt">Sequence no.</span></th>
                   <th colspan="3" rowspan="2" class="chk-th-grp">Conveyor<br/><span style="font-size:8.5px;font-weight:700">Individual Conveyor Technical Information</span></th>
-                  <th rowspan="2" class="chk-th-grp">MOTOR<br/>( KW )</th>
-                  <th colspan="2" class="chk-th-grp">AMP</th>
+                  <th rowspan="2" class="chk-th-grp"><span class="chk-vtxt">MOTOR (kW)</span></th>
+                  <th colspan="2" class="chk-th-grp">MOTOR AMP</th>
                   <th colspan="4" class="chk-th-grp">CONVEYOR SPEED (m/min)</th>
                   <th rowspan="2" class="chk-th-grp">Status</th>
                   <th class="chk-th-grp">DRIVE UNIT INSPECTION</th>
@@ -8410,7 +8486,7 @@
                   <th rowspan="3" class="chk-th-grp">REMARKS</th>
                 </tr>
                 <tr>
-                  <th><span class="chk-vtxt">FULL LOAD CURRENT<br/>DESIGN VALUE</span></th>
+                  <th><span class="chk-vtxt">FULL LOAD CURRENT</span></th>
                   <th><span class="chk-vtxt">MEASURED VALUE</span></th>
                   <th><span class="chk-vtxt">DESIGN VALUE</span></th>
                   <th><span class="chk-vtxt">MEASURED VALUE</span></th>
@@ -8426,9 +8502,9 @@
                   <th class="chk-th-cond">Line</th>
                   <th class="chk-th-cond">No.</th>
                   <th class="chk-th-cond">Item Name</th>
-                  <th class="chk-th-cond">KW</th>
-                  <th class="chk-th-cond">Amp</th>
-                  <th class="chk-th-cond">Amp</th>
+                  <th class="chk-th-cond">kW</th>
+                  <th class="chk-th-cond">A</th>
+                  <th class="chk-th-cond">A</th>
                   <th class="chk-th-cond">SPEED</th>
                   <th class="chk-th-cond">SPEED</th>
                   <th class="chk-th-cond">MIN</th>
