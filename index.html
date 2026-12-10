@@ -3455,9 +3455,16 @@
       ? (firstNo && lastNo && firstNo !== lastNo ? `${r.lineEquipment} (${firstNo} → ${lastNo})` : [r.lineEquipment, firstNo].filter(Boolean).join(' - '))
       : '—';
 
-    const beforeDone = Boolean(units[0]?.beforeImage);
-    const afterDone = Boolean(units[total - 1]?.afterImage);
-    const photoSummary = `Before${firstNo ? ' (' + firstNo + ')' : ''}: ${beforeDone ? 'Captured ✔' : 'Pending'} • After${lastNo ? ' (' + lastNo + ')' : ''}: ${afterDone ? 'Captured ✔' : 'Pending'}`;
+    const photoSummary = (() => {
+      if (isPatrolSop(r) || total <= 1) {
+        const beforeDone = Boolean(units[0]?.beforeImage);
+        const afterDone = Boolean(units[total - 1]?.afterImage);
+        return `Before${firstNo ? ' (' + firstNo + ')' : ''}: ${beforeDone ? 'Captured ✔' : 'Pending'} • After${lastNo ? ' (' + lastNo + ')' : ''}: ${afterDone ? 'Captured ✔' : 'Pending'}`;
+      }
+      const beforeCnt = units.filter(x => Boolean(x.beforeImage)).length;
+      const afterCnt = units.filter(x => Boolean(x.afterImage)).length;
+      return `Before: ${beforeCnt}/${total} Captured${beforeCnt === total ? ' ✔' : ''} • After: ${afterCnt}/${total} Captured${afterCnt === total ? ' ✔' : ''}`;
+    })();
 
     const ngItemsHtml = ngUnits.length === 0 ? '' : `
       <div class="patrol-res-ng-list">
@@ -3794,11 +3801,9 @@
       state.records.unshift(r); state.activeId = r.createdAt; state.activeUnitIdx = 0; state.isDirty = false;
     }
     normalizeRecord(r);
-    if (isPatrolSop(r)) {
-      r.units.forEach(unitItem => {
-        if (unitItem.condition === 'OK') unitItem.resultCat = 'testedOK';
-      });
-    }
+    r.units.forEach(unitItem => {
+      if (unitItem.condition === 'OK') unitItem.resultCat = 'testedOK';
+    });
     if (state.activeUnitIdx >= r.units.length) state.activeUnitIdx = 0;
     if (!state.isDirty) state.cleanActiveRecord = JSON.parse(JSON.stringify(r));
 
@@ -4052,7 +4057,7 @@
 
         <div class="active-unit-banner" id="ppm-active-unit-banner">
           <span>Editing Unit ${state.activeUnitIdx + 1} of ${r.units.length}: <b>${esc([r.lineEquipment, u.equipNo].filter(Boolean).join(' - ') || 'Unspecified')}</b>${u.conveyorItem ? ' — ' + esc(u.conveyorItem) : ''}</span>
-          <span style="font-weight:600;color:#475569">${isPatrolSop(r) ? 'Category applies to all No. • All OK conveyors auto-set to Tested OK' : 'Category, Reference Image, Remarks &amp; Result apply to this No.'}</span>
+          <span style="font-weight:600;color:#475569">${isPatrolSop(r) ? 'Category applies to all No. • All OK conveyors auto-set to Tested OK' : 'Category &amp; Reference Image apply to this No. • All OK conveyors auto-set to Tested OK'}</span>
         </div>
 
         <div class="sec" id="sec-ref-images">
@@ -4091,31 +4096,7 @@
         ${remarksSectionHtml}
 
         <div class="sec" id="sec-result">
-          ${isPatrolSop(r) ? buildPatrolResultSummaryHtml(r) : (() => {
-            const activeLineCode = u.lineOverride || r.lineEquipment || '';
-            const activeSpec = getUnitTechSpec(activeLineCode, u.equipNo);
-            const curEval = evaluateMeasuredCondition('paramCurrent', u.paramCurrent, activeSpec);
-            const spdEval = evaluateMeasuredCondition('paramSpeed', u.paramSpeed, activeSpec);
-            const ampOutOfRange = curEval.status === 'NG';
-            const spdOutOfRange = spdEval.status === 'NG';
-
-            return `
-            <div class="sec-title">Result</div>
-            <div class="radio-row">
-              ${Object.entries(STANDARD_RESULT_CAT).map(([k, l]) => `<label class="rad"><input type="radio" name="unitResultCat" data-unit-field="resultCat" value="${k}" ${u.resultCat === k ? 'checked' : ''}/> ${l}</label>`).join('')}
-            </div>
-            <div class="grid g4" style="margin-top:10px">
-              <label class="f">Speed (m/min) — Measured (2–3 digits + .0)${activeSpec && activeSpec.minSpeed && activeSpec.minSpeed !== 'SERVO' ? ` <span style="color:#0369a1;font-weight:700">[${esc(activeSpec.minSpeed)}–${esc(activeSpec.maxSpeed)}]</span>` : ''}<input type="text" inputmode="decimal" maxlength="5" placeholder="00.0" data-unit-field="paramSpeed" value="${esc(sanitizeMeasuredDecimal(u.paramSpeed, 3, 1))}" style="${spdOutOfRange ? 'border-color:#dc2626;background:#fef2f2;color:#b91c1c' : (spdEval.status === 'OK' ? 'border-color:#6ee7b7;background:#ecfdf5;color:#065f46' : '')}"/></label>
-              <label class="f">Temp (°C)<input type="text" data-unit-field="paramTemp" value="${esc(u.paramTemp)}"/></label>
-              <label class="f">Current (A) — Measured (1–2 digits + .0)${activeSpec && activeSpec.amp ? ` <span style="color:#0369a1;font-weight:700">[FLA: ${esc(activeSpec.amp)} A ±10%]</span>` : ''}<input type="text" inputmode="decimal" maxlength="4" placeholder="0.0" data-unit-field="paramCurrent" value="${esc(sanitizeMeasuredDecimal(u.paramCurrent, 2, 1))}" style="${ampOutOfRange ? 'border-color:#dc2626;background:#fef2f2;color:#b91c1c' : (curEval.status === 'OK' ? 'border-color:#6ee7b7;background:#ecfdf5;color:#065f46' : '')}"/></label>
-              <label class="f">Voltage (V)<input type="text" data-unit-field="paramVoltage" value="${esc(u.paramVoltage)}"/></label>
-            </div>
-            ${ampOutOfRange ? `<div style="margin-top:6px;font-size:.73rem;font-weight:700;color:#dc2626">⚠ Measured Value (A) (${esc(u.paramCurrent)} A) is outside ±10% of Full Load Current (${esc(curEval.rangeTxt)}) — NG.</div>` : ''}
-            ${spdOutOfRange ? `<div style="margin-top:4px;font-size:.73rem;font-weight:700;color:#dc2626">⚠ Measured Value (m/min) (${esc(u.paramSpeed)} m/min) is outside MIN–MAX speed (${esc(spdEval.rangeTxt)}) — NG.</div>` : ''}
-            <div style="margin-top:10px">
-              <label class="f">Detail / Status<textarea data-unit-field="resultDetail">${esc(u.resultDetail)}</textarea></label>
-            </div>`;
-          })()}
+          ${buildPatrolResultSummaryHtml(r)}
         </div>
 
         <div class="sec">
@@ -4583,7 +4564,6 @@
         optBtn.addEventListener('click', async () => {
           const condVal = optBtn.getAttribute('data-bulk-cond');
           closeUnitRowPopover();
-          const isPatrol = isPatrolSop(r);
           if (condVal === 'NG') {
             const initNgCols = UNIT_LIST_COLUMNS
               .filter(col => String(u[col.key] || '').trim() === col.ngVal)
@@ -4592,8 +4572,8 @@
               `All ${r.units.length} Units (${r.lineEquipment || 'Equipment'})`,
               u.reasonDetail || '',
               Boolean(u.acmIssued || parseMultiList(u.taskPerformed).includes('ACM Issued')),
-              isPatrol ? (u.resultCat || '') : null,
-              isPatrol,
+              u.resultCat || '',
+              true,
               initNgCols
             );
             if (!ngRes) return;
@@ -4601,7 +4581,7 @@
             const ngSet = new Set(ngRes.ngCols || []);
             r.units.forEach(unitItem => {
               unitItem.condition = 'NG';
-              if (isPatrol && ngRes.resultCat) unitItem.resultCat = ngRes.resultCat;
+              if (ngRes.resultCat) unitItem.resultCat = ngRes.resultCat;
               else if (unitItem.resultCat === 'testedOK') unitItem.resultCat = '';
               unitItem.reasonDetail = ngRes.remarks;
               unitItem.acmIssued = Boolean(ngRes.acmIssued);
@@ -4625,7 +4605,7 @@
           r.units.forEach((unitItem) => {
             unitItem.condition = condVal;
             if (condVal === 'OK') {
-              if (isPatrol || !unitItem.resultCat) unitItem.resultCat = 'testedOK';
+              unitItem.resultCat = 'testedOK';
               unitItem.reasonDetail = '';
               unitItem.acmIssued = false;
               UNIT_LIST_COLUMNS.forEach(col => {
@@ -4638,7 +4618,7 @@
               // Clear All: reset Condition & all 5 inspection status cells, while keeping Measured Value (A) & Measured Value (m/min)
               unitItem.reasonDetail = '';
               unitItem.acmIssued = false;
-              if (isPatrol || unitItem.resultCat === 'testedOK') unitItem.resultCat = '';
+              unitItem.resultCat = '';
               UNIT_LIST_COLUMNS.forEach(col => {
                 unitItem[col.key] = '';
                 unitItem[col.chkKey] = '';
@@ -4705,10 +4685,8 @@
         }
         syncParentSummary(r);
         saveRecords();
-        if (isPatrolSop(r)) {
-          const resSec = container.querySelector('#sec-result');
-          if (resSec) resSec.innerHTML = buildPatrolResultSummaryHtml(r);
-        }
+        const resSec = container.querySelector('#sec-result');
+        if (resSec) resSec.innerHTML = buildPatrolResultSummaryHtml(r);
         refreshToolbarStatus(container, r);
         updateInputHighlights(container, r, u);
       });
@@ -4896,7 +4874,6 @@
         const condVal = cBtn.getAttribute('data-cond-val');
         const targetU = r.units[idx];
         if (!targetU) return;
-        const isPatrol = isPatrolSop(r);
 
         if (condVal === 'NG') {
           const unitTitle = [r.lineEquipment, targetU.equipNo].filter(Boolean).join(' - ') || `Unit ${idx + 1}`;
@@ -4909,8 +4886,8 @@
             unitFullLabel,
             targetU.reasonDetail || '',
             initialAcm,
-            isPatrol ? (targetU.resultCat || '') : '',
-            isPatrol,
+            targetU.resultCat || '',
+            true,
             initialNgCols
           );
           if (!ngRes) return;
@@ -4918,7 +4895,7 @@
           state.isDirty = true;
           state.activeUnitIdx = idx;
           targetU.condition = 'NG';
-          if (isPatrol && ngRes.resultCat) targetU.resultCat = ngRes.resultCat;
+          if (ngRes.resultCat) targetU.resultCat = ngRes.resultCat;
           else if (targetU.resultCat === 'testedOK') targetU.resultCat = '';
           targetU.reasonDetail = ngRes.remarks;
           targetU.acmIssued = Boolean(ngRes.acmIssued);
@@ -4944,7 +4921,7 @@
         const hadNgRemCard = Boolean(container.querySelector(`[data-ng-rem-card="${idx}"]`));
         targetU.condition = condVal;
         if (condVal === 'OK') {
-          if (isPatrol || !targetU.resultCat) targetU.resultCat = 'testedOK';
+          targetU.resultCat = 'testedOK';
           targetU.reasonDetail = '';
           targetU.acmIssued = false;
           UNIT_LIST_COLUMNS.forEach(col => {
@@ -4986,14 +4963,8 @@
           pillEl.classList.toggle('cond-ng', condVal === 'NG');
         }
 
-        if (isPatrol) {
-          const resSec = container.querySelector('#sec-result');
-          if (resSec) resSec.innerHTML = buildPatrolResultSummaryHtml(r);
-        } else if (idx === state.activeUnitIdx) {
-          container.querySelectorAll('input[name="unitResultCat"]').forEach(rad => {
-            rad.checked = rad.value === targetU.resultCat;
-          });
-        }
+        const resSec = container.querySelector('#sec-result');
+        if (resSec) resSec.innerHTML = buildPatrolResultSummaryHtml(r);
 
         refreshToolbarStatus(container, r);
         updateInputHighlights(container, r, u);
@@ -5078,10 +5049,8 @@
         }
         syncParentSummary(r);
         saveRecords();
-        if (isPatrolSop(r)) {
-          const resSec = container.querySelector('#sec-result');
-          if (resSec) resSec.innerHTML = buildPatrolResultSummaryHtml(r);
-        }
+        const resSec = container.querySelector('#sec-result');
+        if (resSec) resSec.innerHTML = buildPatrolResultSummaryHtml(r);
         updateInputHighlights(container, r, u);
       });
     });
@@ -5123,6 +5092,8 @@
 
           syncParentSummary(r);
           saveRecords();
+          const resSec = container.querySelector('#sec-result');
+          if (resSec) resSec.innerHTML = buildPatrolResultSummaryHtml(r);
           refreshToolbarStatus(container, r);
           updateInputHighlights(container, r, u);
         });
@@ -5138,6 +5109,8 @@
         targetNgU.reasonDetail = taEl.value;
         syncParentSummary(r);
         saveRecords();
+        const resSec = container.querySelector('#sec-result');
+        if (resSec) resSec.innerHTML = buildPatrolResultSummaryHtml(r);
         refreshToolbarStatus(container, r);
         updateInputHighlights(container, r, u);
       });
@@ -5277,11 +5250,9 @@
     // Submit Validation & Cloud Sync
     const handleSubmit = async () => {
       state.showErrors = true;
-      if (isPatrolSop(r)) {
-        r.units.forEach(unitItem => {
-          if (unitItem.condition === 'OK') unitItem.resultCat = 'testedOK';
-        });
-      }
+      r.units.forEach(unitItem => {
+        if (unitItem.condition === 'OK') unitItem.resultCat = 'testedOK';
+      });
       syncDateTimeFromFirstBefore(r);
       syncParentSummary(r);
       const errs = [];
