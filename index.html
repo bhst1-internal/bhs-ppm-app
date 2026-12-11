@@ -237,6 +237,8 @@
   #ppm-root .unit-pill.active{background:#f1f5f9;border-color:#94a3b8;box-shadow:inset 3px 0 0 #475569,0 1px 3px rgba(15,23,42,.08)}
   #ppm-root .unit-pill.cond-ng{background:#fef2f2;border-color:#fca5a5}
   #ppm-root .unit-pill.cond-ng:hover{background:#fee2e2;border-color:#f87171}
+  #ppm-root .unit-pill.cond-btn-ok{background:#f0fdf4;border-color:#86efac}
+  #ppm-root .unit-btn-badge{display:inline-flex;align-items:center;padding:1px 5px;border-radius:4px;font-size:.58rem;font-weight:800;background:#059669;color:#ffffff;letter-spacing:.03em;line-height:1.2;flex-shrink:0}
   #ppm-root .unit-col-no{display:flex;flex-direction:column;min-width:0}
   #ppm-root .unit-pill-no{font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
   #ppm-root .unit-pill.active .unit-pill-no{color:var(--ink)}
@@ -369,6 +371,9 @@
 
   /* Memo View (A4 Document) */
   #ppm-root .doc-toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px}
+  #ppm-root .doc-toolbar .rec-select{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;max-width:100%}
+  #ppm-root .doc-toolbar .rec-pick-line{display:inline-flex;align-items:center;gap:8px;min-width:0;max-width:100%}
+  #ppm-root .doc-toolbar .rec-pick-line select.recpick{max-width:min(420px,62vw);text-overflow:ellipsis}
   #ppm-root .doc-scroll{overflow-x:auto;overflow-y:auto;background:#cbd5e1;padding:24px 14px;border-radius:12px;max-height:calc(100vh - 140px)}
   #ppm-root .doc-scale-wrap{margin:0 auto;position:relative}
   #ppm-root .doc-page{width:794px;min-height:1085px;margin:0 auto;background:#ffffff;padding:22px 26px 20px;font-family:Arial,Helvetica,sans-serif;color:#0f172a;font-size:10.5px;box-shadow:0 6px 24px rgba(15,23,42,.18);display:flex;flex-direction:column;justify-content:space-between;border-radius:4px}
@@ -659,8 +664,12 @@
     #ppm-root .tab-btn{flex:1;text-align:center;padding:8px 6px;font-size:.8rem}
     #ppm-root .form-shell{padding:14px 12px 18px;width:100%;max-width:100%;min-width:0}
     #ppm-root .sec{padding:12px;width:100%;max-width:100%;min-width:0}
-    #ppm-root .form-toolbar{flex-direction:column;align-items:stretch;gap:10px;width:100%}
+    #ppm-root .form-toolbar,#ppm-root .doc-toolbar{flex-direction:column;align-items:stretch;gap:10px;width:100%}
     #ppm-root .form-toolbar .rec-select{width:100%;flex-wrap:wrap;gap:6px 8px}
+    #ppm-root .doc-toolbar .rec-select{flex-direction:column;align-items:stretch;gap:7px;width:100%}
+    #ppm-root .doc-toolbar .rec-pick-line{display:flex;align-items:center;gap:8px;width:100%;min-width:0}
+    #ppm-root .doc-toolbar .rec-pick-line select.recpick{flex:1 1 0;width:100%;min-width:0;max-width:100%;text-overflow:ellipsis}
+    #ppm-root .doc-toolbar .toolbar-status-box{display:flex;width:100%;justify-content:flex-start}
     #ppm-root select.recpick,#ppm-root .form-shell select.recpick{flex:1 1 150px;min-width:0;max-width:100%;text-overflow:ellipsis}
     #ppm-root .toolbar-status-box{flex-wrap:wrap;white-space:normal;max-width:100%}
     #ppm-root .btn-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;flex-shrink:1}
@@ -1073,7 +1082,7 @@
       me3RefExpanded: false,
       inspectionMethod: '', taskPerformed: '',
       beltConvMethod: '', pulleyRollerMethod: '', tunnelSpiralMethod: '',
-      condition: '', reasonDetail: '', acmIssued: false,
+      condition: '', reasonDetail: '', acmIssued: false, btnResolved: false, btnTasks: '',
       resultCat: '', paramSpeed: '', paramTemp: '', paramCurrent: '', paramVoltage: '', resultDetail: '',
       chkDriveUnit: '', chkChainTb: '', chkBeltConv: '', chkPulleyRoller: '', chkTunnelSpiral: ''
     };
@@ -1129,7 +1138,8 @@
         for (const k in defaults) { if (u[k] === undefined) u[k] = defaults[k]; }
         if (!u.cat2 || typeof u.cat2 !== 'object') u.cat2 = {};
         if (u.cleaningImage) u.showCleaningBox = true;
-        if (u.acmIssued === undefined) u.acmIssued = parseMultiList(u.taskPerformed).includes('ACM Issued');
+        if (u.acmIssued === undefined) u.acmIssued = parseMultiList(u.taskPerformed).includes('ACM Issued') || parseMultiList(u.btnTasks).includes('ACM Issued');
+        if (u.btnResolved === undefined) u.btnResolved = Boolean(u.condition === 'OK' && checkReq(u.btnTasks));
         UNIT_LIST_COLUMNS.forEach(col => {
           if (!checkReq(u[col.key]) && checkReq(u[col.chkKey])) u[col.key] = u[col.chkKey];
         });
@@ -1139,11 +1149,32 @@
     return r;
   }
 
+  function ensureNonMe3DateTime(r) {
+    if (!r || isMe3TableSop(r)) return;
+    const sopCode = String(r.sopNo || r.notificationNo || '').trim();
+    if (!sopCode) return;
+    const refDt = new Date(Number(r.createdAt) || Date.now());
+    const validDt = isNaN(refDt.getTime()) ? new Date() : refDt;
+    if (!checkReq(r.happeningDate)) {
+      r.happeningDate = `${validDt.getFullYear()}-${String(validDt.getMonth() + 1).padStart(2, '0')}-${String(validDt.getDate()).padStart(2, '0')}`;
+    }
+    if (!checkReq(r.timeOfHappening)) {
+      r.timeOfHappening = `${String(validDt.getHours()).padStart(2, '0')}:${String(validDt.getMinutes()).padStart(2, '0')}`;
+    }
+  }
+
   function syncDateTimeFromFirstBefore(r) {
     const units = normalizeRecord(r).units;
     const first = units.find(u => u.beforeImage && (u.beforeImageDate || u.beforeImageTime));
     if (!first) {
-      if (!units.some(u => u.beforeImage)) { r.happeningDate = ''; r.timeOfHappening = ''; }
+      if (!units.some(u => u.beforeImage)) {
+        if (isMe3TableSop(r)) {
+          r.happeningDate = '';
+          r.timeOfHappening = '';
+        } else {
+          ensureNonMe3DateTime(r);
+        }
+      }
       return;
     }
     if (first.beforeImageDate && first.beforeImageDate.includes('/')) {
@@ -1170,17 +1201,24 @@
       interval: r.interval || '',
       plannedWorkRef: r.plannedWorkRef || null
     };
-    r.beforeImage = first.beforeImage || ''; r.beforeImageDate = first.beforeImageDate || ''; r.beforeImageTime = first.beforeImageTime || '';
-    r.afterImage = first.afterImage || ''; r.afterImageDate = first.afterImageDate || ''; r.afterImageTime = first.afterImageTime || '';
-    r.cleaningImage = first.cleaningImage || ''; r.cleaningImageDate = first.cleaningImageDate || ''; r.cleaningImageTime = first.cleaningImageTime || '';
+    const firstWithBefore = units.find(u => Boolean(u.beforeImage)) || first;
+    const firstWithAfter = units.find(u => Boolean(u.afterImage)) || first;
+    const firstWithClean = units.find(u => Boolean(u.cleaningImage)) || first;
+    r.beforeImage = firstWithBefore.beforeImage || ''; r.beforeImageDate = firstWithBefore.beforeImageDate || ''; r.beforeImageTime = firstWithBefore.beforeImageTime || '';
+    r.afterImage = firstWithAfter.afterImage || ''; r.afterImageDate = firstWithAfter.afterImageDate || ''; r.afterImageTime = firstWithAfter.afterImageTime || '';
+    r.cleaningImage = firstWithClean.cleaningImage || ''; r.cleaningImageDate = firstWithClean.cleaningImageDate || ''; r.cleaningImageTime = firstWithClean.cleaningImageTime || '';
     r.inspectionMethod = Array.from(new Set(units.flatMap(u => parseMultiList(u.inspectionMethod)))).join(', ');
-    r.taskPerformed = Array.from(new Set(units.flatMap(u => parseMultiList(u.taskPerformed)))).join(', ');
+    r.taskPerformed = Array.from(new Set(units.flatMap(u => [...parseMultiList(u.taskPerformed), ...parseMultiList(u.btnTasks)]))).join(', ');
     r.beltConvMethod = Array.from(new Set(units.flatMap(u => parseMultiList(u.beltConvMethod)))).join(', ');
     r.pulleyRollerMethod = Array.from(new Set(units.flatMap(u => parseMultiList(u.pulleyRollerMethod)))).join(', ');
     r.tunnelSpiralMethod = Array.from(new Set(units.flatMap(u => parseMultiList(u.tunnelSpiralMethod)))).join(', ');
     const ngRemarkParts = units
-      .filter(u => u.condition === 'NG' && checkReq(u.reasonDetail))
-      .map(u => units.length > 1 && checkReq(u.equipNo) ? `[${u.equipNo}] ${String(u.reasonDetail).trim()}` : String(u.reasonDetail).trim());
+      .filter(u => (u.condition === 'NG' || u.btnResolved) && checkReq(u.reasonDetail))
+      .map(u => {
+        const btnPrefix = u.btnResolved ? `[BTN${u.btnTasks ? ': ' + u.btnTasks : ''}] ` : '';
+        const body = `${btnPrefix}${String(u.reasonDetail).trim()}`;
+        return units.length > 1 && checkReq(u.equipNo) ? `[${u.equipNo}] ${body}` : body;
+      });
     r.reasonDetail = ngRemarkParts.length ? ngRemarkParts.join('; ') : (first.reasonDetail || '');
     units.forEach(syncUnitChkMirror);
     r.resultCat = first.resultCat || '';
@@ -1236,7 +1274,9 @@
            (checkReq(u.condition) || checkReq(u.resultCat)))
         : (UNIT_LIST_COLUMNS.every(col => parseMultiList(u[col.key]).length > 0) &&
            UNIT_MEASURED_COLUMNS.every(mc => isValidMeasuredDecimal(u[mc.key], mc.minIntDigits, mc.maxIntDigits, mc.decDigits)) &&
-           (checkReq(u.condition) || checkReq(u.resultCat)))
+           (checkReq(u.condition) || checkReq(u.resultCat)) &&
+           (u.condition !== 'NG' || Boolean(u.beforeImage)) &&
+           (!u.btnResolved || (Boolean(u.beforeImage) && Boolean(u.afterImage))))
     );
     const anyUnitProgress = units.some(u =>
       me3Mode
@@ -1278,6 +1318,10 @@
         });
       }
       if (!checkReq(u.condition) && !checkReq(u.resultCat)) miss.push('Condition (OK/NG)');
+      if (!me3Mode) {
+        if ((u.condition === 'NG' || u.btnResolved) && !u.beforeImage) miss.push('Before Photo');
+        if (u.btnResolved && !u.afterImage) miss.push('After Photo (BTN)');
+      }
       if (miss.length > 0) {
         const label = u.equipNo ? `${u.equipNo}` : `Unit ${idx + 1}`;
         pending.push(multi ? `${label}: ${miss.join(', ')}` : miss.join(', '));
@@ -3471,8 +3515,7 @@
   }
 
   function isPatrolSop(r) {
-    const sopCode = String((r && (r.sopNo || r.notificationNo)) || '').trim().toUpperCase().replace(/\s*-\s*/g, '-');
-    return sopCode === 'BHS-ME3' || sopCode === 'BHS-ME5' || sopCode === 'BHS-ARP-ME3';
+    return isMe3TableSop(r);
   }
 
   function isChecklistSop(r) {
@@ -3490,6 +3533,7 @@
   }
 
   function isBeforeGatePending(r) {
+    if (!isMe3TableSop(r)) return false;
     if (!r || !r.isDraft) return false;
     const sopCode = String(r.sopNo || r.notificationNo || '').trim();
     if (!sopCode) return false;
@@ -3501,20 +3545,28 @@
 
   function getMe3PhotoRules(r, unitIdx) {
     const isPatrol = isPatrolSop(r);
-    const totalUnits = (r && Array.isArray(r.units)) ? r.units.length : 1;
+    const units = (r && Array.isArray(r.units)) ? r.units : [];
+    const totalUnits = units.length || 1;
     if (!isPatrol) {
+      const targetU = units[unitIdx] || {};
+      const isNg = targetU.condition === 'NG';
+      const isBtn = Boolean(targetU.condition === 'OK' && targetU.btnResolved);
+      const hasAnyCustomPhoto = Boolean(targetU.cleaningImage) || ((isNg || isBtn) && Boolean(targetU.beforeImage || targetU.afterImage));
+      const showSection = isNg || isBtn || hasAnyCustomPhoto;
       return {
         isMe3Multi: false,
-        beforeRequired: true,
-        beforeNotRequired: false,
-        afterRequired: false,
-        afterNotRequired: false,
+        hideSection: !showSection,
+        beforeRequired: isNg || isBtn,
+        beforeNotRequired: !showSection,
+        afterRequired: isBtn,
+        afterNotRequired: !isBtn,
         collapseSection: false
       };
     }
     if (totalUnits <= 1) {
       return {
         isMe3Multi: true,
+        hideSection: false,
         beforeRequired: true,
         beforeNotRequired: false,
         afterRequired: true,
@@ -3525,6 +3577,7 @@
     if (unitIdx === 0) {
       return {
         isMe3Multi: true,
+        hideSection: false,
         beforeRequired: true,
         beforeNotRequired: false,
         afterRequired: false,
@@ -3535,6 +3588,7 @@
     if (unitIdx === totalUnits - 1) {
       return {
         isMe3Multi: true,
+        hideSection: false,
         beforeRequired: false,
         beforeNotRequired: true,
         afterRequired: true,
@@ -3544,6 +3598,7 @@
     }
     return {
       isMe3Multi: true,
+      hideSection: false,
       beforeRequired: false,
       beforeNotRequired: true,
       afterRequired: false,
@@ -3581,15 +3636,25 @@
       ? (firstNo && lastNo && firstNo !== lastNo ? `${r.lineEquipment} (${firstNo} → ${lastNo})` : [r.lineEquipment, firstNo].filter(Boolean).join(' - '))
       : '—';
 
+    const btnUnits = units.map((x, idx) => ({ unit: x, idx })).filter(x => x.unit.condition === 'OK' && x.unit.btnResolved);
     const photoSummary = (() => {
-      if (isPatrolSop(r) || total <= 1) {
+      if (isPatrolSop(r)) {
         const beforeDone = Boolean(units[0]?.beforeImage);
         const afterDone = Boolean(units[total - 1]?.afterImage);
         return `Before${firstNo ? ' (' + firstNo + ')' : ''}: ${beforeDone ? 'Captured ✔' : 'Pending'} • After${lastNo ? ' (' + lastNo + ')' : ''}: ${afterDone ? 'Captured ✔' : 'Pending'}`;
       }
-      const beforeCnt = units.filter(x => Boolean(x.beforeImage)).length;
-      const afterCnt = units.filter(x => Boolean(x.afterImage)).length;
-      return `Before: ${beforeCnt}/${total} Captured${beforeCnt === total ? ' ✔' : ''} • After: ${afterCnt}/${total} Captured${afterCnt === total ? ' ✔' : ''}`;
+      const reqBeforeUnits = units.filter(x => x.condition === 'NG' || x.btnResolved);
+      const reqAfterUnits = units.filter(x => x.condition === 'OK' && x.btnResolved);
+      if (reqBeforeUnits.length === 0 && reqAfterUnits.length === 0) {
+        return 'Not Required (All OK)';
+      }
+      const gotBefore = reqBeforeUnits.filter(x => Boolean(x.beforeImage)).length;
+      const gotAfter = reqAfterUnits.filter(x => Boolean(x.afterImage)).length;
+      const bPart = `NG/BTN Before: ${gotBefore}/${reqBeforeUnits.length}${gotBefore === reqBeforeUnits.length ? ' ✔' : ' Pending'}`;
+      const aPart = reqAfterUnits.length > 0
+        ? ` • BTN After: ${gotAfter}/${reqAfterUnits.length}${gotAfter === reqAfterUnits.length ? ' ✔' : ' Pending'}`
+        : '';
+      return bPart + aPart;
     })();
 
     const ngItemsHtml = ngUnits.length === 0 ? '' : `
@@ -3675,6 +3740,26 @@
         </div>
         ${statusBannerHtml}
         ${ngItemsHtml}
+        ${btnUnits.length === 0 ? '' : `<div class="patrol-res-ng-list">
+          ${btnUnits.map(({ unit: bU, idx }) => {
+            const uTag = [r.lineEquipment, bU.equipNo].filter(Boolean).join(' - ') || ('Unit ' + (idx + 1));
+            const resMeta = NG_PATROL_RESULTS.find(o => o.val === bU.resultCat);
+            const resLabel = resMeta ? resMeta.label : (RESULT_CAT[bU.resultCat] || 'Tested OK');
+            const resCls = resMeta ? resMeta.cls : 'normal';
+            return `<div class="patrol-res-ng-item" style="background:#f0fdf4;border-color:#86efac">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0">
+                <span class="unit-btn-badge">BTN ✔</span>
+                <strong style="color:#065f46">${esc(uTag)}</strong>
+                ${bU.conveyorItem ? `<span style="color:#64748b">(${esc(bU.conveyorItem)})</span>` : ''}
+                ${bU.btnTasks ? `<span style="color:#047857;font-weight:700">[Task: ${esc(bU.btnTasks)}]</span>` : ''}
+                ${bU.reasonDetail ? `<span style="color:#334155">— ${esc(bU.reasonDetail)}</span>` : ''}
+              </div>
+              <div style="display:flex;align-items:center;gap:5px;flex-shrink:0">
+                <span class="patrol-res-pill ${resCls}">${esc(resLabel)}</span>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>`}
       </div>`;
   }
 
@@ -3817,6 +3902,7 @@
       timeWindow: pw.timeWindow
     };
 
+    ensureNonMe3DateTime(nr);
     syncParentSummary(nr);
     return nr;
   }
@@ -3955,9 +4041,10 @@
     Object.keys(CATS2).forEach(k => {
       if ((r.cat2 && r.cat2[k]) || r.units.some(unitItem => unitItem.cat2 && unitItem.cat2[k])) sharedCat[k] = true;
     });
+    ensureNonMe3DateTime(r);
     r.units.forEach(unitItem => {
       unitItem.cat2 = { ...sharedCat };
-      if (unitItem.condition === 'OK') unitItem.resultCat = 'testedOK';
+      if (unitItem.condition === 'OK' && !unitItem.btnResolved) unitItem.resultCat = 'testedOK';
     });
     if (state.activeUnitIdx >= r.units.length) state.activeUnitIdx = 0;
     if (!state.isDirty) state.cleanActiveRecord = JSON.parse(JSON.stringify(r));
@@ -4108,8 +4195,9 @@
       const done = isUnitComplete(item, r);
       const icon = isAct ? '●' : (done ? '✓' : '○');
       const hasNo = checkReq(item.equipNo);
+      const btnBadgeHtml = (!isMe3Table && item.condition === 'OK' && item.btnResolved) ? ` <span class="unit-btn-badge" title="Resolved via BTN Condition${item.btnTasks ? ' (' + item.btnTasks + ')' : ''}">BTN</span>` : '';
       const noColHtml = hasNo
-        ? `<div class="unit-col-no"><span class="unit-pill-no">${icon} ${esc(item.equipNo)}</span>${item.conveyorItem ? `<span class="unit-pill-desc" title="${esc(item.conveyorItem)}">${esc(item.conveyorItem)}</span>` : ''}</div>`
+        ? `<div class="unit-col-no"><span class="unit-pill-no">${icon} ${esc(item.equipNo)}${btnBadgeHtml}</span>${item.conveyorItem ? `<span class="unit-pill-desc" title="${esc(item.conveyorItem)}">${esc(item.conveyorItem)}</span>` : ''}</div>`
         : `<div class="unit-col-no"><input type="text" class="unit-inline-no-inp" data-inline-no="${idx}" value="${esc(item.equipNo)}" list="dl-equip-no" autocomplete="off" placeholder="${isArpSop ? 'e.g. CHB01' : 'e.g. 01'}"/></div>`;
 
       if (isMe3Table) {
@@ -4136,7 +4224,7 @@
         </div>`;
       }
 
-      const condCls = item.condition === 'NG' ? 'cond-ng' : '';
+      const condCls = item.condition === 'NG' ? 'cond-ng' : (item.condition === 'OK' && item.btnResolved ? 'cond-btn-ok' : '');
       const rowLineCode = item.lineOverride || r.lineEquipment || '';
       const rowSpec = getUnitTechSpec(rowLineCode, item.equipNo);
       const measHtml = UNIT_MEASURED_COLUMNS.map(mc => {
@@ -4275,14 +4363,14 @@
         </div>
 
         <div class="active-unit-banner" id="ppm-active-unit-banner">
-          <span>Editing Unit ${state.activeUnitIdx + 1} of ${r.units.length}: <b>${esc([r.lineEquipment, u.equipNo].filter(Boolean).join(' - ') || 'Unspecified')}</b>${u.conveyorItem ? ' — ' + esc(u.conveyorItem) : ''}</span>
-          <span style="font-weight:600;color:#475569">${isPatrolSop(r) ? 'Category applies to all No. • All OK conveyors auto-set to Tested OK' : 'Category applies to all No. • Reference Image applies to this No. • All OK conveyors auto-set to Tested OK'}</span>
+          <span>Editing Unit ${state.activeUnitIdx + 1} of ${r.units.length}: <b>${esc([r.lineEquipment, u.equipNo].filter(Boolean).join(' - ') || 'Unspecified')}</b>${u.conveyorItem ? ' — ' + esc(u.conveyorItem) : ''}${(!isMe3Table && u.condition === 'OK' && u.btnResolved) ? ' <span class="unit-btn-badge">BTN ✔</span>' : ''}</span>
+          <span style="font-weight:600;color:#475569">${isPatrolSop(r) ? 'Category applies to all No. • All OK conveyors auto-set to Tested OK' : (photoRules.hideSection ? 'Reference Image not required when Condition is OK' : 'Reference Image for selected NG / BTN No.')}</span>
         </div>
 
-        <div class="sec" id="sec-ref-images">
+        ${photoRules.hideSection ? '' : `<div class="sec" id="sec-ref-images">
           <div class="ref-sec-header" id="ppm-ref-sec-header" style="${photoRules.collapseSection ? 'cursor:pointer;margin-bottom:' + (refSectionCollapsed ? '0' : '10px') : ''}" title="${photoRules.collapseSection ? 'Click title to toggle Reference Image boxes' : ''}">
             <div class="sec-title" style="display:flex;align-items:center;gap:6px">
-              <span>Reference Image</span>
+              <span>Reference Image${!isPatrolSop(r) ? ` — ${esc([r.lineEquipment, u.equipNo].filter(Boolean).join(' - ') || ('Unit ' + (state.activeUnitIdx + 1)))}${u.btnResolved ? ' (BTN)' : ' (NG)'}` : ''}</span>
               ${photoRules.collapseSection ? `<span style="font-size:.68rem;font-weight:700;color:var(--text-sec);text-transform:none;letter-spacing:0">(${refSectionCollapsed ? 'Click title to expand • Not Required' : 'Click title to collapse'})</span>` : ''}
             </div>
             ${!refSectionCollapsed ? `<button type="button" class="ref-cleaning-toggle-btn ${cleaningVisible ? 'active' : ''}" id="ppm-toggle-cleaning-btn">${cleaningVisible ? '✓ Cleaning Photo Box Shown' : '✚ Add Cleaning Photo (Optional)'}</button>` : ''}
@@ -4295,7 +4383,7 @@
               const lastU = r.units[lastIdx];
               const firstLineNo = [r.lineEquipment, firstU.equipNo].filter(Boolean).join(' - ') || 'First Conveyor';
               const lastLineNo = [r.lineEquipment, lastU.equipNo].filter(Boolean).join(' - ') || 'Last Conveyor';
-              const activeLineNo = [r.lineEquipment, u.equipNo].filter(Boolean).join(' - ') || `Unit ${state.activeUnitIdx + 1}`;
+              const activeLineNo = [r.lineEquipment, u.equipNo].filter(Boolean).join(' - ') || ('Unit ' + (state.activeUnitIdx + 1));
               const beforeLocked = Boolean(!r.isDraft && firstU.beforeImage);
               return `<div class="ref-img-grid side-by-side">
                 ${renderRefImageCard('before', 'Before', 'badge-before', firstU.beforeImage, firstU.beforeImageDate, firstU.beforeImageTime, false, false, firstLineNo, firstIdx, beforeLocked)}
@@ -4303,14 +4391,15 @@
                 ${cleaningVisible ? renderRefImageCard('cleaning', 'Cleaning', 'badge-cleaning', u.cleaningImage, u.cleaningImageDate, u.cleaningImageTime, !u.cleaningImage, false, activeLineNo, state.activeUnitIdx, false) : ''}
               </div>`;
             }
+            const activeLineNo = [r.lineEquipment, u.equipNo].filter(Boolean).join(' - ') || ('Unit ' + (state.activeUnitIdx + 1));
             const beforeLocked = Boolean(!r.isDraft && u.beforeImage);
             return `<div class="ref-img-grid">
-              ${renderRefImageCard('before', 'Before', 'badge-before', u.beforeImage, u.beforeImageDate, u.beforeImageTime, false, photoRules.beforeNotRequired, '', state.activeUnitIdx, beforeLocked)}
-              ${renderRefImageCard('after', 'After', 'badge-after', u.afterImage, u.afterImageDate, u.afterImageTime, false, photoRules.afterNotRequired, '', state.activeUnitIdx, false)}
-              ${cleaningVisible ? renderRefImageCard('cleaning', 'Cleaning', 'badge-cleaning', u.cleaningImage, u.cleaningImageDate, u.cleaningImageTime, !u.cleaningImage, false, '', state.activeUnitIdx, false) : ''}
+              ${renderRefImageCard('before', 'Before', 'badge-before', u.beforeImage, u.beforeImageDate, u.beforeImageTime, false, photoRules.beforeNotRequired, activeLineNo, state.activeUnitIdx, beforeLocked)}
+              ${photoRules.afterNotRequired ? '' : renderRefImageCard('after', 'After', 'badge-after', u.afterImage, u.afterImageDate, u.afterImageTime, false, false, activeLineNo, state.activeUnitIdx, false)}
+              ${cleaningVisible ? renderRefImageCard('cleaning', 'Cleaning', 'badge-cleaning', u.cleaningImage, u.cleaningImageDate, u.cleaningImageTime, !u.cleaningImage, false, activeLineNo, state.activeUnitIdx, false) : ''}
             </div>`;
           })() : ''}
-        </div>
+        </div>`}
 
         ${remarksSectionHtml}
 
@@ -4584,6 +4673,7 @@
               r.title = `${matchedSop.code}: ${matchedSop.activity}`;
             }
           }
+          syncDateTimeFromFirstBefore(r);
           syncParentSummary(r);
           saveRecords();
           renderInput(container);
@@ -4805,6 +4895,7 @@
               .filter(col => String(u[col.key] || '').trim() === col.ngVal)
               .map(col => col.key);
             const ngRes = await openNgRemarksModal(
+              u,
               `All ${r.units.length} Units (${r.lineEquipment || 'Equipment'})`,
               u.reasonDetail || '',
               Boolean(u.acmIssued || parseMultiList(u.taskPerformed).includes('ACM Issued')),
@@ -4817,10 +4908,17 @@
             const ngSet = new Set(ngRes.ngCols || []);
             r.units.forEach(unitItem => {
               unitItem.condition = 'NG';
+              unitItem.btnResolved = false;
+              unitItem.btnTasks = '';
               if (ngRes.resultCat) unitItem.resultCat = ngRes.resultCat;
               else if (unitItem.resultCat === 'testedOK') unitItem.resultCat = '';
               unitItem.reasonDetail = ngRes.remarks;
               unitItem.acmIssued = Boolean(ngRes.acmIssued);
+              if (!isMe3Table && ngRes.beforePhoto && ngRes.beforePhoto.dataUrl && !unitItem.beforeImage) {
+                unitItem.beforeImage = ngRes.beforePhoto.dataUrl;
+                unitItem.beforeImageDate = ngRes.beforePhoto.date;
+                unitItem.beforeImageTime = ngRes.beforePhoto.time;
+              }
               if (isMe3Table) {
                 const tList = parseMultiList(unitItem.taskPerformed);
                 if (ngRes.acmIssued && !tList.includes('ACM Issued')) tList.push('ACM Issued');
@@ -4838,6 +4936,35 @@
                 });
               }
             });
+            syncDateTimeFromFirstBefore(r);
+            syncParentSummary(r);
+            saveRecords();
+            renderInput(container);
+            return;
+          }
+
+          if (condVal === 'OK' && !isMe3Table && r.units.length === 1 && (r.units[0].condition === 'NG' || r.units[0].btnResolved)) {
+            const target0 = r.units[0];
+            const uTitle = [r.lineEquipment, target0.equipNo].filter(Boolean).join(' - ') || 'Unit 1';
+            const uFull = target0.conveyorItem ? `${uTitle} (${target0.conveyorItem})` : uTitle;
+            const btnRes = await openBtnConditionModal(target0, uFull);
+            if (!btnRes) return;
+            state.isDirty = true;
+            target0.condition = 'OK';
+            target0.btnResolved = true;
+            target0.btnTasks = btnRes.btnTasks;
+            target0.acmIssued = Boolean(btnRes.acmIssued);
+            target0.resultCat = btnRes.resultCat;
+            target0.reasonDetail = btnRes.remarks;
+            if (btnRes.afterPhoto && btnRes.afterPhoto.dataUrl) {
+              target0.afterImage = btnRes.afterPhoto.dataUrl;
+              target0.afterImageDate = btnRes.afterPhoto.date;
+              target0.afterImageTime = btnRes.afterPhoto.time;
+            }
+            UNIT_LIST_COLUMNS.forEach(col => {
+              target0[col.key] = col.okVal;
+              target0[col.chkKey] = col.okVal;
+            });
             syncParentSummary(r);
             saveRecords();
             renderInput(container);
@@ -4845,12 +4972,19 @@
           }
 
           state.isDirty = true;
+          let skippedNgCount = 0;
           r.units.forEach((unitItem) => {
-            unitItem.condition = condVal;
             if (condVal === 'OK') {
-              unitItem.resultCat = 'testedOK';
-              unitItem.reasonDetail = '';
-              unitItem.acmIssued = false;
+              if (!isMe3Table && unitItem.condition === 'NG') {
+                skippedNgCount++;
+                return;
+              }
+              unitItem.condition = 'OK';
+              if (!unitItem.btnResolved) {
+                unitItem.resultCat = 'testedOK';
+                unitItem.reasonDetail = '';
+                unitItem.acmIssued = false;
+              }
               if (isMe3Table) {
                 unitItem.taskPerformed = parseMultiList(unitItem.taskPerformed)
                   .filter(t => t !== 'ACM Issued')
@@ -4864,11 +4998,13 @@
                 });
               }
             } else if (condVal === '') {
+              unitItem.condition = '';
               unitItem.reasonDetail = '';
               unitItem.acmIssued = false;
+              unitItem.btnResolved = false;
+              unitItem.btnTasks = '';
               unitItem.resultCat = '';
               if (!isMe3Table) {
-                // Clear All: reset Condition & all 5 inspection status cells, while keeping Measured Value (A) & Measured Value (m/min)
                 UNIT_LIST_COLUMNS.forEach(col => {
                   unitItem[col.key] = '';
                   unitItem[col.chkKey] = '';
@@ -4880,6 +5016,11 @@
           syncParentSummary(r);
           saveRecords();
           renderInput(container);
+          if (skippedNgCount > 0) {
+            await showModal("Notice", `All other No. have been set to OK.
+
+${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row to open BTN Condition and capture its "After" photo.`);
+          }
         });
       });
     });
@@ -5110,8 +5251,21 @@
       });
     });
 
-    // Pop-up modal when user selects "NG" in Condition (includes 5-item NG selection, Result for Patrol SOPs, Remarks & optional ACM Issued)
-    const openNgRemarksModal = (unitLabel, initialRemarks = '', initialAcm = false, initialResult = '', showResultSelect = false, initialNgCols = []) => {
+    // Helper to watermark & compress Before / After camera photos inside NG Condition & BTN Condition modals
+    const processModalCameraFile = async (file, targetUnit, tagLabel, accentHex) => {
+      const now = new Date();
+      const yyyy = now.getFullYear(), mm = String(now.getMonth() + 1).padStart(2, '0'), dd = String(now.getDate()).padStart(2, '0');
+      const hNoPad = String(now.getHours()), min = String(now.getMinutes()).padStart(2, '0'), ss = String(now.getSeconds()).padStart(2, '0');
+      const formattedDate = `${dd}/${mm}/${yyyy}`, watermarkTime = `${hNoPad}:${min}:${ss}`;
+      const locText = [r.lineEquipment, targetUnit?.equipNo].filter(Boolean).join(' - ') || 'Not Specified';
+      const dataUrl = await optimizeCameraImage(file, {
+        date: formattedDate, time: watermarkTime, location: locText, tag: tagLabel, accentColor: accentHex
+      });
+      return { dataUrl, date: formattedDate, time: watermarkTime };
+    };
+
+    // Pop-up modal when user selects "NG" in Condition (Mandatory "Before" photo for non-ME3 SOPs, button labeled "Confirm NG ✘")
+    const openNgRemarksModal = (targetUnit, unitLabel, initialRemarks = '', initialAcm = false, initialResult = '', showResultSelect = false, initialNgCols = []) => {
       return new Promise(resolve => {
         let overlay = document.getElementById('ppm-modal-overlay');
         if (!overlay) {
@@ -5124,6 +5278,13 @@
         const msgEl = overlay.querySelector('#ppm-modal-msg');
         const inputEl = overlay.querySelector('#ppm-modal-input');
         const actionsEl = overlay.querySelector('#ppm-modal-actions');
+
+        let capturedBefore = {
+          dataUrl: targetUnit?.beforeImage || '',
+          date: targetUnit?.beforeImageDate || '',
+          time: targetUnit?.beforeImageTime || ''
+        };
+        const beforeLocked = Boolean(!r.isDraft && capturedBefore.dataUrl);
 
         const ngSet = new Set(Array.isArray(initialNgCols) ? initialNgCols : []);
         const ngItemsHtml = isMe3Table ? '' : `
@@ -5151,6 +5312,25 @@
           </div>
           <div id="ng-res-err" class="ng-modal-err" style="margin-top:-6px;margin-bottom:8px">Please select a Result (Normal Run, Force Run, or Stopped).</div>`;
 
+        const beforePhotoHtml = isMe3Table ? '' : `
+          <div style="margin-top:11px">
+            <label class="ng-modal-lbl">"Before" Picture <span style="color:#dc2626">*</span></label>
+            <div id="ng-before-box" style="border:1.5px solid ${capturedBefore.dataUrl ? '#f59e0b' : '#cbd5e1'};border-radius:9px;padding:9px 11px;background:${capturedBefore.dataUrl ? '#fffbeb' : '#f8fafc'};display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+              <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                <div id="ng-before-thumb" style="width:54px;height:54px;border-radius:7px;background:#0f172a;overflow:hidden;display:${capturedBefore.dataUrl ? 'flex' : 'none'};align-items:center;justify-content:center;flex-shrink:0;cursor:pointer" title="Tap to preview">
+                  ${capturedBefore.dataUrl ? `<img src="${esc(capturedBefore.dataUrl)}" alt="Before" style="width:100%;height:100%;object-fit:cover"/>` : ''}
+                </div>
+                <div style="min-width:0">
+                  <div id="ng-before-status" style="font-size:.78rem;font-weight:800;color:${capturedBefore.dataUrl ? '#b45309' : '#334155'}">${capturedBefore.dataUrl ? 'Before Picture Captured ✔' : 'Take "Before" picture (Mandatory)'}</div>
+                  <div id="ng-before-ts" style="font-size:.68rem;color:#64748b;font-family:ui-monospace,monospace">${[capturedBefore.date, capturedBefore.time].filter(Boolean).join(' ') || 'Camera capture required for NG Condition'}</div>
+                </div>
+              </div>
+              <input type="file" accept="image/*" capture="environment" id="ng-before-file" style="display:none"/>
+              <button type="button" class="btn btn-primary btn-sm" id="ng-before-btn" style="background:#d97706" ${beforeLocked ? 'disabled title="Before photo is locked after submission"' : ''}>📷 ${capturedBefore.dataUrl ? 'Retake "Before"' : 'Take "Before" Picture'}</button>
+            </div>
+            <div id="ng-before-err" class="ng-modal-err">Please take a "Before" picture before confirming NG.</div>
+          </div>`;
+
         titleEl.textContent = isMe3Table ? 'NG Condition — Remarks Required' : 'NG Condition';
         inputEl.style.display = 'none';
         msgEl.style.whiteSpace = 'normal';
@@ -5167,7 +5347,8 @@
               <span class="ng-acm-box-title">ACM Issued</span>
               <span class="ng-acm-box-sub">${isMe3Table ? 'Automatically selects "ACM Issued" in Task Performed' : 'Flags this NG conveyor with "ACM Issued"'}</span>
             </div>
-          </label>`;
+          </label>
+          ${beforePhotoHtml}`;
 
         const itemsGridEl = msgEl.querySelector('#ng-items-grid');
         const itemsErrEl = msgEl.querySelector('#ng-items-err');
@@ -5177,6 +5358,49 @@
         const errEl = msgEl.querySelector('#ng-remarks-err');
         const acmChk = msgEl.querySelector('#ng-acm-chk');
         const acmBox = msgEl.querySelector('#ng-acm-box-lbl');
+        const beforeFileEl = msgEl.querySelector('#ng-before-file');
+        const beforeBtnEl = msgEl.querySelector('#ng-before-btn');
+        const beforeBoxEl = msgEl.querySelector('#ng-before-box');
+        const beforeErrEl = msgEl.querySelector('#ng-before-err');
+        const beforeThumbEl = msgEl.querySelector('#ng-before-thumb');
+        const beforeStatusEl = msgEl.querySelector('#ng-before-status');
+        const beforeTsEl = msgEl.querySelector('#ng-before-ts');
+
+        beforeThumbEl?.addEventListener('click', () => {
+          if (capturedBefore.dataUrl) openImageLightbox(`${unitLabel} — BEFORE`, capturedBefore.dataUrl);
+        });
+        beforeBtnEl?.addEventListener('click', () => {
+          if (beforeLocked) return;
+          if (beforeFileEl) { beforeFileEl.value = ''; beforeFileEl.click(); }
+        });
+        beforeFileEl?.addEventListener('change', async (ev) => {
+          const file = ev.target.files && ev.target.files[0];
+          if (!file) return;
+          beforeBtnEl.textContent = 'Processing... ⏳';
+          beforeBtnEl.disabled = true;
+          try {
+            capturedBefore = await processModalCameraFile(file, targetUnit, 'Before', '#f59e0b');
+            if (beforeThumbEl) {
+              beforeThumbEl.style.display = 'flex';
+              beforeThumbEl.innerHTML = `<img src="${esc(capturedBefore.dataUrl)}" alt="Before" style="width:100%;height:100%;object-fit:cover"/>`;
+            }
+            if (beforeStatusEl) {
+              beforeStatusEl.textContent = 'Before Picture Captured ✔';
+              beforeStatusEl.style.color = '#b45309';
+            }
+            if (beforeTsEl) beforeTsEl.textContent = `${capturedBefore.date} ${capturedBefore.time}`;
+            if (beforeBoxEl) {
+              beforeBoxEl.style.borderColor = '#f59e0b';
+              beforeBoxEl.style.background = '#fffbeb';
+            }
+            beforeErrEl?.classList.remove('visible');
+          } catch (err) {
+            await showModal("Camera Error", "Unable to process captured photo.", { errorMode: true });
+          } finally {
+            beforeBtnEl.textContent = capturedBefore.dataUrl ? '📷 Retake "Before"' : '📷 Take "Before" Picture';
+            beforeBtnEl.disabled = false;
+          }
+        });
 
         msgEl.querySelectorAll('[data-ng-col-chk]').forEach(chk => {
           chk.addEventListener('change', () => {
@@ -5228,7 +5452,7 @@
         const saveBtn = document.createElement('button');
         saveBtn.type = 'button';
         saveBtn.className = 'btn btn-solid-danger';
-        saveBtn.textContent = 'Confirm NG ✔';
+        saveBtn.textContent = 'Confirm NG ✘';
         saveBtn.onclick = () => {
           const pickedNgCols = Array.from(msgEl.querySelectorAll('[data-ng-col-chk]:checked')).map(c => c.getAttribute('data-ng-col-chk'));
           if (!isMe3Table && pickedNgCols.length === 0) {
@@ -5249,7 +5473,18 @@
             taEl.focus();
             return;
           }
-          close({ ngCols: pickedNgCols, remarks: textVal, acmIssued: Boolean(acmChk.checked), resultCat: selectedResult });
+          if (!isMe3Table && !capturedBefore.dataUrl) {
+            if (beforeBoxEl) beforeBoxEl.style.borderColor = '#dc2626';
+            beforeErrEl?.classList.add('visible');
+            return;
+          }
+          close({
+            ngCols: pickedNgCols,
+            remarks: textVal,
+            acmIssued: Boolean(acmChk.checked),
+            resultCat: selectedResult,
+            beforePhoto: capturedBefore
+          });
         };
 
         actionsEl.appendChild(cancelBtn);
@@ -5264,6 +5499,226 @@
       });
     };
 
+    // Pop-up modal when user resolves an NG "No." by clicking "OK" in Condition (BTN Condition — non-ME3 SOPs)
+    const openBtnConditionModal = (targetUnit, unitLabel) => {
+      return new Promise(resolve => {
+        let overlay = document.getElementById('ppm-modal-overlay');
+        if (!overlay) {
+          overlay = document.createElement('div');
+          overlay.id = 'ppm-modal-overlay';
+          overlay.innerHTML = `<div id="ppm-modal-box"><div id="ppm-modal-title"></div><div id="ppm-modal-msg"></div><input type="password" id="ppm-modal-input" autocomplete="new-password"/><div id="ppm-modal-actions"></div></div>`;
+        }
+        if (overlay.parentNode !== ROOT) ROOT.appendChild(overlay);
+        const titleEl = overlay.querySelector('#ppm-modal-title');
+        const msgEl = overlay.querySelector('#ppm-modal-msg');
+        const inputEl = overlay.querySelector('#ppm-modal-input');
+        const actionsEl = overlay.querySelector('#ppm-modal-actions');
+
+        const initTaskSet = new Set(
+          parseMultiList(targetUnit?.btnTasks || (targetUnit?.acmIssued ? 'ACM Issued' : ''))
+        );
+        let selectedResult = NG_PATROL_RESULTS.some(x => x.val === targetUnit?.resultCat) ? targetUnit.resultCat : '';
+        let capturedAfter = {
+          dataUrl: targetUnit?.afterImage || '',
+          date: targetUnit?.afterImageDate || '',
+          time: targetUnit?.afterImageTime || ''
+        };
+
+        titleEl.textContent = 'BTN Condition';
+        inputEl.style.display = 'none';
+        msgEl.style.whiteSpace = 'normal';
+        msgEl.innerHTML = `
+          <div class="ng-modal-unit-tag" style="background:#ecfdf5;border-color:#6ee7b7;color:#065f46">✔ ${esc(unitLabel)}</div>
+          <label class="ng-modal-lbl">Task Performed <span style="color:#dc2626">*</span></label>
+          <div class="ng-items-grid" id="btn-tasks-grid">
+            ${TASKS_PERFORMED.map(task => {
+              const isSel = initTaskSet.has(task);
+              return `<label class="ng-item-chk-lbl ${isSel ? 'checked' : ''}" data-btn-task-lbl="${esc(task)}" style="${isSel ? 'border-color:#059669;background:#ecfdf5' : ''}">
+                <span class="ng-item-chk-left">
+                  <input type="checkbox" data-btn-task-chk="${esc(task)}" style="accent-color:#059669" ${isSel ? 'checked' : ''}/>
+                  <span class="ng-item-chk-name">${esc(task)}</span>
+                </span>
+                <span class="ng-item-chk-state" style="${isSel ? 'background:#d1fae5;color:#065f46;border-color:#6ee7b7' : 'background:#f1f5f9;color:#64748b;border-color:#cbd5e1'}">${isSel ? 'Selected ✔' : 'Select'}</span>
+              </label>`;
+            }).join('')}
+          </div>
+          <div id="btn-tasks-err" class="ng-modal-err" style="margin-top:-6px;margin-bottom:8px">Please select at least one Task Performed.</div>
+
+          <label class="ng-modal-lbl">Result <span style="color:#dc2626">*</span></label>
+          <div class="ng-res-grid" id="btn-res-grid">
+            ${NG_PATROL_RESULTS.map(opt => `<button type="button" class="ng-res-btn ${opt.cls} ${selectedResult === opt.val ? 'active' : ''}" data-btn-res-val="${opt.val}">${esc(opt.label)}</button>`).join('')}
+          </div>
+          <div id="btn-res-err" class="ng-modal-err" style="margin-top:-6px;margin-bottom:8px">Please select a Result (Normal Run, Force Run, or Stopped).</div>
+
+          <label class="ng-modal-lbl" for="btn-remarks-textarea">Remarks — Describe the details <span style="color:#dc2626">*</span></label>
+          <textarea id="btn-remarks-textarea" class="ng-modal-textarea" style="border-color:#cbd5e1" placeholder="Describe the rectification / BTN details (required)...">${esc(targetUnit?.reasonDetail || '')}</textarea>
+          <div id="btn-remarks-err" class="ng-modal-err">Please describe the details in Remarks (minimum 2 words).</div>
+
+          <div style="margin-top:11px">
+            <label class="ng-modal-lbl">"After" Picture <span style="color:#dc2626">*</span></label>
+            <div id="btn-after-box" style="border:1.5px solid ${capturedAfter.dataUrl ? '#059669' : '#cbd5e1'};border-radius:9px;padding:9px 11px;background:${capturedAfter.dataUrl ? '#ecfdf5' : '#f8fafc'};display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+              <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                <div id="btn-after-thumb" style="width:54px;height:54px;border-radius:7px;background:#0f172a;overflow:hidden;display:${capturedAfter.dataUrl ? 'flex' : 'none'};align-items:center;justify-content:center;flex-shrink:0;cursor:pointer" title="Tap to preview">
+                  ${capturedAfter.dataUrl ? `<img src="${esc(capturedAfter.dataUrl)}" alt="After" style="width:100%;height:100%;object-fit:cover"/>` : ''}
+                </div>
+                <div style="min-width:0">
+                  <div id="btn-after-status" style="font-size:.78rem;font-weight:800;color:${capturedAfter.dataUrl ? '#047857' : '#334155'}">${capturedAfter.dataUrl ? 'After Picture Captured ✔' : 'Take "After" picture (Mandatory)'}</div>
+                  <div id="btn-after-ts" style="font-size:.68rem;color:#64748b;font-family:ui-monospace,monospace">${[capturedAfter.date, capturedAfter.time].filter(Boolean).join(' ') || 'Camera capture required for BTN Condition'}</div>
+                </div>
+              </div>
+              <input type="file" accept="image/*" capture="environment" id="btn-after-file" style="display:none"/>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-after-btn" style="background:#059669">📷 ${capturedAfter.dataUrl ? 'Retake "After"' : 'Take "After" Picture'}</button>
+            </div>
+            <div id="btn-after-err" class="ng-modal-err">Please take an "After" picture before confirming BTN.</div>
+          </div>`;
+
+        const tasksGridEl = msgEl.querySelector('#btn-tasks-grid');
+        const tasksErrEl = msgEl.querySelector('#btn-tasks-err');
+        const resGridEl = msgEl.querySelector('#btn-res-grid');
+        const resErrEl = msgEl.querySelector('#btn-res-err');
+        const taEl = msgEl.querySelector('#btn-remarks-textarea');
+        const remErrEl = msgEl.querySelector('#btn-remarks-err');
+        const afterFileEl = msgEl.querySelector('#btn-after-file');
+        const afterBtnEl = msgEl.querySelector('#btn-after-btn');
+        const afterBoxEl = msgEl.querySelector('#btn-after-box');
+        const afterErrEl = msgEl.querySelector('#btn-after-err');
+        const afterThumbEl = msgEl.querySelector('#btn-after-thumb');
+        const afterStatusEl = msgEl.querySelector('#btn-after-status');
+        const afterTsEl = msgEl.querySelector('#btn-after-ts');
+
+        msgEl.querySelectorAll('[data-btn-task-chk]').forEach(chk => {
+          chk.addEventListener('change', () => {
+            const lbl = chk.closest('label');
+            const stEl = lbl?.querySelector('.ng-item-chk-state');
+            if (lbl) {
+              lbl.classList.toggle('checked', chk.checked);
+              lbl.style.borderColor = chk.checked ? '#059669' : '';
+              lbl.style.background = chk.checked ? '#ecfdf5' : '';
+            }
+            if (stEl) {
+              stEl.textContent = chk.checked ? 'Selected ✔' : 'Select';
+              stEl.style.background = chk.checked ? '#d1fae5' : '#f1f5f9';
+              stEl.style.color = chk.checked ? '#065f46' : '#64748b';
+              stEl.style.borderColor = chk.checked ? '#6ee7b7' : '#cbd5e1';
+            }
+            if (msgEl.querySelector('[data-btn-task-chk]:checked')) {
+              tasksGridEl?.classList.remove('err');
+              tasksErrEl?.classList.remove('visible');
+            }
+          });
+        });
+
+        msgEl.querySelectorAll('[data-btn-res-val]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectedResult = btn.getAttribute('data-btn-res-val') || '';
+            msgEl.querySelectorAll('[data-btn-res-val]').forEach(b => {
+              b.classList.toggle('active', b.getAttribute('data-btn-res-val') === selectedResult);
+            });
+            resGridEl?.classList.remove('err');
+            resErrEl?.classList.remove('visible');
+          });
+        });
+
+        taEl.addEventListener('input', () => {
+          if (taEl.value.trim().split(/\s+/).filter(Boolean).length >= 2) {
+            taEl.classList.remove('err');
+            remErrEl?.classList.remove('visible');
+          }
+        });
+
+        afterThumbEl?.addEventListener('click', () => {
+          if (capturedAfter.dataUrl) openImageLightbox(`${unitLabel} — AFTER`, capturedAfter.dataUrl);
+        });
+        afterBtnEl?.addEventListener('click', () => {
+          if (afterFileEl) { afterFileEl.value = ''; afterFileEl.click(); }
+        });
+        afterFileEl?.addEventListener('change', async (ev) => {
+          const file = ev.target.files && ev.target.files[0];
+          if (!file) return;
+          afterBtnEl.textContent = 'Processing... ⏳';
+          afterBtnEl.disabled = true;
+          try {
+            capturedAfter = await processModalCameraFile(file, targetUnit, 'After', '#10b981');
+            if (afterThumbEl) {
+              afterThumbEl.style.display = 'flex';
+              afterThumbEl.innerHTML = `<img src="${esc(capturedAfter.dataUrl)}" alt="After" style="width:100%;height:100%;object-fit:cover"/>`;
+            }
+            if (afterStatusEl) {
+              afterStatusEl.textContent = 'After Picture Captured ✔';
+              afterStatusEl.style.color = '#047857';
+            }
+            if (afterTsEl) afterTsEl.textContent = `${capturedAfter.date} ${capturedAfter.time}`;
+            if (afterBoxEl) {
+              afterBoxEl.style.borderColor = '#059669';
+              afterBoxEl.style.background = '#ecfdf5';
+            }
+            afterErrEl?.classList.remove('visible');
+          } catch (err) {
+            await showModal("Camera Error", "Unable to process captured photo.", { errorMode: true });
+          } finally {
+            afterBtnEl.textContent = capturedAfter.dataUrl ? '📷 Retake "After"' : '📷 Take "After" Picture';
+            afterBtnEl.disabled = false;
+          }
+        });
+
+        actionsEl.innerHTML = '';
+        const close = res => {
+          overlay.classList.remove('active');
+          resolve(res);
+        };
+
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'btn btn-ghost';
+        cancelBtn.textContent = 'Cancel';
+        cancelBtn.onclick = () => close(null);
+
+        const confirmBtn = document.createElement('button');
+        confirmBtn.type = 'button';
+        confirmBtn.className = 'btn btn-primary';
+        confirmBtn.style.background = 'var(--ok)';
+        confirmBtn.textContent = 'Confirm BTN ✔';
+        confirmBtn.onclick = () => {
+          const pickedTasks = Array.from(msgEl.querySelectorAll('[data-btn-task-chk]:checked')).map(c => c.getAttribute('data-btn-task-chk'));
+          if (pickedTasks.length === 0) {
+            tasksGridEl?.classList.add('err');
+            tasksErrEl?.classList.add('visible');
+            return;
+          }
+          if (!selectedResult) {
+            resGridEl?.classList.add('err');
+            resErrEl?.classList.add('visible');
+            return;
+          }
+          const textVal = taEl.value.trim();
+          if (!textVal || textVal.split(/\s+/).filter(Boolean).length < 2) {
+            taEl.classList.add('err');
+            remErrEl?.classList.add('visible');
+            taEl.focus();
+            return;
+          }
+          if (!capturedAfter.dataUrl) {
+            if (afterBoxEl) afterBoxEl.style.borderColor = '#dc2626';
+            afterErrEl?.classList.add('visible');
+            return;
+          }
+          close({
+            btnTasks: pickedTasks.join(', '),
+            acmIssued: pickedTasks.includes('ACM Issued'),
+            resultCat: selectedResult,
+            remarks: textVal,
+            afterPhoto: capturedAfter
+          });
+        };
+
+        actionsEl.appendChild(cancelBtn);
+        actionsEl.appendChild(confirmBtn);
+
+        void overlay.offsetWidth;
+        overlay.classList.add('active');
+      });
+    };
+
     // Per-row Condition (OK / NG) toggle buttons
     container.querySelectorAll('[data-unit-cond-idx]').forEach(cBtn => {
       cBtn.addEventListener('click', async e => {
@@ -5274,14 +5729,16 @@
         const targetU = r.units[idx];
         if (!targetU) return;
 
+        const unitTitle = [r.lineEquipment, targetU.equipNo].filter(Boolean).join(' - ') || `Unit ${idx + 1}`;
+        const unitFullLabel = targetU.conveyorItem ? `${unitTitle} (${targetU.conveyorItem})` : unitTitle;
+
         if (condVal === 'NG') {
-          const unitTitle = [r.lineEquipment, targetU.equipNo].filter(Boolean).join(' - ') || `Unit ${idx + 1}`;
-          const unitFullLabel = targetU.conveyorItem ? `${unitTitle} (${targetU.conveyorItem})` : unitTitle;
           const initialAcm = Boolean(targetU.acmIssued || parseMultiList(targetU.taskPerformed).includes('ACM Issued'));
           const initialNgCols = isMe3Table ? [] : UNIT_LIST_COLUMNS
             .filter(col => String(targetU[col.key] || '').trim() === col.ngVal)
             .map(col => col.key);
           const ngRes = await openNgRemarksModal(
+            targetU,
             unitFullLabel,
             targetU.reasonDetail || '',
             initialAcm,
@@ -5294,10 +5751,18 @@
           state.isDirty = true;
           state.activeUnitIdx = idx;
           targetU.condition = 'NG';
+          targetU.btnResolved = false;
+          targetU.btnTasks = '';
           if (ngRes.resultCat) targetU.resultCat = ngRes.resultCat;
           else if (targetU.resultCat === 'testedOK') targetU.resultCat = '';
           targetU.reasonDetail = ngRes.remarks;
           targetU.acmIssued = Boolean(ngRes.acmIssued);
+          if (!isMe3Table && ngRes.beforePhoto && ngRes.beforePhoto.dataUrl) {
+            targetU.beforeImage = ngRes.beforePhoto.dataUrl;
+            targetU.beforeImageDate = ngRes.beforePhoto.date;
+            targetU.beforeImageTime = ngRes.beforePhoto.time;
+            syncDateTimeFromFirstBefore(r);
+          }
 
           if (isMe3Table) {
             const nextTasks = parseMultiList(targetU.taskPerformed);
@@ -5326,10 +5791,41 @@
           return;
         }
 
+        // Resolving an NG "No." (or editing an existing BTN "No.") to OK opens BTN Condition for all SOPs except BHS-ME3 & BHS-ARP - ME3
+        if (condVal === 'OK' && !isMe3Table && (targetU.condition === 'NG' || targetU.btnResolved)) {
+          const btnRes = await openBtnConditionModal(targetU, unitFullLabel);
+          if (!btnRes) return;
+
+          state.isDirty = true;
+          state.activeUnitIdx = idx;
+          targetU.condition = 'OK';
+          targetU.btnResolved = true;
+          targetU.btnTasks = btnRes.btnTasks;
+          targetU.acmIssued = Boolean(btnRes.acmIssued);
+          targetU.resultCat = btnRes.resultCat;
+          targetU.reasonDetail = btnRes.remarks;
+          if (btnRes.afterPhoto && btnRes.afterPhoto.dataUrl) {
+            targetU.afterImage = btnRes.afterPhoto.dataUrl;
+            targetU.afterImageDate = btnRes.afterPhoto.date;
+            targetU.afterImageTime = btnRes.afterPhoto.time;
+          }
+          UNIT_LIST_COLUMNS.forEach(col => {
+            targetU[col.key] = col.okVal;
+            targetU[col.chkKey] = col.okVal;
+          });
+
+          syncParentSummary(r);
+          saveRecords();
+          renderInput(container);
+          return;
+        }
+
         state.isDirty = true;
-        const hadNgRemCard = Boolean(container.querySelector(`[data-ng-rem-card="${idx}"]`));
+        state.activeUnitIdx = idx;
         targetU.condition = condVal;
         if (condVal === 'OK') {
+          targetU.btnResolved = false;
+          targetU.btnTasks = '';
           targetU.resultCat = 'testedOK';
           targetU.reasonDetail = '';
           targetU.acmIssued = false;
@@ -5349,42 +5845,7 @@
 
         syncParentSummary(r);
         saveRecords();
-
-        if (hadNgRemCard) {
-          renderInput(container);
-          return;
-        }
-
-        if (isMe3Table) {
-          const taskRowBtn = container.querySelector(`[data-unit-dd="taskPerformed"][data-unit-idx="${idx}"]`);
-          if (taskRowBtn) {
-            const sp = taskRowBtn.querySelector('.unit-row-dd-txt');
-            if (sp) sp.textContent = targetU.taskPerformed || 'Select...';
-            taskRowBtn.classList.toggle('empty', !targetU.taskPerformed);
-            taskRowBtn.title = targetU.taskPerformed || 'Select Task Performed';
-          }
-        } else {
-          UNIT_LIST_COLUMNS.forEach(col => {
-            updateRowStatusDisplay(idx, col, targetU[col.key]);
-          });
-        }
-        refreshRowIcon(targetU, idx);
-
-        const grpEl = container.querySelector(`[data-unit-cond-grp="${idx}"]`);
-        grpEl?.querySelectorAll('.unit-cond-btn').forEach(b => {
-          b.classList.toggle('active', b.getAttribute('data-cond-val') === condVal);
-        });
-        const pillEl = container.querySelector(`[data-unit-tab="${idx}"]`);
-        if (pillEl) {
-          pillEl.classList.toggle('cond-ok', isMe3Table && condVal === 'OK');
-          pillEl.classList.toggle('cond-ng', condVal === 'NG');
-        }
-
-        const resSec = container.querySelector('#sec-result');
-        if (resSec) resSec.innerHTML = buildPatrolResultSummaryHtml(r);
-
-        refreshToolbarStatus(container, r);
-        updateInputHighlights(container, r, u);
+        renderInput(container);
       });
     });
 
@@ -5680,8 +6141,9 @@
     const handleSubmit = async () => {
       state.showErrors = true;
       r.units.forEach(unitItem => {
-        if (unitItem.condition === 'OK') unitItem.resultCat = 'testedOK';
+        if (unitItem.condition === 'OK' && !unitItem.btnResolved) unitItem.resultCat = 'testedOK';
       });
+      ensureNonMe3DateTime(r);
       syncDateTimeFromFirstBefore(r);
       syncParentSummary(r);
       const errs = [];
@@ -5916,10 +6378,11 @@
         const isChecked = u.resultCat === k;
         return `<span class="ppm-chk-item ${isChecked ? 'checked' : ''}"><span class="doc-checkbox">${isChecked ? '✓' : '&nbsp;'}</span>${esc(label)}</span>`;
       }).join('');
+      const uRules0 = getMe3PhotoRules(r, 0);
       const stageH = hasCleaning ? 175 : 192;
       const photosHtml = [
-        buildDocPhotoBox(0, 'before', 'Before', 'ppm-tag-before', u.beforeImage, u.beforeImageDate, u.beforeImageTime, 'No "Before" photo', stageH),
-        buildDocPhotoBox(0, 'after', 'After', 'ppm-tag-after', u.afterImage, u.afterImageDate, u.afterImageTime, 'No "After" photo', stageH),
+        buildDocPhotoBox(0, 'before', 'Before', 'ppm-tag-before', u.beforeImage, u.beforeImageDate, u.beforeImageTime, uRules0.beforeNotRequired ? 'Not Required (Condition: OK)' : 'No "Before" photo', stageH),
+        buildDocPhotoBox(0, 'after', 'After', 'ppm-tag-after', u.afterImage, u.afterImageDate, u.afterImageTime, uRules0.afterNotRequired ? 'Not Required' : 'No "After" photo', stageH),
         hasCleaning ? buildDocPhotoBox(0, 'cleaning', 'Cleaning', 'ppm-tag-cleaning', u.cleaningImage, u.cleaningImageDate, u.cleaningImageTime, '', stageH) : ''
       ].join('');
 
@@ -5964,7 +6427,8 @@
               <td class="ppm-lbl">Pulley / Roller</td><td class="ppm-val">${esc(u.pulleyRollerMethod) || '—'}</td>
             </tr>
             <tr>
-              <td class="ppm-lbl">Tunnel / Spiral / PC</td><td class="ppm-val" colspan="3">${esc(u.tunnelSpiralMethod) || '—'}</td>
+              <td class="ppm-lbl">Tunnel / Spiral / PC</td><td class="ppm-val" ${u.btnResolved && u.btnTasks ? '' : 'colspan="3"'}>${esc(u.tunnelSpiralMethod) || '—'}</td>
+              ${u.btnResolved && u.btnTasks ? `<td class="ppm-lbl">BTN Task Performed</td><td class="ppm-val" style="color:#065f46;font-weight:700">${esc(u.btnTasks)}</td>` : ''}
             </tr>
             `}
             <tr><td colspan="4" class="ppm-notes-box" style="padding:6px 8px"><div style="font-size:9px;font-weight:800;color:#475569;text-transform:uppercase;margin-bottom:3px">Remarks / Details:</div><div>${esc(u.reasonDetail) || '—'}</div></td></tr>
@@ -6018,9 +6482,10 @@
             <div><b>Chain/TB:</b> ${esc(u.taskPerformed || '—')}</div>
             <div><b>Belt/Conv:</b> ${esc(u.beltConvMethod || '—')}</div>
             <div><b>Pulley/Rlr:</b> ${esc(u.pulleyRollerMethod || '—')}</div>
-            <div><b>Tunnel/PC:</b> ${esc(u.tunnelSpiralMethod || '—')}</div>`}</td>
+            <div><b>Tunnel/PC:</b> ${esc(u.tunnelSpiralMethod || '—')}</div>
+            ${u.btnResolved && u.btnTasks ? `<div style="margin-top:2px;color:#065f46"><b>BTN Task:</b> ${esc(u.btnTasks)}</div>` : ''}`}</td>
           <td>${esc(u.reasonDetail || '—')}</td>
-          <td>${u.condition ? `<span style="display:inline-block;padding:1px 5px;border-radius:4px;font-size:8.5px;font-weight:800;margin-right:4px;${u.condition === 'NG' ? 'background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5' : 'background:#d1fae5;color:#065f46;border:1px solid #6ee7b7'}">${esc(u.condition)}</span>` : ''}<b>${esc(resLbl)}</b>${u.resultDetail ? `<br/><span style="color:#475569">${esc(u.resultDetail)}</span>` : ''}${params ? `<br/><span class="mono-font" style="font-size:8.5px;color:#334155">${esc(params)}</span>` : ''}</td>
+          <td>${u.condition ? `<span style="display:inline-block;padding:1px 5px;border-radius:4px;font-size:8.5px;font-weight:800;margin-right:4px;${u.condition === 'NG' ? 'background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5' : 'background:#d1fae5;color:#065f46;border:1px solid #6ee7b7'}">${esc(u.condition)}${u.condition === 'OK' && u.btnResolved ? ' • BTN' : ''}</span>` : ''}<b>${esc(resLbl)}</b>${u.resultDetail ? `<br/><span style="color:#475569">${esc(u.resultDetail)}</span>` : ''}${params ? `<br/><span class="mono-font" style="font-size:8.5px;color:#334155">${esc(params)}</span>` : ''}</td>
         </tr>`;
       }).join('');
 
@@ -6075,21 +6540,28 @@
             </div>
           </div>` : ''}`;
       } else {
-        unitPhotoGroups = units.map((u, idx) => {
-          const hasCleaning = Boolean(u.cleaningImage);
-          const uRules = getMe3PhotoRules(r, idx);
-          const beforeEmpty = uRules.beforeNotRequired ? 'Not Required' : 'No "Before" photo';
-          const afterEmpty = uRules.afterNotRequired ? 'Not Required' : 'No "After" photo';
-          const subTitle = `${esc([r.lineEquipment, u.equipNo].filter(Boolean).join(' - ') || ('Unit ' + (idx + 1)))}${u.conveyorItem ? ' — ' + esc(u.conveyorItem) : ''}`;
-          return `<div class="ppm-unit-photo-group">
-            <div class="ppm-unit-photo-subhead"><span>${subTitle}</span><span style="font-size:8.5px;font-weight:600;color:#64748b">${hasCleaning ? 'Before • After • Cleaning' : 'Before • After'}</span></div>
-            <div class="ppm-photo-grid ${hasCleaning ? 'cols-3' : 'cols-2'}">
-              ${buildDocPhotoBox(idx, 'before', 'Before', 'ppm-tag-before', uRules.beforeNotRequired ? '' : u.beforeImage, uRules.beforeNotRequired ? '' : u.beforeImageDate, uRules.beforeNotRequired ? '' : u.beforeImageTime, beforeEmpty, stageH)}
-              ${buildDocPhotoBox(idx, 'after', 'After', 'ppm-tag-after', uRules.afterNotRequired ? '' : u.afterImage, uRules.afterNotRequired ? '' : u.afterImageDate, uRules.afterNotRequired ? '' : u.afterImageTime, afterEmpty, stageH)}
-              ${hasCleaning ? buildDocPhotoBox(idx, 'cleaning', 'Cleaning', 'ppm-tag-cleaning', u.cleaningImage, u.cleaningImageDate, u.cleaningImageTime, '', stageH) : ''}
-            </div>
-          </div>`;
-        }).join('');
+        const photoUnits = units
+          .map((u, idx) => ({ u, idx, uRules: getMe3PhotoRules(r, idx) }))
+          .filter(x => !x.uRules.hideSection || Boolean(x.u.beforeImage || x.u.afterImage || x.u.cleaningImage));
+        if (photoUnits.length === 0) {
+          unitPhotoGroups = `<div style="border:1px solid #334155;padding:10px 12px;background:#f8fafc;color:#475569;font-size:9.5px;text-align:center;font-style:italic">No Reference Images Required — All conveyor units inspected in OK condition.</div>`;
+        } else {
+          const effStageH = photoUnits.length <= 2 ? 132 : (photoUnits.length === 3 ? 102 : (photoUnits.length === 4 ? 86 : 74));
+          unitPhotoGroups = photoUnits.map(({ u, idx, uRules }) => {
+            const hasCleaning = Boolean(u.cleaningImage);
+            const beforeEmpty = uRules.beforeNotRequired ? 'Not Required' : 'No "Before" photo';
+            const afterEmpty = uRules.afterNotRequired ? 'Not Required' : 'No "After" photo';
+            const subTitle = `${esc([r.lineEquipment, u.equipNo].filter(Boolean).join(' - ') || ('Unit ' + (idx + 1)))}${u.conveyorItem ? ' — ' + esc(u.conveyorItem) : ''}${u.btnResolved ? ' (BTN)' : (u.condition === 'NG' ? ' (NG)' : '')}`;
+            return `<div class="ppm-unit-photo-group">
+              <div class="ppm-unit-photo-subhead"><span>${subTitle}</span><span style="font-size:8.5px;font-weight:600;color:#64748b">${hasCleaning ? 'Before • After • Cleaning' : 'Before • After'}</span></div>
+              <div class="ppm-photo-grid ${hasCleaning ? 'cols-3' : 'cols-2'}">
+                ${buildDocPhotoBox(idx, 'before', 'Before', 'ppm-tag-before', uRules.beforeNotRequired ? '' : u.beforeImage, uRules.beforeNotRequired ? '' : u.beforeImageDate, uRules.beforeNotRequired ? '' : u.beforeImageTime, beforeEmpty, effStageH)}
+                ${buildDocPhotoBox(idx, 'after', 'After', 'ppm-tag-after', uRules.afterNotRequired ? '' : u.afterImage, uRules.afterNotRequired ? '' : u.afterImageDate, uRules.afterNotRequired ? '' : u.afterImageTime, afterEmpty, effStageH)}
+                ${hasCleaning ? buildDocPhotoBox(idx, 'cleaning', 'Cleaning', 'ppm-tag-cleaning', u.cleaningImage, u.cleaningImageDate, u.cleaningImageTime, '', effStageH) : ''}
+              </div>
+            </div>`;
+          }).join('');
+        }
       }
 
       bodyHtml = `
@@ -6138,8 +6610,16 @@
     container.innerHTML = `
       <div class="doc-toolbar">
         <div class="rec-select">
-          <span class="b">Viewing:</span>
-          <select class="recpick" id="ppm-doc-recpick">${options}</select>
+          <div class="rec-pick-line">
+            <span class="b" style="white-space:nowrap">Viewing:</span>
+            <select class="recpick" id="ppm-doc-recpick">${options}</select>
+          </div>
+          <div class="toolbar-status-box">
+            <span style="font-weight:700;color:#475569">Status:</span>
+            ${renderStatusChipHtml(r, true)}
+            ${r.isDraft ? `<span class="status-chip chip-open" style="border:1px dashed #94a3b8">Draft</span>` : ''}
+            ${!r.isDraft && r.syncPending ? `<span class="chip-sync">Pending Cloud Sync</span>` : ''}
+          </div>
         </div>
         <div class="btn-row">
           <button type="button" class="btn btn-ghost" id="ppm-edit-btn">← Edit this record</button>
@@ -8689,6 +9169,7 @@
             || uItem.chkTunnelSpiral === 'NG';
 
           const remParts = [];
+          if (uItem.btnResolved && uItem.btnTasks) remParts.push(`BTN (${uItem.btnTasks})`);
           if (uItem.reasonDetail) remParts.push(uItem.reasonDetail);
           if (uItem.paramTemp) remParts.push(`Temp: ${uItem.paramTemp}°C`);
           if (uItem.resultDetail) remParts.push(uItem.resultDetail);
@@ -8717,13 +9198,16 @@
 
     container.innerHTML = `
       <div class="doc-toolbar">
-        <div class="rec-select" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <span class="b" style="white-space:nowrap">Checklist Record:</span>
-          <select class="recpick" id="chk-recpick">${recOptionsHtml}</select>
+        <div class="rec-select">
+          <div class="rec-pick-line">
+            <span class="b" style="white-space:nowrap">Checklist Record:</span>
+            <select class="recpick" id="chk-recpick">${recOptionsHtml}</select>
+          </div>
           <div class="toolbar-status-box">
             <span style="font-weight:700;color:#475569">Status:</span>
             ${renderStatusChipHtml(rec, true)}
             ${rec.isDraft ? `<span class="status-chip chip-open" style="border:1px dashed #94a3b8">Draft</span>` : ''}
+            ${!rec.isDraft && rec.syncPending ? `<span class="chip-sync">Pending Cloud Sync</span>` : ''}
           </div>
         </div>
         <div class="btn-row">
