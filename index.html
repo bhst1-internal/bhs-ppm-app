@@ -1335,7 +1335,6 @@
   let state = {
     tab: 'dashboard',
     planningUnlocked: false,
-    timeRecordUnlocked: false,
     timeRecordSearch: '',
     timeRecordFilterId: 'ALL',
     checklistId: null,
@@ -1724,7 +1723,7 @@
         return;
       }
     }
-    if ((state.tab === 'input' && state.isDirty) || state.tab === 'planning') {
+    if ((state.tab === 'input' && state.isDirty) || state.tab === 'planning' || (state.tab === 'timerecord' && document.activeElement && document.activeElement.id === 'ppm-tor-search')) {
       updateNetworkBadge();
     } else if (!isBackground || state.tab === 'document') {
       render();
@@ -10015,7 +10014,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--line)">
           <div>
             <h3 style="margin:0;font-size:1.02rem;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              <span>🔓 Time of Record — Watermarked Verification Photos</span>
+              <span>Time of Record — Watermarked Verification Photos</span>
               <span class="status-chip chip-done">${visibleItems.length} Photo${visibleItems.length === 1 ? '' : 's'}</span>
             </h3>
             <div style="font-size:.76rem;color:var(--text-sec);margin-top:3px">Admin audit view for watermarked Date &amp; Time of Record photos stored in Google Drive (excluded from Memo Details and Memo View for non-ME3 SOPs).</div>
@@ -10087,11 +10086,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
       if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
     });
 
-    container.querySelector('#ppm-tor-lock-btn')?.addEventListener('click', () => {
-      state.timeRecordUnlocked = false;
-      state.tab = 'dashboard';
-      render();
-    });
+    container.querySelector('#ppm-tor-lock-btn')?.addEventListener('click', () => handlePlanLock(container));
 
     container.querySelectorAll('[data-tor-preview]').forEach(el => {
       el.addEventListener('click', () => {
@@ -10109,7 +10104,6 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
         const cid = String(btn.getAttribute('data-tor-open-memo'));
         state.activeId = cid;
         state.activeUnitIdx = 0;
-        state.timeRecordUnlocked = false;
         state.tab = 'document';
         render();
       });
@@ -10124,7 +10118,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
         <div class="topbar">
           <div class="brand">
             <div class="k">KLIA - Baggage Handling System T1</div>
-            <div class="t">BHS Maintenance : Planned Preventative Maintenance <span id="ppm-secret-trigger" class="ppm-secret-trigger ${state.planningUnlocked ? 'unlocked' : ''}" role="button" tabindex="0" title="${state.planningUnlocked ? 'Planning Mode Unlocked (Click to view or lock)' : 'Click to unlock Planning Mode'}">(PPM)</span></div>
+            <div class="t">BHS Maintenance : Planned Preventative Maintenance <span id="ppm-secret-trigger" class="ppm-secret-trigger ${state.planningUnlocked ? 'unlocked' : ''}" role="button" tabindex="0" title="${state.planningUnlocked ? 'Admin Mode Unlocked (Click to view or lock)' : 'Click to unlock Planning Mode & Time of Record'}">(PPM)</span></div>
           </div>
           <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
             <div id="ppm-net-status" class="net-status-wrap"></div>
@@ -10134,7 +10128,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
               <button type="button" class="tab-btn ${state.tab === 'input' ? 'active' : ''}" data-tab="input">Memo Details</button>
               <button type="button" class="tab-btn ${state.tab === 'document' ? 'active' : ''}" data-tab="document">Memo View</button>
               <button type="button" class="tab-btn ${state.tab === 'checklist' ? 'active' : ''}" data-tab="checklist">Checklist</button>
-              <button type="button" class="tab-btn tab-btn-tor ${state.tab === 'timerecord' ? 'active' : ''}" data-tab="timerecord" title="Admin Only — View watermarked Date & Time of Record photos">${state.tab === 'timerecord' && state.timeRecordUnlocked ? '🔓' : '🔒'} Time of Record</button>
+              ${state.planningUnlocked ? `<button type="button" class="tab-btn tab-btn-planning ${state.tab === 'timerecord' ? 'active' : ''}" data-tab="timerecord" title="View watermarked Date & Time of Record photos"><span class="plan-live-dot"></span>Time of Record</button>` : ''}
             </div>
           </div>
         </div>
@@ -10143,24 +10137,22 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
 
     updateNetworkBadge();
 
-    // "(PPM)" Password Gate Trigger ("KLIA123!")
+    // "(PPM)" Password Gate Trigger ("KLIA123!") — Unlocks both Planning Mode & Time of Record tabs
     const ppmTrigger = ROOT.querySelector('#ppm-secret-trigger');
     const handlePpmSecretTrigger = async () => {
       if (state.tab === 'input' && !await wrapUnsaved()) return;
       if (!state.planningUnlocked) {
-        const pwd = await showModal('Planning Mode Authorization', 'Please enter password to display Planning Mode:', 'prompt');
+        const pwd = await showModal('Admin Authorization', 'Please enter password to display Planning Mode & Time of Record:', 'prompt');
         if (pwd === null) return;
         if (pwd === 'KLIA123!') {
           state.planningUnlocked = true;
-          state.timeRecordUnlocked = false;
           state.tab = 'planning';
           render();
           if (navigator.onLine) fetchCloudPlanning();
         } else {
-          await showModal('Access Denied', 'Incorrect password. Unable to open Planning Mode.', { errorMode: true });
+          await showModal('Access Denied', 'Incorrect password. Unable to unlock Admin tabs.', { errorMode: true });
         }
-      } else if (state.tab !== 'planning') {
-        state.timeRecordUnlocked = false;
+      } else if (state.tab !== 'planning' && state.tab !== 'timerecord') {
         state.tab = 'planning';
         render();
       } else {
@@ -10174,20 +10166,6 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
       const targetTab = b.getAttribute('data-tab');
       if (state.tab === 'input' && targetTab !== 'input' && !await wrapUnsaved()) return;
       if (state.tab === 'planning' && targetTab !== 'planning' && !await wrapPlanningUnsaved(ROOT.querySelector('#ppm-content'), 'Switch Tab')) return;
-
-      if (targetTab === 'timerecord') {
-        if (!(state.tab === 'timerecord' && state.timeRecordUnlocked)) {
-          const pwd = await showModal('Time of Record Authorization', 'Please enter admin password to view Time of Record photos:', 'prompt');
-          if (pwd === null) return;
-          if (pwd !== 'KLIA123!') {
-            await showModal('Access Denied', 'Incorrect password. Unable to open Time of Record.', { errorMode: true });
-            return;
-          }
-          state.timeRecordUnlocked = true;
-        }
-      } else {
-        state.timeRecordUnlocked = false;
-      }
 
       if (targetTab === 'input' && state.tab !== 'input') {
         let existingBlankDraft = state.records.find(x =>
@@ -10218,7 +10196,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
     if (state.tab === 'dashboard') renderDashboard(content);
     else if (state.tab === 'planning' && state.planningUnlocked) renderPlanningRoot(content);
     else if (state.tab === 'checklist') renderChecklist(content);
-    else if (state.tab === 'timerecord' && state.timeRecordUnlocked) renderTimeOfRecordTab(content);
+    else if (state.tab === 'timerecord' && state.planningUnlocked) renderTimeOfRecordTab(content);
     else if (state.tab === 'input') renderInput(content);
     else renderDocument(content);
   }
