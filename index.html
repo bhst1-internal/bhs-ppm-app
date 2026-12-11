@@ -25,6 +25,9 @@
   #ppm-root .tab-btn{border:none;background:transparent;padding:8px 14px;border-radius:8px;font-size:.875rem;font-weight:600;color:var(--text-sec);cursor:pointer;transition:all .15s}
   #ppm-root .tab-btn.active{background:var(--paper);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.12)}
   #ppm-root .tab-btn:hover:not(.active){color:var(--ink)}
+  #ppm-root .tab-btn.tab-btn-tor{display:inline-flex;align-items:center;gap:5px}
+  #ppm-root .tor-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+  #ppm-root .tor-meta-box{padding:10px 12px;background:#f8fafc;border-top:1px solid var(--line);font-size:.74rem;color:#334155;line-height:1.48;display:flex;flex-direction:column;gap:3px}
 
   /* Network & Auto-Refresh Indicator */
   #ppm-root .net-status-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -1116,6 +1119,7 @@
       createdAt: Date.now(), isDraft: true, syncPending: false, status: '',
       sopNo: '', notificationNo: '', workOrderNo: '', maintenanceType: '', interval: '', reportNo: '',
       happeningDate: '', timeOfHappening: '', issuedBy: '', issuedGroup: '',
+      recordTimeImage: '', recordTimeImageDate: '', recordTimeImageTime: '',
       toolNo: '', teamLeader: '',
       title: '', lineEquipment: '', equipNo: '', conveyorItem: '', units: [blankUnit()],
       cat2: {}, beforeImage: '', beforeImageDate: '', beforeImageTime: '',
@@ -1135,6 +1139,12 @@
     const u0Meta = (Array.isArray(r.units) && r.units[0] && r.units[0]._meta && typeof r.units[0]._meta === 'object') ? r.units[0]._meta : {};
     if (r.sopNo === undefined || r.sopNo === '') r.sopNo = r.notificationNo || u0Meta.sopNo || '';
     if (r.interval === undefined || r.interval === '') r.interval = u0Meta.interval || '';
+    if (r.recordTimeImage === undefined) r.recordTimeImage = '';
+    if (r.recordTimeImageDate === undefined) r.recordTimeImageDate = '';
+    if (r.recordTimeImageTime === undefined) r.recordTimeImageTime = '';
+    if (!r.recordTimeImage && u0Meta.recordTimeImage) r.recordTimeImage = u0Meta.recordTimeImage;
+    if (!r.recordTimeImageDate && u0Meta.recordTimeImageDate) r.recordTimeImageDate = u0Meta.recordTimeImageDate;
+    if (!r.recordTimeImageTime && u0Meta.recordTimeImageTime) r.recordTimeImageTime = u0Meta.recordTimeImageTime;
     if (r.plannedWorkRef === undefined || r.plannedWorkRef === null) r.plannedWorkRef = u0Meta.plannedWorkRef || null;
     if (!r.plannedWorkRef || typeof r.plannedWorkRef !== 'object' || (!r.plannedWorkRef.key && !r.plannedWorkRef.activityName)) {
       r.plannedWorkRef = null;
@@ -1184,6 +1194,15 @@
         }
       }
     }
+    // Recover Drive-uploaded parent beforeImage into recordTimeImage when used as non-ME3 Time-of-Record Drive carrier
+    if (!isMe3TableSop(r) && !r.recordTimeImage && u0Meta.hasRecordTimePhoto && r.beforeImage && !r.units.some(u => Boolean(u.beforeImage))) {
+      r.recordTimeImage = r.beforeImage;
+      r.recordTimeImageDate = r.recordTimeImageDate || u0Meta.recordTimeImageDate || r.beforeImageDate || '';
+      r.recordTimeImageTime = r.recordTimeImageTime || u0Meta.recordTimeImageTime || r.beforeImageTime || '';
+      r.beforeImage = '';
+      r.beforeImageDate = '';
+      r.beforeImageTime = '';
+    }
     return r;
   }
 
@@ -1197,29 +1216,47 @@
 
   function ensureNonMe3DateTime(r) {
     if (!r || isMe3TableSop(r)) return;
-    const sopCode = String(r.sopNo || r.notificationNo || '').trim();
-    if (!sopCode) return;
-    if (r.isDraft && (!checkReq(r.issuedBy) || !isValidIssuedGroup(r))) return;
-    const refDt = new Date();
-    if (!checkReq(r.happeningDate)) {
-      r.happeningDate = `${refDt.getFullYear()}-${String(refDt.getMonth() + 1).padStart(2, '0')}-${String(refDt.getDate()).padStart(2, '0')}`;
+    if (r.recordTimeImageDate && r.recordTimeImageDate.includes('/')) {
+      const p = r.recordTimeImageDate.split('/');
+      if (p.length === 3) r.happeningDate = `${p[2]}-${p[1].padStart(2, '0')}-${p[0].padStart(2, '0')}`;
     }
-    if (!checkReq(r.timeOfHappening)) {
-      r.timeOfHappening = `${String(refDt.getHours()).padStart(2, '0')}:${String(refDt.getMinutes()).padStart(2, '0')}`;
+    if (r.recordTimeImageTime && r.recordTimeImageTime.includes(':')) {
+      const tp = r.recordTimeImageTime.split(':');
+      if (tp.length >= 2) r.timeOfHappening = `${tp[0].padStart(2, '0')}:${tp[1].padStart(2, '0')}`;
     }
   }
 
   function syncDateTimeFromFirstBefore(r) {
     const units = normalizeRecord(r).units;
+    if (!isMe3TableSop(r)) {
+      if (r.recordTimeImage && (r.recordTimeImageDate || r.recordTimeImageTime)) {
+        ensureNonMe3DateTime(r);
+        return;
+      }
+      const firstNgBefore = units.find(u => u.beforeImage && (u.beforeImageDate || u.beforeImageTime));
+      if (!firstNgBefore) {
+        if (r.isDraft) {
+          r.happeningDate = '';
+          r.timeOfHappening = '';
+        }
+        return;
+      }
+      if (firstNgBefore.beforeImageDate && firstNgBefore.beforeImageDate.includes('/')) {
+        const p = firstNgBefore.beforeImageDate.split('/');
+        if (p.length === 3) r.happeningDate = `${p[2]}-${p[1].padStart(2, '0')}-${p[0].padStart(2, '0')}`;
+      }
+      if (firstNgBefore.beforeImageTime && firstNgBefore.beforeImageTime.includes(':')) {
+        const tp = firstNgBefore.beforeImageTime.split(':');
+        if (tp.length >= 2) r.timeOfHappening = `${tp[0].padStart(2, '0')}:${tp[1].padStart(2, '0')}`;
+      }
+      return;
+    }
+
     const first = units.find(u => u.beforeImage && (u.beforeImageDate || u.beforeImageTime));
     if (!first) {
       if (!units.some(u => u.beforeImage)) {
-        if (isMe3TableSop(r)) {
-          r.happeningDate = '';
-          r.timeOfHappening = '';
-        } else {
-          ensureNonMe3DateTime(r);
-        }
+        r.happeningDate = '';
+        r.timeOfHappening = '';
       }
       return;
     }
@@ -1245,7 +1282,11 @@
     first._meta = {
       sopNo: r.sopNo || '',
       interval: r.interval || '',
-      plannedWorkRef: r.plannedWorkRef || null
+      plannedWorkRef: r.plannedWorkRef || null,
+      hasRecordTimePhoto: Boolean(r.recordTimeImage),
+      recordTimeImage: String(r.recordTimeImage || '').startsWith('http') ? r.recordTimeImage : '',
+      recordTimeImageDate: r.recordTimeImageDate || '',
+      recordTimeImageTime: r.recordTimeImageTime || ''
     };
     const firstWithBefore = units.find(u => Boolean(u.beforeImage)) || first;
     const firstWithAfter = units.find(u => Boolean(u.afterImage)) || first;
@@ -1294,6 +1335,9 @@
   let state = {
     tab: 'dashboard',
     planningUnlocked: false,
+    timeRecordUnlocked: false,
+    timeRecordSearch: '',
+    timeRecordFilterId: 'ALL',
     checklistId: null,
     checklistFilter: 'ALL',
     planSubTab: 'overall',
@@ -1475,7 +1519,15 @@
     }
     if (lb.parentNode !== ROOT) ROOT.appendChild(lb);
     lb.querySelector('#ppm-lightbox-title').textContent = title;
-    lb.querySelector('#ppm-lightbox-img').src = imgSrc;
+    const lbImg = lb.querySelector('#ppm-lightbox-img');
+    lbImg.onerror = async () => {
+      lbImg.onerror = null;
+      if (imgSrc && !String(imgSrc).startsWith('data:image/')) {
+        const proxyData = await fetchDriveImageAsDataUrl(imgSrc);
+        if (proxyData) lbImg.src = proxyData;
+      }
+    };
+    lbImg.src = imgSrc;
     lb.classList.add('active');
   }
 
@@ -1523,6 +1575,7 @@
         } catch (quotaErr) {
           const slim = state.records.map(rec => ({
             ...rec,
+            recordTimeImage: String(rec.recordTimeImage || '').startsWith('http') ? rec.recordTimeImage : '',
             beforeImage: String(rec.beforeImage || '').startsWith('http') ? rec.beforeImage : '',
             cleaningImage: String(rec.cleaningImage || '').startsWith('http') ? rec.cleaningImage : '',
             afterImage: String(rec.afterImage || '').startsWith('http') ? rec.afterImage : '',
@@ -1631,6 +1684,9 @@
         if (!cloudRec.interval && localMatch.interval) cloudRec.interval = localMatch.interval;
         if (!cloudRec.sopNo && localMatch.sopNo) cloudRec.sopNo = localMatch.sopNo;
         if (!cloudRec.plannedWorkRef && localMatch.plannedWorkRef) cloudRec.plannedWorkRef = localMatch.plannedWorkRef;
+        if (!cloudRec.recordTimeImage && localMatch.recordTimeImage) cloudRec.recordTimeImage = localMatch.recordTimeImage;
+        if (!cloudRec.recordTimeImageDate && localMatch.recordTimeImageDate) cloudRec.recordTimeImageDate = localMatch.recordTimeImageDate;
+        if (!cloudRec.recordTimeImageTime && localMatch.recordTimeImageTime) cloudRec.recordTimeImageTime = localMatch.recordTimeImageTime;
         if (Array.isArray(localMatch.units)) {
           cloudRec.units.forEach((cu, idx) => {
             const lu = localMatch.units[idx];
@@ -1758,7 +1814,7 @@
       }
       for (const rec of pendingRecords) {
         syncParentSummary(rec);
-        await postPayloadWithTimeout({ ...rec, syncPending: false }, 25000);
+        await postPayloadWithTimeout(buildRecordCloudPayload(rec), 25000);
         rec.syncPending = false;
         syncedCount++;
       }
@@ -1859,10 +1915,29 @@
     return '—';
   }
 
+  function buildRecordCloudPayload(r) {
+    syncParentSummary(r);
+    const useParentBeforeCarrier = !isMe3TableSop(r) && Boolean(r.recordTimeImage) && !(r.units || []).some(u => Boolean(u.beforeImage));
+    return {
+      ...r,
+      sopNo: r.sopNo || '',
+      notificationNo: r.sopNo || r.notificationNo || '',
+      interval: r.interval || '',
+      intervalLabel: r.interval ? formatIntervalOptionLabel(r.interval) : '',
+      recordTimeImage: r.recordTimeImage || '',
+      recordTimeImageDate: r.recordTimeImageDate || '',
+      recordTimeImageTime: r.recordTimeImageTime || '',
+      beforeImage: useParentBeforeCarrier ? r.recordTimeImage : (r.beforeImage || ''),
+      beforeImageDate: useParentBeforeCarrier ? (r.recordTimeImageDate || '') : (r.beforeImageDate || ''),
+      beforeImageTime: useParentBeforeCarrier ? (r.recordTimeImageTime || '') : (r.beforeImageTime || ''),
+      syncPending: false
+    };
+  }
+
   function displayFullDate(r) {
     const norm = normalizeDateStr(r.happeningDate);
     if (norm && norm.includes('-')) { const p = norm.substring(0, 10).split('-'); if (p.length === 3) return `${p[2]}/${p[1]}/${p[0]}`; }
-    return r.beforeImageDate || '—';
+    return r.recordTimeImageDate || r.beforeImageDate || '—';
   }
 
   function getTs(iso) {
@@ -3590,7 +3665,7 @@
     const sopCode = String(r.sopNo || r.notificationNo || '').trim();
     const firstU = Array.isArray(r.units) ? r.units[0] : null;
     if (firstU && firstU.beforeImage) return false;
-    if (r._beforeGatePassed) return false;
+    if (r.recordTimeImage) return false;
     return !sopCode;
   }
 
@@ -3598,19 +3673,14 @@
     if (!r || !r.isDraft) return false;
     const sopCode = String(r.sopNo || r.notificationNo || '').trim();
     if (!sopCode) return false;
-    if (!isMe3TableSop(r)) {
-      if (r._nonMe3GatePassed) return false;
-      const ready = checkReq(r.issuedBy) && isValidIssuedGroup(r);
-      if (ready) {
-        r._nonMe3GatePassed = true;
-        ensureNonMe3DateTime(r);
-        return false;
-      }
+    if (isMe3TableSop(r)) {
+      if (r._me3BeforeGatePassed) return false;
+      const firstU = Array.isArray(r.units) ? r.units[0] : null;
+      if (firstU && firstU.beforeImage) return false;
       return true;
     }
-    if (r._beforeGatePassed) return false;
-    const firstU = Array.isArray(r.units) ? r.units[0] : null;
-    if (firstU && firstU.beforeImage) return false;
+    if (r._nonMe3TimeGatePassed) return false;
+    if (r.recordTimeImage) return false;
     return true;
   }
 
@@ -4543,24 +4613,28 @@
 
         ${isInitialSopPending(r) ? '' : (isBeforeGatePending(r) ? (() => {
           const firstConveyorTag = [r.lineEquipment, r.units[0]?.equipNo].filter(Boolean).join(' - ') || String(r.sopNo || '').trim() || 'First Equipment';
+          const readyForPhoto = checkReq(r.issuedBy) && isValidIssuedGroup(r);
           if (!isMe3Table) {
             return `<div class="before-gate-card" id="ppm-before-gate-card">
               <div class="before-gate-text">
-                <div style="font-weight:800;font-size:.86rem;margin-bottom:2px">Step 1: Complete Issued By &amp; Group (${esc(r.sopNo || firstConveyorTag)})</div>
-                <div>Please select <b>Issued By</b> and <b>Group</b> above to unlock the full <b>Memo Details</b> form.</div>
+                <div style="font-weight:800;font-size:.86rem;margin-bottom:2px">Step 1: Capture "Date &amp; Time of Record" Photo (${esc(r.sopNo || firstConveyorTag)})</div>
+                <div>${readyForPhoto
+                  ? '<b>Issued By</b> and <b>Group</b> are complete. Take the verification photo to capture <b>Date</b> &amp; <b>Time of Record</b> and unlock the full Memo Details form (saved to Google Drive only; not shown in Memo Details or Memo View).'
+                  : 'Please complete <b>Issued By</b> and <b>Group</b> above to capture the <b>Date &amp; Time of Record</b> photo before continuing.'}</div>
               </div>
+              <input type="file" accept="image/*" capture="environment" id="ppm-gate-before-input" style="display:none"/>
+              ${readyForPhoto ? `<button type="button" class="btn btn-primary" id="ppm-gate-before-btn">Take "Time of Record" Photo</button>` : ''}
             </div>`;
           }
-          const readyForBefore = checkReq(r.issuedBy) && isValidIssuedGroup(r);
           return `<div class="before-gate-card" id="ppm-before-gate-card">
             <div class="before-gate-text">
               <div style="font-weight:800;font-size:.86rem;margin-bottom:2px">Step 1: Capture "Before" Reference Photo (${esc(firstConveyorTag)})</div>
-              <div>${readyForBefore
+              <div>${readyForPhoto
                 ? '<b>Issued By</b> and <b>Group</b> are complete. Take the <b>Before</b> picture to unlock the full Memo Details form.'
                 : 'Please complete <b>Issued By</b> and <b>Group</b> above to capture the <b>Before</b> picture before continuing.'}</div>
             </div>
             <input type="file" accept="image/*" capture="environment" id="ppm-gate-before-input" style="display:none"/>
-            ${readyForBefore ? `<button type="button" class="btn btn-primary" id="ppm-gate-before-btn">Take "Before" Photo</button>` : ''}
+            ${readyForPhoto ? `<button type="button" class="btn btn-primary" id="ppm-gate-before-btn">Take "Before" Photo</button>` : ''}
           </div>`;
         })() : `
         <div class="sec" id="sec-category">
@@ -4787,6 +4861,7 @@
       if (!file) return;
       const firstU = r.units[0];
       if (!firstU) return;
+      const me3ModeNow = isMe3TableSop(r);
       const gateBtn = container.querySelector('#ppm-gate-before-btn');
       if (gateBtn) { gateBtn.textContent = 'Processing photo... ⏳'; gateBtn.disabled = true; }
       try {
@@ -4794,32 +4869,46 @@
         const yyyy = now.getFullYear(), mm = String(now.getMonth() + 1).padStart(2, '0'), dd = String(now.getDate()).padStart(2, '0');
         const hNoPad = String(now.getHours()), min = String(now.getMinutes()).padStart(2, '0'), ss = String(now.getSeconds()).padStart(2, '0');
         const formattedDate = `${dd}/${mm}/${yyyy}`, watermarkTime = `${hNoPad}:${min}:${ss}`;
-        const locText = [r.lineEquipment, firstU.equipNo].filter(Boolean).join(' - ') || 'Not Specified';
-        const dataUrl = await optimizeCameraImage(file, {
-          date: formattedDate, time: watermarkTime, location: locText, tag: 'Before', accentColor: '#f59e0b'
-        });
+
+        if (me3ModeNow) {
+          const locText = [r.lineEquipment, firstU.equipNo].filter(Boolean).join(' - ') || 'Not Specified';
+          const dataUrl = await optimizeCameraImage(file, {
+            date: formattedDate, time: watermarkTime, location: locText, tag: 'Before', accentColor: '#f59e0b'
+          });
+          firstU.beforeImage = dataUrl;
+          firstU.beforeImageDate = formattedDate;
+          firstU.beforeImageTime = watermarkTime;
+          r._me3BeforeGatePassed = true;
+        } else {
+          const locText = [r.sopNo, r.lineEquipment, firstU.equipNo].filter(Boolean).join(' - ') || 'Not Specified';
+          const dataUrl = await optimizeCameraImage(file, {
+            date: formattedDate, time: watermarkTime, location: locText, tag: 'Time of Record', accentColor: '#2563eb'
+          });
+          r.recordTimeImage = dataUrl;
+          r.recordTimeImageDate = formattedDate;
+          r.recordTimeImageTime = watermarkTime;
+          r._nonMe3TimeGatePassed = true;
+        }
+
         state.isDirty = true;
-        firstU.beforeImage = dataUrl;
-        firstU.beforeImageDate = formattedDate;
-        firstU.beforeImageTime = watermarkTime;
-        r._beforeGatePassed = true;
         syncDateTimeFromFirstBefore(r);
         syncParentSummary(r);
         saveRecords();
         renderInput(container);
       } catch (err) {
-        if (gateBtn) { gateBtn.textContent = 'Take "Before" Photo'; gateBtn.disabled = false; }
+        if (gateBtn) {
+          gateBtn.textContent = me3ModeNow ? 'Take "Before" Photo' : 'Take "Time of Record" Photo';
+          gateBtn.disabled = false;
+        }
         await showModal("Camera Error", "Unable to process captured photo.", { errorMode: true });
       }
     });
 
     const checkAndPromptBeforePicture = () => {
-      if (!isMe3TableSop(r) || !isBeforeGatePending(r)) return;
-      const hasIssued = checkReq(r.issuedBy);
-      const igStr = String(r.issuedGroup || '').trim();
-      const hasGroup = checkReq(igStr) && !(igStr.toUpperCase().startsWith('VENDOR') && igStr.toUpperCase() === 'VENDOR');
-      if (!hasIssued || !hasGroup) return;
+      if (!isBeforeGatePending(r)) return;
+      if (!checkReq(r.issuedBy) || !isValidIssuedGroup(r)) return;
 
+      const me3ModeNow = isMe3TableSop(r);
       const hasEquipTag = Boolean([r.lineEquipment, r.units[0]?.equipNo].filter(Boolean).length);
       const firstConveyorTag = [r.lineEquipment, r.units[0]?.equipNo].filter(Boolean).join(' - ') || String(r.sopNo || '').trim() || 'Equipment';
       let overlay = document.getElementById('ppm-modal-overlay');
@@ -4834,14 +4923,16 @@
       const inputEl = overlay.querySelector('#ppm-modal-input');
       const actionsEl = overlay.querySelector('#ppm-modal-actions');
 
-      titleEl.textContent = 'Take "Before" Picture';
+      titleEl.textContent = me3ModeNow ? 'Take "Before" Picture' : 'Capture "Time of Record" Photo';
       inputEl.style.display = 'none';
       msgEl.style.whiteSpace = 'normal';
       msgEl.innerHTML = `
         <div class="ng-modal-unit-tag" style="background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8">${esc(r.sopNo)} — ${esc(firstConveyorTag)}</div>
-        <div style="font-size:.85rem;color:#1f2937;line-height:1.5">${hasEquipTag
-          ? `Please take a <b>Before</b> picture of the first conveyor/equipment (<b>${esc(firstConveyorTag)}</b>) before proceeding to the full <b>Memo Details</b> form.`
-          : `Please take a <b>Before</b> picture for <b>${esc(firstConveyorTag)}</b> before proceeding to the full <b>Memo Details</b> form.`}</div>`;
+        <div style="font-size:.85rem;color:#1f2937;line-height:1.5">${me3ModeNow
+          ? (hasEquipTag
+              ? `Please take a <b>Before</b> picture of the first conveyor/equipment (<b>${esc(firstConveyorTag)}</b>) before proceeding to the full <b>Memo Details</b> form.`
+              : `Please take a <b>Before</b> picture for <b>${esc(firstConveyorTag)}</b> before proceeding to the full <b>Memo Details</b> form.`)
+          : `Please take a verification photo to capture the <b>Date</b> and <b>Time of Record</b> for <b>${esc(r.sopNo)}</b>. This watermarked photo will be saved to <b>Google Drive</b> for records and will not be shown in Memo Details or Memo View.`}</div>`;
 
       actionsEl.innerHTML = '';
       const close = () => overlay.classList.remove('active');
@@ -4855,7 +4946,7 @@
       const camBtn = document.createElement('button');
       camBtn.type = 'button';
       camBtn.className = 'btn btn-primary';
-      camBtn.textContent = 'Take "Before" Picture';
+      camBtn.textContent = me3ModeNow ? 'Take "Before" Picture' : 'Take "Time of Record" Photo';
       camBtn.onclick = () => {
         close();
         triggerGateBeforeCamera();
@@ -6484,7 +6575,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
           state.isDirty = true;
           if (slot === 'before') {
             targetUnit.beforeImage = dataUrl; targetUnit.beforeImageDate = formattedDate; targetUnit.beforeImageTime = watermarkTime;
-            r._beforeGatePassed = true;
+            if (isMe3TableSop(r)) r._me3BeforeGatePassed = true;
             syncDateTimeFromFirstBefore(r);
           } else if (slot === 'cleaning') {
             targetUnit.cleaningImage = dataUrl; targetUnit.cleaningImageDate = formattedDate; targetUnit.cleaningImageTime = watermarkTime; targetUnit.showCleaningBox = true;
@@ -6511,7 +6602,11 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
       syncDateTimeFromFirstBefore(r);
       syncParentSummary(r);
       const errs = [];
-      if (!checkReq(r.happeningDate) || !checkReq(r.timeOfHappening)) errs.push("[SOP No. & Work Order] Date & Time of Record (Capture 'Before' photo)");
+      if (!checkReq(r.happeningDate) || !checkReq(r.timeOfHappening)) {
+        errs.push(isMe3Table
+          ? "[SOP No. & Work Order] Date & Time of Record (Capture 'Before' photo)"
+          : "[SOP No. & Work Order] Date & Time of Record (Capture 'Time of Record' photo)");
+      }
       if (!checkReq(r.issuedBy)) errs.push("[SOP No. & Work Order] Issued By");
       const ig = r.issuedGroup || '';
       if (!ig || (ig.toUpperCase().startsWith('VENDOR') && ig.trim().toUpperCase() === 'VENDOR')) errs.push("[SOP No. & Work Order] Group");
@@ -6634,14 +6729,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
       const submitBtns = [container.querySelector('#ppm-submit-btn'), container.querySelector('#ppm-submit-btn-bottom')].filter(Boolean);
       submitBtns.forEach(b => { b.textContent = 'Saving... ⏳'; b.disabled = true; });
       try {
-        const submitPayload = {
-          ...r,
-          sopNo: r.sopNo || '',
-          notificationNo: r.sopNo || r.notificationNo || '',
-          interval: r.interval || '',
-          intervalLabel: r.interval ? formatIntervalOptionLabel(r.interval) : '',
-          syncPending: false
-        };
+        const submitPayload = buildRecordCloudPayload(r);
         await postPayloadWithTimeout(submitPayload, 25000);
         r.syncPending = false;
         await saveRecords();
@@ -9877,6 +9965,157 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
     });
   }
 
+  // ==================== ADMIN "TIME OF RECORD" TAB (PASSWORD: KLIA123!) ====================
+  function getRecordTimePhotoInfo(rec) {
+    normalizeRecord(rec);
+    if (rec.recordTimeImage) {
+      return {
+        img: rec.recordTimeImage,
+        date: rec.recordTimeImageDate || displayFullDate(rec),
+        time: rec.recordTimeImageTime || rec.timeOfHappening || '—',
+        kind: 'Time of Record Photo (Drive Only)',
+        badgeCls: 'badge-cleaning'
+      };
+    }
+    if (isMe3TableSop(rec) && Array.isArray(rec.units) && rec.units[0] && rec.units[0].beforeImage) {
+      return {
+        img: rec.units[0].beforeImage,
+        date: rec.units[0].beforeImageDate || displayFullDate(rec),
+        time: rec.units[0].beforeImageTime || rec.timeOfHappening || '—',
+        kind: 'ME3 Before Reference Photo',
+        badgeCls: 'badge-before'
+      };
+    }
+    return null;
+  }
+
+  function renderTimeOfRecordTab(container) {
+    const q = String(state.timeRecordSearch || '').trim().toLowerCase();
+    const filterId = String(state.timeRecordFilterId || 'ALL');
+    const allWithPhotos = state.records
+      .map(rec => ({ rec, info: getRecordTimePhotoInfo(rec) }))
+      .filter(x => x.info && x.info.img)
+      .sort((a, b) => Number(b.rec.createdAt) - Number(a.rec.createdAt));
+
+    const visibleItems = allWithPhotos.filter(({ rec, info }) => {
+      if (filterId !== 'ALL' && String(rec.createdAt) !== filterId) return false;
+      if (!q) return true;
+      const hay = [rec.reportNo, rec.sopNo, rec.lineEquipment, rec.title, rec.issuedBy, rec.issuedGroup, info.date, info.time].join(' ').toLowerCase();
+      return hay.includes(q);
+    });
+
+    const pickerOptions = `<option value="ALL" ${filterId === 'ALL' ? 'selected' : ''}>All Records (${allWithPhotos.length})</option>` +
+      allWithPhotos.map(({ rec, info }) => {
+        const tag = `${rec.isDraft ? '[Draft] ' : (rec.syncPending ? '[Pending Sync] ' : '')}BHS/PPM ${rec.reportNo || 'N/A'} — ${rec.sopNo || 'SOP'} (${info.date} ${info.time})`;
+        return `<option value="${esc(rec.createdAt)}" ${filterId === String(rec.createdAt) ? 'selected' : ''}>${esc(tag)}</option>`;
+      }).join('');
+
+    container.innerHTML = `
+      <div class="table-panel">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--line)">
+          <div>
+            <h3 style="margin:0;font-size:1.02rem;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span>🔓 Time of Record — Watermarked Verification Photos</span>
+              <span class="status-chip chip-done">${visibleItems.length} Photo${visibleItems.length === 1 ? '' : 's'}</span>
+            </h3>
+            <div style="font-size:.76rem;color:var(--text-sec);margin-top:3px">Admin audit view for watermarked Date &amp; Time of Record photos stored in Google Drive (excluded from Memo Details and Memo View for non-ME3 SOPs).</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <select class="recpick" id="ppm-tor-recpick" style="max-width:270px">${pickerOptions}</select>
+            <input type="text" id="ppm-tor-search" placeholder="Search Report No., SOP, Line, Issued By..." value="${esc(state.timeRecordSearch)}" style="min-width:220px;padding:7px 10px;border:1px solid var(--line);border-radius:7px;font-size:.75rem;background:var(--input-bg)"/>
+            <button type="button" class="btn btn-danger btn-sm" id="ppm-tor-lock-btn">🔒 Lock Tab</button>
+          </div>
+        </div>
+        ${visibleItems.length === 0
+          ? `<div class="empty-state">No watermarked Time of Record photos found${(q || filterId !== 'ALL') ? ' for the selected filter' : ' yet. Capture a Time of Record photo when creating a Memo to view it here'}.</div>`
+          : `<div class="tor-grid">
+              ${visibleItems.map(({ rec, info }) => {
+                const isDriveUrl = String(info.img).startsWith('http');
+                const syncBadge = rec.isDraft
+                  ? `<span class="status-chip chip-open" style="border:1px dashed #94a3b8">Draft (Local)</span>`
+                  : (rec.syncPending
+                      ? `<span class="chip-sync">Pending Drive Sync</span>`
+                      : `<span class="status-chip chip-done">Saved in Drive</span>`);
+                return `<div class="ref-img-card">
+                  <div class="ref-img-unit-bar">
+                    <span>BHS/PPM ${esc(rec.reportNo || 'N/A')} • ${esc(rec.sopNo || '—')}</span>
+                    ${syncBadge}
+                  </div>
+                  <div class="ref-img-header">
+                    <span class="ref-img-badge ${info.badgeCls}">${esc(info.kind)}</span>
+                    <span class="ref-img-meta">${esc(info.date)} ${esc(info.time)}</span>
+                  </div>
+                  <div class="ref-img-stage" style="height:230px" data-tor-preview="${esc(rec.createdAt)}" title="Click to enlarge watermarked photo">
+                    <img class="ref-img-preview" data-tor-img="${esc(rec.createdAt)}" src="${esc(info.img)}" alt="Time of Record Watermarked Photo"/>
+                  </div>
+                  <div class="tor-meta-box">
+                    <div><b>Date &amp; Time of Record:</b> <span class="mono-font">${esc(displayFullDate(rec))} ${esc(rec.timeOfHappening || info.time)}</span></div>
+                    <div><b>Line / Equipment:</b> ${esc([rec.lineEquipment, rec.equipNo].filter(Boolean).join(' — ') || '—')}</div>
+                    <div><b>Issued By:</b> ${esc(rec.issuedBy || '—')} (${esc(rec.issuedGroup || '—')})</div>
+                    <div style="display:flex;gap:6px;margin-top:6px">
+                      <button type="button" class="btn btn-primary btn-sm" style="flex:1" data-tor-preview="${esc(rec.createdAt)}">Zoom Watermark</button>
+                      <button type="button" class="btn btn-ghost btn-sm" data-tor-open-memo="${esc(rec.createdAt)}">Open Memo</button>
+                      ${isDriveUrl ? `<a href="${esc(info.img)}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm" style="text-decoration:none;display:inline-flex;align-items:center" title="Open file in Google Drive">Drive ↗</a>` : ''}
+                    </div>
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>`}
+      </div>`;
+
+    // Proxy fallback for Google Drive hosted images if browser blocks direct Drive thumbnail/view URL
+    container.querySelectorAll('img[data-tor-img]').forEach(imgEl => {
+      imgEl.addEventListener('error', async function handleImgErr() {
+        imgEl.removeEventListener('error', handleImgErr);
+        const origSrc = imgEl.getAttribute('src') || '';
+        if (origSrc && !origSrc.startsWith('data:image/')) {
+          const dataUrl = await fetchDriveImageAsDataUrl(origSrc);
+          if (dataUrl) imgEl.src = dataUrl;
+        }
+      });
+    });
+
+    container.querySelector('#ppm-tor-recpick')?.addEventListener('change', (e) => {
+      state.timeRecordFilterId = e.target.value;
+      renderTimeOfRecordTab(container);
+    });
+
+    container.querySelector('#ppm-tor-search')?.addEventListener('input', (e) => {
+      state.timeRecordSearch = e.target.value;
+      renderTimeOfRecordTab(container);
+      const inp = container.querySelector('#ppm-tor-search');
+      if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+    });
+
+    container.querySelector('#ppm-tor-lock-btn')?.addEventListener('click', () => {
+      state.timeRecordUnlocked = false;
+      state.tab = 'dashboard';
+      render();
+    });
+
+    container.querySelectorAll('[data-tor-preview]').forEach(el => {
+      el.addEventListener('click', () => {
+        const cid = String(el.getAttribute('data-tor-preview'));
+        const rec = state.records.find(x => String(x.createdAt) === cid);
+        if (!rec) return;
+        const info = getRecordTimePhotoInfo(rec);
+        if (!info || !info.img) return;
+        openImageLightbox(`BHS/PPM ${rec.reportNo || 'N/A'} (${rec.sopNo || ''}) — TIME OF RECORD: ${info.date} ${info.time}`, info.img);
+      });
+    });
+
+    container.querySelectorAll('[data-tor-open-memo]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cid = String(btn.getAttribute('data-tor-open-memo'));
+        state.activeId = cid;
+        state.activeUnitIdx = 0;
+        state.timeRecordUnlocked = false;
+        state.tab = 'document';
+        render();
+      });
+    });
+  }
+
   // ==================== APP SHELL & GLOBAL LISTENERS ====================
   function render() {
     closePlanPopover();
@@ -9895,6 +10134,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
               <button type="button" class="tab-btn ${state.tab === 'input' ? 'active' : ''}" data-tab="input">Memo Details</button>
               <button type="button" class="tab-btn ${state.tab === 'document' ? 'active' : ''}" data-tab="document">Memo View</button>
               <button type="button" class="tab-btn ${state.tab === 'checklist' ? 'active' : ''}" data-tab="checklist">Checklist</button>
+              <button type="button" class="tab-btn tab-btn-tor ${state.tab === 'timerecord' ? 'active' : ''}" data-tab="timerecord" title="Admin Only — View watermarked Date & Time of Record photos">${state.tab === 'timerecord' && state.timeRecordUnlocked ? '🔓' : '🔒'} Time of Record</button>
             </div>
           </div>
         </div>
@@ -9912,6 +10152,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
         if (pwd === null) return;
         if (pwd === 'KLIA123!') {
           state.planningUnlocked = true;
+          state.timeRecordUnlocked = false;
           state.tab = 'planning';
           render();
           if (navigator.onLine) fetchCloudPlanning();
@@ -9919,6 +10160,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
           await showModal('Access Denied', 'Incorrect password. Unable to open Planning Mode.', { errorMode: true });
         }
       } else if (state.tab !== 'planning') {
+        state.timeRecordUnlocked = false;
         state.tab = 'planning';
         render();
       } else {
@@ -9932,11 +10174,27 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
       const targetTab = b.getAttribute('data-tab');
       if (state.tab === 'input' && targetTab !== 'input' && !await wrapUnsaved()) return;
       if (state.tab === 'planning' && targetTab !== 'planning' && !await wrapPlanningUnsaved(ROOT.querySelector('#ppm-content'), 'Switch Tab')) return;
+
+      if (targetTab === 'timerecord') {
+        if (!(state.tab === 'timerecord' && state.timeRecordUnlocked)) {
+          const pwd = await showModal('Time of Record Authorization', 'Please enter admin password to view Time of Record photos:', 'prompt');
+          if (pwd === null) return;
+          if (pwd !== 'KLIA123!') {
+            await showModal('Access Denied', 'Incorrect password. Unable to open Time of Record.', { errorMode: true });
+            return;
+          }
+          state.timeRecordUnlocked = true;
+        }
+      } else {
+        state.timeRecordUnlocked = false;
+      }
+
       if (targetTab === 'input' && state.tab !== 'input') {
         let existingBlankDraft = state.records.find(x =>
           x.isDraft &&
           !checkReq(x.sopNo || x.notificationNo) &&
           !x.plannedWorkRef &&
+          !x.recordTimeImage &&
           !(Array.isArray(x.units) && x.units[0] && x.units[0].beforeImage)
         );
         if (!existingBlankDraft) {
@@ -9960,6 +10218,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
     if (state.tab === 'dashboard') renderDashboard(content);
     else if (state.tab === 'planning' && state.planningUnlocked) renderPlanningRoot(content);
     else if (state.tab === 'checklist') renderChecklist(content);
+    else if (state.tab === 'timerecord' && state.timeRecordUnlocked) renderTimeOfRecordTab(content);
     else if (state.tab === 'input') renderInput(content);
     else renderDocument(content);
   }
