@@ -65,6 +65,7 @@
   #ppm-root .panel .hint{font-size:.75rem;color:var(--line-dark);margin-bottom:8px}
   #ppm-root .export-chart-btn{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:6px;border:1px solid var(--line);font-size:.65rem;font-weight:700;color:var(--text-sec);cursor:pointer;background:var(--bg);transition:all .15s}
   #ppm-root .export-chart-btn:hover{background:var(--line);color:var(--ink)}
+  #ppm-root .export-chart-btn.active{background:#eff6ff;border-color:var(--accent);color:var(--accent);box-shadow:0 1px 2px rgba(37,99,235,.15)}
   #ppm-root .comp-gran-group{display:inline-flex;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:2px;gap:2px}
   #ppm-root .comp-gran-btn{border:none;background:transparent;padding:3px 8px;border-radius:5px;font-size:.66rem;font-weight:700;color:var(--text-sec);cursor:pointer;transition:all .15s;line-height:1.2}
   #ppm-root .comp-gran-btn:hover:not(.active){color:var(--ink)}
@@ -100,6 +101,7 @@
   #ppm-root .table-scroll{width:100%;overflow-x:auto}
   #ppm-root table.list{width:100%;border-collapse:collapse;min-width:860px}
   #ppm-root table.list th{text-align:left;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--text-sec);background-color:var(--input-bg);padding:7px 8px;border-bottom:2px solid var(--line);white-space:nowrap}
+  #ppm-root table.list th.tc,#ppm-root table.list td.tc{text-align:center}
   #ppm-root table.list td{font-size:.72rem;color:var(--ink-light);padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
   #ppm-root table.list tr.grp-first td{border-top:1px solid #cbd5e1}
   #ppm-root table.list tr.grp-sub td{border-top:1px dashed #e5e7eb;background:#fcfdff}
@@ -683,7 +685,7 @@
     #ppm-root input[type=number],#ppm-root textarea,#ppm-root select,
     #ppm-root .dd-btn,#ppm-root .dd-search,#ppm-root select.recpick,#ppm-root #ppm-modal-input{font-size:16px}
     #ppm-root .status-tip-box{width:min(265px,82vw)}
-    #ppm-root .doc-scroll{padding:12px 8px;overflow-x:hidden}
+    #ppm-root .doc-scroll,#ppm-root .chk-scroll{padding:12px 8px;overflow-x:auto}
   }
 
   /* App Update Notification Banner */
@@ -733,8 +735,9 @@
   #ppm-root .chk-filter-btn{border:none;background:transparent;padding:6px 11px;border-radius:6px;font-size:.78rem;font-weight:700;color:var(--text-sec);cursor:pointer;transition:all .15s;line-height:1.2;white-space:nowrap}
   #ppm-root .chk-filter-btn:hover:not(.active){color:var(--ink);background:#f1f5f9}
   #ppm-root .chk-filter-btn.active{background:var(--accent);color:#ffffff;box-shadow:0 1px 3px rgba(37,99,235,.25)}
-  #ppm-root .chk-scroll{width:100%;overflow-x:auto;border:1.5px solid #1e293b;border-radius:6px;background:#ffffff}
-  #ppm-root .chk-sheet{min-width:1180px;background:#ffffff;padding:14px 14px 12px;color:#0f172a;font-family:Arial,Helvetica,sans-serif}
+  #ppm-root .chk-scroll{width:100%;overflow-x:auto;overflow-y:auto;background:#cbd5e1;padding:24px 14px;border-radius:12px;max-height:calc(100vh - 140px)}
+  #ppm-root .chk-scale-wrap{margin:0 auto;position:relative}
+  #ppm-root .chk-sheet{width:1180px;min-width:1180px;margin:0 auto;background:#ffffff;padding:18px 20px 16px;color:#0f172a;font-family:Arial,Helvetica,sans-serif;box-shadow:0 6px 24px rgba(15,23,42,.18);border-radius:4px}
   #ppm-root .chk-doc-title{text-align:center;font-size:15px;font-weight:900;letter-spacing:.03em;text-transform:uppercase;color:#0f172a;padding:7px 10px;border:1.5px solid #0f172a;background:#f8fafc;margin-bottom:8px}
   #ppm-root .chk-meta-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:12px;margin-bottom:10px;font-size:10.5px}
   #ppm-root table.chk-meta-tbl{width:100%;border-collapse:collapse}
@@ -782,8 +785,9 @@
     #ppm-root{background:#fff!important;min-height:0!important}
     #ppm-root .topbar,#ppm-root .doc-toolbar,.chk-toolbar,.plan-hero,.plan-subtabs,.plan-kpi-grid,.plan-filter-bar,.pm-det-toolbar,.pm-no-export,#ppm-plan-popover,#ppm-modal-overlay,#ppm-lightbox-overlay,#ppm-comp-fs-overlay,#ppm-update-banner,#ppm-exit-overlay,#ppm-exit-toast{display:none!important}
     #ppm-root .plan-shell,#ppm-root .chk-shell{border:none!important;box-shadow:none!important;padding:0!important;background:#fff!important}
-    #ppm-root .plan-sheet-scroll,#ppm-root .pm-det-scroll,#ppm-root .chk-scroll{border:none!important;overflow:visible!important;max-height:none!important}
-    #ppm-root .plan-sheet,#ppm-root .pm-det-sheet,#ppm-root .chk-sheet{min-width:0!important;width:100%!important;padding:0!important}
+    #ppm-root .plan-sheet-scroll,#ppm-root .pm-det-scroll,#ppm-root .chk-scroll{border:none!important;overflow:visible!important;max-height:none!important;padding:0!important;background:transparent!important;border-radius:0!important}
+    #ppm-root .chk-scale-wrap{width:100%!important;height:auto!important;margin:0!important}
+    #ppm-root .plan-sheet,#ppm-root .pm-det-sheet,#ppm-root .chk-sheet{min-width:0!important;width:100%!important;padding:0!important;box-shadow:none!important;margin:0!important;transform:none!important}
     #ppm-root table.chk-table{width:100%!important;page-break-inside:auto}
     #ppm-root table.chk-table thead{display:table-header-group}
     #ppm-root table.chk-table tr{break-inside:avoid;page-break-inside:avoid}
@@ -1217,6 +1221,7 @@
     tableLimit: 10,
     expandedTableRecords: new Set(),
     complianceGranularity: 'monthly',
+    chartLabels: { cat: false, status: false, sopMatrix: false },
     charts: { cat: null, status: null, compliance: null, complianceFull: null, sopMatrix: null }
   };
 
@@ -1928,9 +1933,30 @@
       });
       catArr.sort((a, b) => b.count - a.count);
 
+      const catOutsideLabelsPlugin = {
+        id: 'catOutsideLabels',
+        afterDatasetsDraw: c => {
+          if (!state.chartLabels.cat) return;
+          const ctx = c.ctx;
+          const ds = c.data.datasets[0];
+          const meta = c.getDatasetMeta(0);
+          if (!ds || !meta || !meta.data) return;
+          meta.data.forEach((bar, i) => {
+            const val = Number(ds.data[i]) || 0;
+            ctx.save();
+            ctx.font = 'bold 11px ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+            ctx.fillStyle = '#1e3a8a';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+            ctx.fillText(String(val), bar.x, Math.max(14, bar.y - 4));
+            ctx.restore();
+          });
+        }
+      };
+
       state.charts.cat = new window.Chart(catCtx, {
         type: 'bar',
-        plugins: [customBgPlugin],
+        plugins: [customBgPlugin, catOutsideLabelsPlugin],
         data: {
           labels: catArr.map(x => x.name),
           datasets: [{
@@ -1946,6 +1972,7 @@
           responsive: true,
           maintainAspectRatio: false,
           devicePixelRatio: Math.max(window.devicePixelRatio || 1, 2),
+          layout: { padding: { top: state.chartLabels.cat ? 16 : 4 } },
           plugins: {
             customCanvasBackgroundColor: { color: '#ffffff' },
             legend: { display: false },
@@ -1960,8 +1987,13 @@
           scales: {
             y: {
               beginAtZero: true,
+              afterDataLimits: axis => {
+                if (!state.chartLabels.cat) return;
+                const maxVal = Math.max(axis.max || 0, 1);
+                axis.max = maxVal + Math.max(1, Math.ceil(maxVal * 0.16));
+              },
               title: { display: true, text: 'Total Report', font: { size: 12, weight: 'bold' } },
-              ticks: { stepSize: 1, font: { size: 10 } }
+              ticks: { stepSize: 1, precision: 0, font: { size: 10 } }
             },
             x: {
               ticks: { font: { size: 10 }, maxRotation: isMobileChart ? 25 : 0, minRotation: 0, display: true }
@@ -1996,20 +2028,22 @@
     const sliceLabelsPlugin = {
       id: 'sliceLabels',
       afterDatasetsDraw: c => {
-        if (c.config.type !== 'doughnut') return;
+        if (c.config.type !== 'doughnut' || !state.chartLabels.status) return;
         const ctx = c.ctx, ds = c.data.datasets[0], tot = ds.data.reduce((a, b) => a + b, 0);
         if (!tot) return;
         c.getDatasetMeta(0).data.forEach((sec, i) => {
-          if (!ds.data[i]) return;
+          const val = Number(ds.data[i]) || 0;
+          if (!val) return;
           const pos = sec.tooltipPosition();
+          const pct = Math.round((val / tot) * 100);
           ctx.save();
-          ctx.fillStyle = '#374151';
-          ctx.font = 'bold 13px ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+          ctx.fillStyle = '#1f2937';
+          ctx.font = 'bold 11.5px ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.shadowColor = 'rgba(255,255,255,0.85)';
+          ctx.shadowColor = 'rgba(255,255,255,0.92)';
           ctx.shadowBlur = 4;
-          ctx.fillText(Math.round((ds.data[i] / tot) * 100) + '%', pos.x, pos.y);
+          ctx.fillText(`${val} (${pct}%)`, pos.x, pos.y);
           ctx.restore();
         });
       }
@@ -2468,9 +2502,41 @@
 
       const matrixArr = Array.from(matrixMap.values()).sort((a, b) => b.total - a.total || a.code.localeCompare(b.code));
 
+      const sopOutsideLabelsPlugin = {
+        id: 'sopOutsideLabels',
+        afterDatasetsDraw: c => {
+          if (!state.chartLabels.sopMatrix) return;
+          const ctx = c.ctx;
+          const datasets = c.data.datasets || [];
+          const count = (c.data.labels || []).length;
+          for (let i = 0; i < count; i++) {
+            let total = 0;
+            let topBar = null;
+            datasets.forEach((ds, dsIdx) => {
+              const meta = c.getDatasetMeta(dsIdx);
+              if (meta.hidden) return;
+              const v = Number(ds.data[i]) || 0;
+              total += v;
+              const el = meta.data && meta.data[i];
+              if (el && (v > 0 || !topBar)) {
+                if (!topBar || el.y < topBar.y) topBar = el;
+              }
+            });
+            if (!topBar) continue;
+            ctx.save();
+            ctx.font = 'bold 11px ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+            ctx.fillStyle = '#1f2937';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+            ctx.fillText(String(total), topBar.x, Math.max(14, topBar.y - 4));
+            ctx.restore();
+          }
+        }
+      };
+
       state.charts.sopMatrix = new window.Chart(sopMatCtx, {
         type: 'bar',
-        plugins: [customBgPlugin],
+        plugins: [customBgPlugin, sopOutsideLabelsPlugin],
         data: {
           labels: matrixArr.map(x => x.code),
           datasets: [
@@ -2801,7 +2867,7 @@
               <td ${noCellAttrs}>${esc(u.equipNo || '—')}${noExtraPill}</td>
               <td>${esc(u.conveyorItem || '—')}</td>
               <td>${typeList.length ? esc(typeList.join(', ')) : '—'}</td>
-              ${isFirst ? `<td rowspan="${rowSpan}" class="grp-merged mono-font" style="font-weight:700">${esc(intervalTxt)}</td>` : ''}
+              ${isFirst ? `<td rowspan="${rowSpan}" class="grp-merged mono-font tc" style="font-weight:700">${esc(intervalTxt)}</td>` : ''}
               ${isFirst ? `<td rowspan="${rowSpan}" class="grp-merged mono-font tc" style="font-weight:800">${totalUnitsCount}</td>` : ''}
               ${isFirst ? `<td rowspan="${rowSpan}" class="grp-merged mono-font tc" style="font-weight:800;color:${testedOkCount > 0 ? 'var(--ok)' : 'var(--text-sec)'}">${testedOkCount}</td>` : ''}
               ${isFirst ? `<td rowspan="${rowSpan}" class="grp-merged mono-font tc" style="font-weight:800;color:${ngCount > 0 ? 'var(--crit)' : 'var(--text-sec)'}">${ngCount}</td>` : ''}
@@ -2819,7 +2885,7 @@
           </div>
         </div>`;
 
-        tContainer.innerHTML = `<div class="table-scroll"><table class="list"><thead><tr><th>Report No.</th><th>Date</th><th>Title</th><th>Line</th><th>No.</th><th>Conveyor/Item</th><th>Type</th><th>Interval</th><th class="tc">Total Conveyor</th><th class="tc">Tested OK</th><th class="tc">NG</th><th>Status</th></tr></thead><tbody>${tbodyHtml}</tbody></table></div>${pagerHtml}`;
+        tContainer.innerHTML = `<div class="table-scroll"><table class="list"><thead><tr><th>Report No.</th><th>Date</th><th>Title</th><th>Line</th><th>No.</th><th>Conveyor/Item</th><th>Type</th><th class="tc">Interval</th><th class="tc">Total Conveyor</th><th class="tc">Tested OK</th><th class="tc">NG</th><th>Status</th></tr></thead><tbody>${tbodyHtml}</tbody></table></div>${pagerHtml}`;
 
         tContainer.querySelectorAll('[data-act="open"]').forEach(btn => {
           btn.addEventListener('click', (e) => {
@@ -2925,17 +2991,23 @@
 
       <div class="charts-grid">
         <div class="panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px">
             <h3 style="margin:0">Category</h3>
-            <button class="export-chart-btn" id="save-cat-btn" title="Save Section as JPEG"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>JPEG</button>
+            <div style="display:flex;align-items:center;gap:6px">
+              <button type="button" class="export-chart-btn ${state.chartLabels.cat ? 'active' : ''}" data-chart-lbl="cat" title="Toggle Data Labels"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:13px;height:13px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z"></path></svg>Label</button>
+              <button class="export-chart-btn" id="save-cat-btn" title="Save Section as JPEG"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>JPEG</button>
+            </div>
           </div>
           <div class="hint">Records count by category across filtered records</div>
           <div style="height:230px;position:relative;width:100%"><canvas id="ppm-category-chart"></canvas></div>
         </div>
         <div class="panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px">
             <h3 style="margin:0">Status</h3>
-            <button class="export-chart-btn" id="save-urg-btn" title="Save Section as JPEG"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>JPEG</button>
+            <div style="display:flex;align-items:center;gap:6px">
+              <button type="button" class="export-chart-btn ${state.chartLabels.status ? 'active' : ''}" data-chart-lbl="status" title="Toggle Data Labels"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:13px;height:13px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z"></path></svg>Label</button>
+              <button class="export-chart-btn" id="save-urg-btn" title="Save Section as JPEG"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>JPEG</button>
+            </div>
           </div>
           <div class="hint">Records count by status across filtered records</div>
           <div style="height:230px;position:relative;width:100%"><canvas id="ppm-urgency-chart"></canvas></div>
@@ -2959,9 +3031,12 @@
           <div style="height:230px;position:relative;width:100%"><canvas id="ppm-compliance-chart"></canvas></div>
         </div>
         <div class="panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px">
             <h3 style="margin:0">SOP No. Matrix</h3>
-            <button class="export-chart-btn" id="save-sop-matrix-btn" title="Save Section as JPEG"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>JPEG</button>
+            <div style="display:flex;align-items:center;gap:6px">
+              <button type="button" class="export-chart-btn ${state.chartLabels.sopMatrix ? 'active' : ''}" data-chart-lbl="sopMatrix" title="Toggle Data Labels"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:13px;height:13px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z"></path></svg>Label</button>
+              <button class="export-chart-btn" id="save-sop-matrix-btn" title="Save Section as JPEG"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>JPEG</button>
+            </div>
           </div>
           <div class="hint">Records breakdown by SOP No. and completion status</div>
           <div style="height:230px;position:relative;width:100%"><canvas id="ppm-sop-matrix-chart"></canvas></div>
@@ -3041,6 +3116,16 @@
     bindJPEGExport('save-urg-btn', 'Status_Distribution.jpg');
     bindJPEGExport('save-compliance-btn', 'On_Time_Compliance.jpg');
     bindJPEGExport('save-sop-matrix-btn', 'SOP_No_Matrix.jpg');
+
+    container.querySelectorAll('[data-chart-lbl]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-chart-lbl');
+        if (!key || !(key in state.chartLabels)) return;
+        state.chartLabels[key] = !state.chartLabels[key];
+        btn.classList.toggle('active', state.chartLabels[key]);
+        renderDashboardCharts(container, getFilteredDashboardRecords());
+      });
+    });
 
     container.querySelector('#fullscreen-compliance-btn')?.addEventListener('click', () => {
       openComplianceFullScreen(container);
@@ -8646,8 +8731,8 @@
           <button type="button" class="btn btn-primary" id="chk-print-btn">Print / Save as PDF</button>
         </div>
       </div>
-      <div class="chk-shell">
-        <div class="chk-scroll">
+      <div class="chk-scroll" id="ppm-chk-scroll">
+        <div class="chk-scale-wrap" id="ppm-chk-scale-wrap">
           <div class="chk-sheet" id="ppm-checklist-sheet">
             <div class="chk-doc-title">CONVEYOR LINES PREVENTIVE MAINTENANCE CHECKLIST</div>
             <div class="chk-meta-grid">
@@ -8773,6 +8858,30 @@
       </div>
     `;
 
+    // Auto-scale full Checklist sheet on narrow phone screens (matching Memo View full preview + pinch-to-zoom)
+    const scaleChecklistView = () => {
+      const scrollEl = container.querySelector('#ppm-chk-scroll');
+      const wrapEl = container.querySelector('#ppm-chk-scale-wrap');
+      const sheetEl = container.querySelector('#ppm-checklist-sheet');
+      if (!scrollEl || !wrapEl || !sheetEl) return;
+      const baseW = 1180;
+      const availW = scrollEl.clientWidth - 16;
+      if (availW > 0 && availW < baseW) {
+        const scale = Math.max(0.22, availW / baseW);
+        sheetEl.style.transformOrigin = 'top left';
+        sheetEl.style.transform = `scale(${scale})`;
+        wrapEl.style.width = `${Math.round(baseW * scale)}px`;
+        wrapEl.style.height = `${Math.ceil(sheetEl.offsetHeight * scale)}px`;
+      } else {
+        sheetEl.style.transform = '';
+        sheetEl.style.transformOrigin = '';
+        wrapEl.style.width = '';
+        wrapEl.style.height = '';
+      }
+    };
+    window._ppmScaleChecklistView = scaleChecklistView;
+    requestAnimationFrame(scaleChecklistView);
+
     container.querySelector('#chk-recpick')?.addEventListener('change', (e) => {
       state.checklistId = String(e.target.value);
       renderChecklist(container);
@@ -8864,7 +8973,17 @@
             if (clonedScroll) {
               clonedScroll.style.overflow = 'visible';
               clonedScroll.style.width = 'auto';
+              clonedScroll.style.maxHeight = 'none';
+              clonedScroll.style.padding = '0';
             }
+            const clonedWrap = clonedSheet.closest('.chk-scale-wrap');
+            if (clonedWrap) {
+              clonedWrap.style.width = 'auto';
+              clonedWrap.style.height = 'auto';
+            }
+            clonedSheet.style.transform = 'none';
+            clonedSheet.style.transformOrigin = '';
+            clonedSheet.style.boxShadow = 'none';
             clonedSheet.style.width = `${sheetEl.scrollWidth}px`;
             const clonedVtxts = clonedSheet.querySelectorAll('.chk-vtxt');
             clonedVtxts.forEach((vEl, i) => {
@@ -9031,6 +9150,9 @@
     resizeTimer = setTimeout(() => {
       if (state.tab === 'document' && typeof window._ppmScaleMemoView === 'function') {
         window._ppmScaleMemoView();
+      }
+      if (state.tab === 'checklist' && typeof window._ppmScaleChecklistView === 'function') {
+        window._ppmScaleChecklistView();
       }
       const nowMobileChart = window.innerWidth <= 640;
       if (state.tab === 'dashboard' && nowMobileChart !== lastMobileChart) {
