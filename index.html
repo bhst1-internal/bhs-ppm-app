@@ -286,8 +286,26 @@
   #ppm-root .ng-acm-box-sub{font-size:.69rem;color:#64748b;font-weight:500}
   #ppm-root .ng-rem-card{border:1px solid #fecaca;background:#fffafa;border-radius:8px;padding:10px 12px;margin-bottom:10px}
   #ppm-root .ng-rem-card:last-child{margin-bottom:0}
+  #ppm-root .ng-rem-card.btn-rem-card{border:1.5px solid #86efac;background:#f8fafc}
   #ppm-root .ng-rem-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-bottom:7px;margin-bottom:9px;border-bottom:1px dashed #fecaca}
+  #ppm-root .ng-rem-card.btn-rem-card .ng-rem-card-head{border-bottom-color:#bbf7d0}
   #ppm-root .ng-rem-badge{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:6px;background:#fee2e2;border:1px solid #fca5a5;color:#b91c1c;font-size:.73rem;font-weight:700}
+  #ppm-root .ng-rem-badge.btn-badge{background:#dcfce7;border-color:#86efac;color:#065f46}
+  #ppm-root .btn-flow-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:.66rem;font-weight:800;background:#ecfdf5;border:1px solid #6ee7b7;color:#047857;white-space:nowrap}
+  #ppm-root .btn-rem-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  @media (max-width:760px){#ppm-root .btn-rem-split{grid-template-columns:1fr}}
+  #ppm-root .btn-rem-pane{border-radius:8px;padding:9px 11px;display:flex;flex-direction:column;gap:7px}
+  #ppm-root .btn-rem-pane.issue{background:#fff8f6;border:1px solid #fecaca}
+  #ppm-root .btn-rem-pane.action{background:#f0fdf4;border:1px solid #86efac}
+  #ppm-root .btn-rem-pane-head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:.71rem;font-weight:800;text-transform:uppercase;letter-spacing:.03em}
+  #ppm-root .btn-rem-pane.issue .btn-rem-pane-head{color:#991b1b}
+  #ppm-root .btn-rem-pane.action .btn-rem-pane-head{color:#065f46}
+  #ppm-root .btn-rem-tags{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  #ppm-root .btn-rem-tag{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:5px;font-size:.67rem;font-weight:700;line-height:1.25}
+  #ppm-root .btn-rem-tag.ng-item{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
+  #ppm-root .btn-rem-tag.task-item{background:#d1fae5;color:#065f46;border:1px solid #6ee7b7}
+  #ppm-root .btn-rem-tag.img-link{background:#ffffff;color:#1d4ed8;border:1px solid #93c5fd;cursor:pointer}
+  #ppm-root .btn-rem-tag.img-link:hover{background:#eff6ff}
   #ppm-root .ng-res-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}
   #ppm-root .ng-res-btn{border:1.5px solid #cbd5e1;background:#f8fafc;color:#1e293b;border-radius:8px;padding:8px 6px;font-size:.76rem;font-weight:800;cursor:pointer;text-align:center;transition:all .15s;line-height:1.2}
   #ppm-root .ng-res-btn:hover{border-color:#94a3b8;background:#f1f5f9}
@@ -300,12 +318,15 @@
   @media (max-width:520px){#ppm-root .patrol-res-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
   #ppm-root .patrol-res-kpi{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#f8fafc;display:flex;flex-direction:column;gap:2px}
   #ppm-root .patrol-res-kpi.ok{background:#ecfdf5;border-color:#a7f3d0}
+  #ppm-root .patrol-res-kpi.btn{background:linear-gradient(135deg,#ecfdf5 0%,#e0f2fe 100%);border-color:#34d399}
   #ppm-root .patrol-res-kpi.ng{background:#fef2f2;border-color:#fecaca}
   #ppm-root .patrol-res-kpi-lbl{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#475569}
   #ppm-root .patrol-res-kpi.ok .patrol-res-kpi-lbl{color:#065f46}
+  #ppm-root .patrol-res-kpi.btn .patrol-res-kpi-lbl{color:#0f766e}
   #ppm-root .patrol-res-kpi.ng .patrol-res-kpi-lbl{color:#991b1b}
   #ppm-root .patrol-res-kpi-val{font-size:1.15rem;font-weight:800;color:#0f172a;line-height:1.15;font-family:ui-monospace,monospace}
   #ppm-root .patrol-res-kpi.ok .patrol-res-kpi-val{color:#047857}
+  #ppm-root .patrol-res-kpi.btn .patrol-res-kpi-val{color:#047857}
   #ppm-root .patrol-res-kpi.ng .patrol-res-kpi-val{color:#b91c1c}
   #ppm-root .patrol-res-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;padding:9px 12px;border-radius:8px;background:#f8fafc;border:1px solid var(--line);font-size:.75rem;color:var(--ink-light)}
   @media (max-width:720px){#ppm-root .patrol-res-meta{grid-template-columns:1fr}}
@@ -1082,7 +1103,9 @@
       me3RefExpanded: false,
       inspectionMethod: '', taskPerformed: '',
       beltConvMethod: '', pulleyRollerMethod: '', tunnelSpiralMethod: '',
-      condition: '', reasonDetail: '', acmIssued: false, btnResolved: false, btnTasks: '',
+      condition: '', reasonDetail: '', acmIssued: false,
+      ngCols: '', ngItems: '', ngResultCat: '', ngRemarks: '', ngAcmIssued: false,
+      btnResolved: false, btnTasks: '', btnRemarks: '',
       resultCat: '', paramSpeed: '', paramTemp: '', paramCurrent: '', paramVoltage: '', resultDetail: '',
       chkDriveUnit: '', chkChainTb: '', chkBeltConv: '', chkPulleyRoller: '', chkTunnelSpiral: ''
     };
@@ -1144,6 +1167,21 @@
           if (!checkReq(u[col.key]) && checkReq(u[col.chkKey])) u[col.key] = u[col.chkKey];
         });
         syncUnitChkMirror(u);
+        if (u.condition === 'NG') {
+          if (!checkReq(u.ngRemarks) && checkReq(u.reasonDetail)) u.ngRemarks = u.reasonDetail;
+          if (!checkReq(u.ngItems)) {
+            const derivedCols = UNIT_LIST_COLUMNS.filter(col => String(u[col.key] || '').trim() === col.ngVal);
+            if (derivedCols.length) {
+              u.ngCols = derivedCols.map(c => c.key).join(', ');
+              u.ngItems = derivedCols.map(c => c.label).join(', ');
+            }
+          }
+          if (!checkReq(u.ngResultCat) && checkReq(u.resultCat) && u.resultCat !== 'testedOK') u.ngResultCat = u.resultCat;
+        } else if (u.condition === 'OK' && u.btnResolved) {
+          if (!checkReq(u.btnRemarks) && checkReq(u.reasonDetail)) {
+            u.btnRemarks = u.reasonDetail;
+          }
+        }
       }
     }
     return r;
@@ -1212,11 +1250,27 @@
     r.beltConvMethod = Array.from(new Set(units.flatMap(u => parseMultiList(u.beltConvMethod)))).join(', ');
     r.pulleyRollerMethod = Array.from(new Set(units.flatMap(u => parseMultiList(u.pulleyRollerMethod)))).join(', ');
     r.tunnelSpiralMethod = Array.from(new Set(units.flatMap(u => parseMultiList(u.tunnelSpiralMethod)))).join(', ');
+    units.forEach(u => {
+      if (u.condition === 'OK' && u.btnResolved) {
+        const iss = String(u.ngRemarks || '').trim();
+        const act = String(u.btnRemarks || '').trim();
+        const ngItm = String(u.ngItems || '').trim();
+        const bTsk = String(u.btnTasks || '').trim();
+        if (iss && act && iss !== act) {
+          u.reasonDetail = `Issue${ngItm ? ' (' + ngItm + ')' : ''}: ${iss} | BTN Action${bTsk ? ' (' + bTsk + ')' : ''}: ${act}`;
+        } else if (act) {
+          u.reasonDetail = `${iss ? 'Issue' + (ngItm ? ' (' + ngItm + ')' : '') + ': ' + iss + ' | ' : ''}BTN Action${bTsk ? ' (' + bTsk + ')' : ''}: ${act}`;
+        } else if (iss) {
+          u.reasonDetail = `Issue${ngItm ? ' (' + ngItm + ')' : ''}: ${iss}`;
+        }
+      } else if (u.condition === 'NG' && checkReq(u.ngRemarks)) {
+        u.reasonDetail = String(u.ngRemarks).trim();
+      }
+    });
     const ngRemarkParts = units
       .filter(u => (u.condition === 'NG' || u.btnResolved) && checkReq(u.reasonDetail))
       .map(u => {
-        const btnPrefix = u.btnResolved ? `[BTN${u.btnTasks ? ': ' + u.btnTasks : ''}] ` : '';
-        const body = `${btnPrefix}${String(u.reasonDetail).trim()}`;
+        const body = String(u.reasonDetail).trim();
         return units.length > 1 && checkReq(u.equipNo) ? `[${u.equipNo}] ${body}` : body;
       });
     r.reasonDetail = ngRemarkParts.length ? ngRemarkParts.join('; ') : (first.reasonDetail || '');
@@ -3610,7 +3664,8 @@
   function buildPatrolResultSummaryHtml(r) {
     const units = normalizeRecord(r).units;
     const total = units.length;
-    const okUnits = units.filter(x => x.condition === 'OK');
+    const btnUnits = units.map((x, idx) => ({ unit: x, idx })).filter(x => x.unit.condition === 'OK' && x.unit.btnResolved);
+    const directOkUnits = units.filter(x => x.condition === 'OK' && !x.btnResolved);
     const ngUnits = units.map((x, idx) => ({ unit: x, idx })).filter(x => x.unit.condition === 'NG');
     const uncheckedCount = units.filter(x => !checkReq(x.condition)).length;
     const checkedCount = total - uncheckedCount;
@@ -3619,11 +3674,16 @@
     const forceRunCount = ngUnits.filter(x => x.unit.resultCat === 'forceRun').length;
     const stoppedCount = ngUnits.filter(x => x.unit.resultCat === 'stopped').length;
 
+    const btnNormalRunCount = btnUnits.filter(x => x.unit.resultCat === 'normalRun').length;
+    const btnForceRunCount = btnUnits.filter(x => x.unit.resultCat === 'forceRun').length;
+    const btnStoppedCount = btnUnits.filter(x => x.unit.resultCat === 'stopped').length;
+
     const cats = Array.from(new Set(
       units.flatMap(x => Object.keys(CATS2).filter(k => x.cat2 && x.cat2[k]).map(k => CATS2[k]))
     ));
     const methods = Array.from(new Set(units.flatMap(x => parseMultiList(x.inspectionMethod))));
     const tasks = Array.from(new Set(units.flatMap(x => parseMultiList(x.taskPerformed))));
+    const allBtnTasks = Array.from(new Set(btnUnits.flatMap(x => parseMultiList(x.unit.btnTasks))));
     const beltMethods = Array.from(new Set(units.flatMap(x => parseMultiList(x.beltConvMethod))));
     const pulleyMethods = Array.from(new Set(units.flatMap(x => parseMultiList(x.pulleyRollerMethod))));
     const tunnelMethods = Array.from(new Set(units.flatMap(x => parseMultiList(x.tunnelSpiralMethod))));
@@ -3636,7 +3696,6 @@
       ? (firstNo && lastNo && firstNo !== lastNo ? `${r.lineEquipment} (${firstNo} → ${lastNo})` : [r.lineEquipment, firstNo].filter(Boolean).join(' - '))
       : '—';
 
-    const btnUnits = units.map((x, idx) => ({ unit: x, idx })).filter(x => x.unit.condition === 'OK' && x.unit.btnResolved);
     const photoSummary = (() => {
       if (isPatrolSop(r)) {
         const beforeDone = Boolean(units[0]?.beforeImage);
@@ -3652,9 +3711,17 @@
       const gotAfter = reqAfterUnits.filter(x => Boolean(x.afterImage)).length;
       const bPart = `NG/BTN Before: ${gotBefore}/${reqBeforeUnits.length}${gotBefore === reqBeforeUnits.length ? ' ✔' : ' Pending'}`;
       const aPart = reqAfterUnits.length > 0
-        ? ` • BTN After: ${gotAfter}/${reqAfterUnits.length}${gotAfter === reqAfterUnits.length ? ' ✔' : ' Pending'}`
+        ? ` • BTN After Image: ${gotAfter}/${reqAfterUnits.length}${gotAfter === reqAfterUnits.length ? ' ✔' : ' Pending'}`
         : '';
       return bPart + aPart;
+    })();
+
+    const btnStatusMetaSummary = (() => {
+      if (btnUnits.length === 0 && ngUnits.length === 0) return 'None (No NG issues recorded)';
+      const parts = [];
+      if (btnUnits.length > 0) parts.push(`${btnUnits.length} BTN Resolved (NG ➜ OK)`);
+      if (ngUnits.length > 0) parts.push(`${ngUnits.length} NG Pending Resolution`);
+      return parts.join(' • ');
     })();
 
     const ngItemsHtml = ngUnits.length === 0 ? '' : `
@@ -3665,31 +3732,93 @@
           const resLabel = resMeta ? resMeta.label : (RESULT_CAT[ngU.resultCat] || 'NG');
           const resCls = resMeta ? resMeta.cls : 'stopped';
           const hasAcm = Boolean(ngU.acmIssued || parseMultiList(ngU.taskPerformed).includes('ACM Issued'));
-          return `<div class="patrol-res-ng-item">
-            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0">
-              <strong style="color:#991b1b">${esc(uTag)}</strong>
-              ${ngU.conveyorItem ? `<span style="color:#64748b">(${esc(ngU.conveyorItem)})</span>` : ''}
-              ${ngU.reasonDetail ? `<span style="color:#334155">— ${esc(ngU.reasonDetail)}</span>` : ''}
+          const ngItemLabels = ngU.ngItems || UNIT_LIST_COLUMNS.filter(col => ngU[col.key] === col.ngVal).map(col => col.label).join(', ');
+          const issueTxt = ngU.ngRemarks || ngU.reasonDetail || '';
+          return `<div class="patrol-res-ng-item" style="flex-direction:column;align-items:stretch;gap:5px">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0">
+                <span class="patrol-res-pill stopped">⚠ NG Pending</span>
+                <strong style="color:#991b1b">${esc(uTag)}</strong>
+                ${ngU.conveyorItem ? `<span style="color:#64748b">(${esc(ngU.conveyorItem)})</span>` : ''}
+              </div>
+              <div style="display:flex;align-items:center;gap:5px;flex-shrink:0">
+                ${hasAcm ? `<span class="patrol-res-pill stopped">ACM Issued</span>` : ''}
+                <span class="patrol-res-pill ${resCls}">NG • ${esc(resLabel)}</span>
+              </div>
             </div>
-            <div style="display:flex;align-items:center;gap:5px;flex-shrink:0">
-              ${hasAcm ? `<span class="patrol-res-pill stopped">ACM Issued</span>` : ''}
-              <span class="patrol-res-pill ${resCls}">${esc(resLabel)}</span>
+            <div style="font-size:.72rem;color:#334155;line-height:1.38">
+              ${ngItemLabels ? `<span style="font-weight:700;color:#991b1b">NG Item(s):</span> ${esc(ngItemLabels)}${issueTxt ? ' — ' : ''}` : ''}
+              ${issueTxt ? `<span style="font-weight:700;color:#475569">Issue:</span> ${esc(issueTxt)}` : ''}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>`;
+
+    const btnItemsHtml = btnUnits.length === 0 ? '' : `
+      <div class="patrol-res-ng-list">
+        ${btnUnits.map(({ unit: bU, idx }) => {
+          const uTag = [r.lineEquipment, bU.equipNo].filter(Boolean).join(' - ') || ('Unit ' + (idx + 1));
+          const resMeta = NG_PATROL_RESULTS.find(o => o.val === bU.resultCat);
+          const resLabel = resMeta ? resMeta.label : (RESULT_CAT[bU.resultCat] || 'Normal Run');
+          const resCls = resMeta ? resMeta.cls : 'normal';
+          const prevResMeta = NG_PATROL_RESULTS.find(o => o.val === bU.ngResultCat);
+          const prevResLbl = prevResMeta ? prevResMeta.label : '';
+          const hasAcm = Boolean(bU.acmIssued || bU.ngAcmIssued || parseMultiList(bU.btnTasks).includes('ACM Issued'));
+          const issueTxt = String(bU.ngRemarks || '').trim();
+          const actionTxt = String(bU.btnRemarks || bU.reasonDetail || '').trim();
+          const photosOk = Boolean(bU.beforeImage && bU.afterImage);
+          return `<div class="patrol-res-ng-item" style="background:#f0fdf4;border-color:#86efac;flex-direction:column;align-items:stretch;gap:6px">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0">
+                <span class="unit-btn-badge">BTN ✔</span>
+                <span class="btn-flow-pill">NG ➜ OK (Resolved)</span>
+                <strong style="color:#065f46">${esc(uTag)}</strong>
+                ${bU.conveyorItem ? `<span style="color:#64748b">(${esc(bU.conveyorItem)})</span>` : ''}
+              </div>
+              <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;flex-shrink:0">
+                ${photosOk ? `<span class="btn-flow-pill" style="background:#eff6ff;border-color:#93c5fd;color:#1d4ed8">Before &amp; After Image ✔</span>` : ''}
+                ${hasAcm ? `<span class="patrol-res-pill force">ACM Issued</span>` : ''}
+                <span class="patrol-res-pill ${resCls}">${prevResLbl && prevResLbl !== resLabel ? `${esc(prevResLbl)} ➜ ` : ''}BTN • ${esc(resLabel)}</span>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px;font-size:.72rem;line-height:1.38">
+              <div style="background:#ffffff;border:1px solid #fecaca;border-radius:6px;padding:5px 8px;color:#334155">
+                <strong style="color:#991b1b">Issue Found:</strong>
+                ${bU.ngItems ? `<span style="font-weight:700;color:#7f1d1d">[${esc(bU.ngItems)}]</span> ` : ''}
+                ${esc(issueTxt || 'Recorded prior to BTN')}
+              </div>
+              <div style="background:#ffffff;border:1px solid #86efac;border-radius:6px;padding:5px 8px;color:#334155">
+                <strong style="color:#065f46">Action Taken (BTN):</strong>
+                ${bU.btnTasks ? `<span style="font-weight:700;color:#047857">[${esc(bU.btnTasks)}]</span> ` : ''}
+                ${esc(actionTxt || '—')}
+              </div>
             </div>
           </div>`;
         }).join('')}
       </div>`;
 
     let statusBannerHtml = '';
-    if (ngUnits.length === 0 && total > 0 && uncheckedCount === 0) {
-      statusBannerHtml = `<div class="patrol-res-banner ok">✔ All ${total} conveyor${total === 1 ? '' : 's'} inspected with OK condition — Result automatically set to <b>Tested OK</b>.</div>`;
+    if (total > 0 && uncheckedCount === 0) {
+      if (ngUnits.length === 0 && btnUnits.length === 0) {
+        statusBannerHtml = `<div class="patrol-res-banner ok">✔ All ${total} conveyor${total === 1 ? '' : 's'} inspected with OK condition — Result automatically set to <b>Tested OK</b>.</div>`;
+      } else if (ngUnits.length === 0 && btnUnits.length > 0) {
+        statusBannerHtml = `<div class="patrol-res-banner ok">✔ All ${total} conveyor${total === 1 ? '' : 's'} checked: <b>${directOkUnits.length} Tested OK</b> and <b>${btnUnits.length} BTN Resolved</b> (Back to Normal from NG).</div>`;
+      } else if (ngUnits.length > 0 && btnUnits.length > 0) {
+        statusBannerHtml = `<div class="patrol-res-banner pending">⚠ All ${total} conveyor${total === 1 ? '' : 's'} checked: <b>${directOkUnits.length} Tested OK</b>, <b>${btnUnits.length} BTN Resolved</b>, and <b>${ngUnits.length} NG</b> still pending resolution.</div>`;
+      } else {
+        statusBannerHtml = `<div class="patrol-res-banner pending">⚠ All ${total} conveyor${total === 1 ? '' : 's'} checked: <b>${directOkUnits.length} Tested OK</b> and <b>${ngUnits.length} NG</b> recorded.</div>`;
+      }
     } else if (uncheckedCount > 0) {
-      statusBannerHtml = `<div class="patrol-res-banner pending">⏳ ${checkedCount} of ${total} conveyor${total === 1 ? '' : 's'} checked (${uncheckedCount} remaining). All OK conveyors automatically receive <b>Tested OK</b>.</div>`;
+      const extraParts = [];
+      if (btnUnits.length > 0) extraParts.push(`<b>${btnUnits.length} BTN Resolved</b>`);
+      if (ngUnits.length > 0) extraParts.push(`<b>${ngUnits.length} NG Pending</b>`);
+      statusBannerHtml = `<div class="patrol-res-banner pending">⏳ ${checkedCount} of ${total} conveyor${total === 1 ? '' : 's'} checked (${uncheckedCount} remaining)${extraParts.length ? ' • ' + extraParts.join(', ') : ''}. Direct OK conveyors automatically receive <b>Tested OK</b>.</div>`;
     }
 
     return `
       <div class="sec-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
         <span>Result — PPM Work Summary</span>
-        <span style="font-size:.7rem;font-weight:700;color:#475569;text-transform:none;letter-spacing:0">${checkedCount} / ${total} Conveyors Checked</span>
+        <span style="font-size:.7rem;font-weight:700;color:#475569;text-transform:none;letter-spacing:0">${checkedCount} / ${total} Conveyors Checked${btnUnits.length > 0 ? ` • ${btnUnits.length} BTN Resolved` : ''}${ngUnits.length > 0 ? ` • ${ngUnits.length} NG` : ''}</span>
       </div>
       <div class="patrol-res-wrap">
         <div class="patrol-res-kpis">
@@ -3699,8 +3828,27 @@
           </div>
           <div class="patrol-res-kpi ok">
             <span class="patrol-res-kpi-lbl">Tested OK</span>
-            <span class="patrol-res-kpi-val">${okUnits.length}</span>
+            <span class="patrol-res-kpi-val">${directOkUnits.length}</span>
           </div>
+          ${(() => {
+            if (btnUnits.length === 0) return '';
+            const recordedBtnTypes = [
+              { label: 'BTN • Normal Run', count: btnNormalRunCount },
+              { label: 'BTN • Force Run',  count: btnForceRunCount },
+              { label: 'BTN • Stopped',    count: btnStoppedCount }
+            ].filter(item => item.count > 0);
+            if (recordedBtnTypes.length === 0) {
+              return `<div class="patrol-res-kpi btn">
+                <span class="patrol-res-kpi-lbl">BTN Resolved</span>
+                <span class="patrol-res-kpi-val">${btnUnits.length}</span>
+              </div>`;
+            }
+            return recordedBtnTypes.map(item => `
+              <div class="patrol-res-kpi btn">
+                <span class="patrol-res-kpi-lbl">${esc(item.label)}</span>
+                <span class="patrol-res-kpi-val">${item.count}</span>
+              </div>`).join('');
+          })()}
           ${(() => {
             if (ngUnits.length === 0) return '';
             const recordedNgTypes = [
@@ -3710,7 +3858,7 @@
             ].filter(item => item.count > 0);
             if (recordedNgTypes.length === 0) {
               return `<div class="patrol-res-kpi ng">
-                <span class="patrol-res-kpi-lbl">NG</span>
+                <span class="patrol-res-kpi-lbl">NG Pending</span>
                 <span class="patrol-res-kpi-val">${ngUnits.length}</span>
               </div>`;
             }
@@ -3735,31 +3883,16 @@
           <div class="patrol-res-meta-item" style="grid-column:1/-1"><span class="patrol-res-meta-lbl">Tunnel / Spiral Conveyor &amp; Power Curve:</span><span class="patrol-res-meta-val">${esc(tunnelMethods.join(', ') || '—')}</span></div>
           <div class="patrol-res-meta-item"><span class="patrol-res-meta-lbl">Measured Value (A):</span><span class="patrol-res-meta-val">${esc(measCurrents.join(', ') || '—')}</span></div>
           <div class="patrol-res-meta-item"><span class="patrol-res-meta-lbl">Measured Value (m/min):</span><span class="patrol-res-meta-val">${esc(measSpeeds.join(', ') || '—')}</span></div>
+          ${(btnUnits.length > 0 || ngUnits.length > 0) ? `
+          <div class="patrol-res-meta-item"><span class="patrol-res-meta-lbl">NG / BTN Status:</span><span class="patrol-res-meta-val" style="color:${ngUnits.length > 0 ? '#b91c1c' : '#047857'};font-weight:800">${esc(btnStatusMetaSummary)}</span></div>
+          <div class="patrol-res-meta-item"><span class="patrol-res-meta-lbl">BTN Task Performed:</span><span class="patrol-res-meta-val" style="color:#065f46;font-weight:700">${esc(allBtnTasks.join(', ') || '—')}</span></div>
+          ` : ''}
           `}
           <div class="patrol-res-meta-item" style="grid-column:1/-1"><span class="patrol-res-meta-lbl">Reference Photos:</span><span class="patrol-res-meta-val">${esc(photoSummary)}</span></div>
         </div>
         ${statusBannerHtml}
         ${ngItemsHtml}
-        ${btnUnits.length === 0 ? '' : `<div class="patrol-res-ng-list">
-          ${btnUnits.map(({ unit: bU, idx }) => {
-            const uTag = [r.lineEquipment, bU.equipNo].filter(Boolean).join(' - ') || ('Unit ' + (idx + 1));
-            const resMeta = NG_PATROL_RESULTS.find(o => o.val === bU.resultCat);
-            const resLabel = resMeta ? resMeta.label : (RESULT_CAT[bU.resultCat] || 'Tested OK');
-            const resCls = resMeta ? resMeta.cls : 'normal';
-            return `<div class="patrol-res-ng-item" style="background:#f0fdf4;border-color:#86efac">
-              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0">
-                <span class="unit-btn-badge">BTN ✔</span>
-                <strong style="color:#065f46">${esc(uTag)}</strong>
-                ${bU.conveyorItem ? `<span style="color:#64748b">(${esc(bU.conveyorItem)})</span>` : ''}
-                ${bU.btnTasks ? `<span style="color:#047857;font-weight:700">[Task: ${esc(bU.btnTasks)}]</span>` : ''}
-                ${bU.reasonDetail ? `<span style="color:#334155">— ${esc(bU.reasonDetail)}</span>` : ''}
-              </div>
-              <div style="display:flex;align-items:center;gap:5px;flex-shrink:0">
-                <span class="patrol-res-pill ${resCls}">${esc(resLabel)}</span>
-              </div>
-            </div>`;
-          }).join('')}
-        </div>`}
+        ${btnItemsHtml}
       </div>`;
   }
 
@@ -4023,8 +4156,12 @@
             }
           });
         }
-        if ((unitItem.reasonDetail || '').trim().split(/\s+/).filter(Boolean).length < 2) {
+        if ((unitItem.ngRemarks || unitItem.reasonDetail || '').trim().split(/\s+/).filter(Boolean).length < 2) {
           container.querySelector(`[data-ng-rem-detail="${idx}"]`)?.classList.add('err-highlight');
+        }
+      } else if (unitItem.condition === 'OK' && unitItem.btnResolved) {
+        if ((unitItem.btnRemarks || '').trim().split(/\s+/).filter(Boolean).length < 2) {
+          container.querySelector(`[data-btn-rem-detail="${idx}"]`)?.classList.add('err-highlight');
         }
       }
     });
@@ -4115,18 +4252,88 @@
     const photoRules = getMe3PhotoRules(r, state.activeUnitIdx);
     const refSectionCollapsed = photoRules.collapseSection && !u.me3RefExpanded;
 
-    const ngUnitsList = r.units
+    const remarkUnitsList = r.units
       .map((unitItem, idx) => ({ unit: unitItem, idx }))
-      .filter(x => x.unit.condition === 'NG');
+      .filter(x => x.unit.condition === 'NG' || (x.unit.condition === 'OK' && x.unit.btnResolved));
+    const activeNgRemCount = remarkUnitsList.filter(x => x.unit.condition === 'NG').length;
+    const resolvedBtnRemCount = remarkUnitsList.filter(x => x.unit.condition === 'OK' && x.unit.btnResolved).length;
 
     const isMe3Table = isMe3TableSop(r);
 
-    const remarksSectionHtml = ngUnitsList.length === 0 ? '' : `
+    const remarksSectionHtml = remarkUnitsList.length === 0 ? '' : `
         <div class="sec" id="sec-remarks">
-          <div class="sec-title">Remarks${ngUnitsList.length > 1 ? ` (${ngUnitsList.length} NG Conveyors)` : ''}</div>
-          ${ngUnitsList.map(({ unit: ngU, idx: ngIdx }) => {
+          <div class="sec-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <span>Remarks — Issue &amp; Resolution Log</span>
+            <span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;text-transform:none;letter-spacing:0">
+              ${activeNgRemCount > 0 ? `<span class="patrol-res-pill stopped">${activeNgRemCount} NG Pending</span>` : ''}
+              ${resolvedBtnRemCount > 0 ? `<span class="btn-flow-pill">✔ ${resolvedBtnRemCount} BTN Resolved</span>` : ''}
+            </span>
+          </div>
+          ${remarkUnitsList.map(({ unit: ngU, idx: ngIdx }) => {
             const ngUnitTitle = [r.lineEquipment, ngU.equipNo].filter(Boolean).join(' - ') || ('Unit ' + (ngIdx + 1));
             const ngUnitFull = ngU.conveyorItem ? `${ngUnitTitle} — ${ngU.conveyorItem}` : ngUnitTitle;
+
+            // BTN Resolved Card (Shows Issue Found + Action Taken to Resolve)
+            if (ngU.condition === 'OK' && ngU.btnResolved) {
+              const ngItemPills = parseMultiList(ngU.ngItems);
+              const btnTaskPills = parseMultiList(ngU.btnTasks);
+              const initNgResMeta = NG_PATROL_RESULTS.find(o => o.val === ngU.ngResultCat);
+              const postBtnResMeta = NG_PATROL_RESULTS.find(o => o.val === ngU.resultCat);
+              const postBtnLbl = postBtnResMeta ? postBtnResMeta.label : (RESULT_CAT[ngU.resultCat] || 'Normal Run');
+              const postBtnCls = postBtnResMeta ? postBtnResMeta.cls : 'normal';
+              const hasAcm = Boolean(ngU.acmIssued || ngU.ngAcmIssued || btnTaskPills.includes('ACM Issued'));
+              return `<div class="ng-rem-card btn-rem-card" data-ng-rem-card="${ngIdx}">
+                <div class="ng-rem-card-head">
+                  <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+                    <span class="ng-rem-badge btn-badge">✔ BTN Resolved: ${esc(ngUnitFull)}</span>
+                    <span class="btn-flow-pill">NG ➜ OK (Back to Normal)</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                    ${hasAcm ? `<span class="patrol-res-pill force">ACM Issued</span>` : ''}
+                    <span class="patrol-res-pill ${postBtnCls}">BTN • ${esc(postBtnLbl)}</span>
+                    <button type="button" class="btn btn-ghost btn-sm" data-edit-btn-idx="${ngIdx}" style="padding:3px 9px;font-size:.7rem;border:1px solid #86efac;background:#ffffff;color:#065f46">✎ Edit BTN</button>
+                    <span style="font-size:.69rem;font-weight:600;color:#64748b">Row #${ngIdx + 1}</span>
+                  </div>
+                </div>
+                <div class="btn-rem-split">
+                  <div class="btn-rem-pane issue">
+                    <div class="btn-rem-pane-head">
+                      <span>1. Issue Found (Initial NG)</span>
+                      <div style="display:inline-flex;align-items:center;gap:5px">
+                        ${initNgResMeta ? `<span class="patrol-res-pill ${initNgResMeta.cls}" style="font-size:.63rem;padding:1px 6px">Initial: ${esc(initNgResMeta.label)}</span>` : ''}
+                        ${ngU.beforeImage ? `<button type="button" class="btn-rem-tag img-link" data-rem-img-preview="before" data-rem-img-idx="${ngIdx}" title="Click to view Before image">Before Image ✔</button>` : ''}
+                      </div>
+                    </div>
+                    <div class="btn-rem-tags">
+                      ${ngItemPills.length
+                        ? ngItemPills.map(it => `<span class="btn-rem-tag ng-item">✘ ${esc(it)}</span>`).join('')
+                        : `<span style="font-size:.69rem;color:#64748b;font-style:italic">NG item recorded prior to BTN resolution</span>`}
+                    </div>
+                    <label class="f" style="margin-top:auto">Issue Description (NG Finding)
+                      <textarea data-ng-issue-detail="${ngIdx}" placeholder="Describe the initial NG issue found...">${esc(ngU.ngRemarks || '')}</textarea>
+                    </label>
+                  </div>
+                  <div class="btn-rem-pane action">
+                    <div class="btn-rem-pane-head">
+                      <span>2. Action Taken to Resolve (BTN)</span>
+                      <div style="display:inline-flex;align-items:center;gap:5px">
+                        <span class="patrol-res-pill ${postBtnCls}" style="font-size:.63rem;padding:1px 6px">Resolved: ${esc(postBtnLbl)}</span>
+                        ${ngU.afterImage ? `<button type="button" class="btn-rem-tag img-link" data-rem-img-preview="after" data-rem-img-idx="${ngIdx}" title="Click to view After image">After Image ✔</button>` : ''}
+                      </div>
+                    </div>
+                    <div class="btn-rem-tags">
+                      ${btnTaskPills.length
+                        ? btnTaskPills.map(tk => `<span class="btn-rem-tag task-item">✔ ${esc(tk)}</span>`).join('')
+                        : `<span style="font-size:.69rem;color:#b91c1c;font-weight:700">No Task Performed selected</span>`}
+                    </div>
+                    <label class="f" style="margin-top:auto">Action Taken / Resolution Details
+                      <textarea data-btn-rem-detail="${ngIdx}" placeholder="Describe the action taken to resolve the NG issue...">${esc(ngU.btnRemarks || '')}</textarea>
+                    </label>
+                  </div>
+                </div>
+              </div>`;
+            }
+
             if (isMe3Table) {
               const ngInsp = parseMultiList(ngU.inspectionMethod);
               const ngTasks = parseMultiList(ngU.taskPerformed);
@@ -4155,19 +4362,26 @@
                     </div>
                   </label>
                 </div>
-                <label class="f">Describe the details<textarea data-ng-rem-detail="${ngIdx}">${esc(ngU.reasonDetail)}</textarea></label>
+                <label class="f">Issue Description (NG Finding)<textarea data-ng-rem-detail="${ngIdx}">${esc(ngU.ngRemarks || ngU.reasonDetail)}</textarea></label>
               </div>`;
             }
+
+            const curNgResMeta = NG_PATROL_RESULTS.find(o => o.val === ngU.resultCat);
             return `<div class="ng-rem-card" data-ng-rem-card="${ngIdx}">
               <div class="ng-rem-card-head">
                 <span class="ng-rem-badge">⚠ NG Conveyor: ${esc(ngUnitFull)}</span>
-                <span style="font-size:.69rem;font-weight:600;color:#64748b">Row #${ngIdx + 1}</span>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                  ${ngU.acmIssued ? `<span class="patrol-res-pill stopped">ACM Issued</span>` : ''}
+                  ${curNgResMeta ? `<span class="patrol-res-pill ${curNgResMeta.cls}">NG • ${esc(curNgResMeta.label)}</span>` : ''}
+                  ${ngU.beforeImage ? `<button type="button" class="btn-rem-tag img-link" data-rem-img-preview="before" data-rem-img-idx="${ngIdx}" title="Click to view Before image">Before Image ✔</button>` : ''}
+                  <span style="font-size:.69rem;font-weight:600;color:#64748b">Row #${ngIdx + 1}</span>
+                </div>
               </div>
               <div class="grid g3" style="margin-bottom:10px">
                 ${UNIT_LIST_COLUMNS.map(col => {
                   const selVals = parseMultiList(ngU[col.key]);
                   const btnLbl = selVals.length === 0 ? col.placeholder : selVals.join(', ');
-                  return `<label class="f">${esc(col.label)} (Multiple Selection)
+                  return `<label class="f">${esc(col.label)}
                     <div class="dd-wrapper" data-ng-rem-dd="${col.key}" data-ng-idx="${ngIdx}">
                       <button type="button" class="dd-btn"><span>${esc(btnLbl)}</span></button>
                       <div class="dd-menu">
@@ -4177,7 +4391,7 @@
                   </label>`;
                 }).join('')}
               </div>
-              <label class="f">Describe the details<textarea data-ng-rem-detail="${ngIdx}">${esc(ngU.reasonDetail)}</textarea></label>
+              <label class="f">Issue Description (NG Finding)<textarea data-ng-rem-detail="${ngIdx}">${esc(ngU.ngRemarks || ngU.reasonDetail)}</textarea></label>
             </div>`;
           }).join('')}
         </div>`;
@@ -4891,25 +5105,34 @@
           const condVal = optBtn.getAttribute('data-bulk-cond');
           closeUnitRowPopover();
           if (condVal === 'NG') {
-            const initNgCols = isMe3Table ? [] : UNIT_LIST_COLUMNS
-              .filter(col => String(u[col.key] || '').trim() === col.ngVal)
-              .map(col => col.key);
+            const initNgCols = isMe3Table ? [] : (
+              parseMultiList(u.ngCols).length
+                ? parseMultiList(u.ngCols)
+                : UNIT_LIST_COLUMNS.filter(col => String(u[col.key] || '').trim() === col.ngVal).map(col => col.key)
+            );
             const ngRes = await openNgRemarksModal(
               u,
               `All ${r.units.length} Units (${r.lineEquipment || 'Equipment'})`,
-              u.reasonDetail || '',
+              u.ngRemarks || u.reasonDetail || '',
               Boolean(u.acmIssued || parseMultiList(u.taskPerformed).includes('ACM Issued')),
-              u.resultCat || '',
+              u.ngResultCat || u.resultCat || '',
               true,
               initNgCols
             );
             if (!ngRes) return;
             state.isDirty = true;
             const ngSet = new Set(ngRes.ngCols || []);
+            const ngLabelsStr = (ngRes.ngCols || []).map(k => UNIT_COL_META[k]?.label || k).join(', ');
             r.units.forEach(unitItem => {
               unitItem.condition = 'NG';
               unitItem.btnResolved = false;
               unitItem.btnTasks = '';
+              unitItem.btnRemarks = '';
+              unitItem.ngCols = (ngRes.ngCols || []).join(', ');
+              unitItem.ngItems = ngLabelsStr;
+              unitItem.ngResultCat = ngRes.resultCat || '';
+              unitItem.ngRemarks = ngRes.remarks;
+              unitItem.ngAcmIssued = Boolean(ngRes.acmIssued);
               if (ngRes.resultCat) unitItem.resultCat = ngRes.resultCat;
               else if (unitItem.resultCat === 'testedOK') unitItem.resultCat = '';
               unitItem.reasonDetail = ngRes.remarks;
@@ -4945,6 +5168,16 @@
 
           if (condVal === 'OK' && !isMe3Table && r.units.length === 1 && (r.units[0].condition === 'NG' || r.units[0].btnResolved)) {
             const target0 = r.units[0];
+            if (target0.condition === 'NG') {
+              if (!checkReq(target0.ngRemarks) && checkReq(target0.reasonDetail)) target0.ngRemarks = target0.reasonDetail;
+              if (!checkReq(target0.ngItems)) {
+                const dCols = UNIT_LIST_COLUMNS.filter(col => String(target0[col.key] || '').trim() === col.ngVal);
+                target0.ngCols = dCols.map(c => c.key).join(', ');
+                target0.ngItems = dCols.map(c => c.label).join(', ');
+              }
+              if (!checkReq(target0.ngResultCat) && checkReq(target0.resultCat)) target0.ngResultCat = target0.resultCat;
+              target0.ngAcmIssued = Boolean(target0.acmIssued);
+            }
             const uTitle = [r.lineEquipment, target0.equipNo].filter(Boolean).join(' - ') || 'Unit 1';
             const uFull = target0.conveyorItem ? `${uTitle} (${target0.conveyorItem})` : uTitle;
             const btnRes = await openBtnConditionModal(target0, uFull);
@@ -4953,9 +5186,9 @@
             target0.condition = 'OK';
             target0.btnResolved = true;
             target0.btnTasks = btnRes.btnTasks;
+            target0.btnRemarks = btnRes.remarks;
             target0.acmIssued = Boolean(btnRes.acmIssued);
             target0.resultCat = btnRes.resultCat;
-            target0.reasonDetail = btnRes.remarks;
             if (btnRes.afterPhoto && btnRes.afterPhoto.dataUrl) {
               target0.afterImage = btnRes.afterPhoto.dataUrl;
               target0.afterImageDate = btnRes.afterPhoto.date;
@@ -5001,8 +5234,14 @@
               unitItem.condition = '';
               unitItem.reasonDetail = '';
               unitItem.acmIssued = false;
+              unitItem.ngCols = '';
+              unitItem.ngItems = '';
+              unitItem.ngResultCat = '';
+              unitItem.ngRemarks = '';
+              unitItem.ngAcmIssued = false;
               unitItem.btnResolved = false;
               unitItem.btnTasks = '';
+              unitItem.btnRemarks = '';
               unitItem.resultCat = '';
               if (!isMe3Table) {
                 UNIT_LIST_COLUMNS.forEach(col => {
@@ -5524,11 +5763,25 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
           time: targetUnit?.afterImageTime || ''
         };
 
+        const refNgItems = targetUnit?.ngItems || '';
+        const refNgRemarks = targetUnit?.ngRemarks || (!targetUnit?.btnResolved ? (targetUnit?.reasonDetail || '') : '');
+        const refNgResMeta = NG_PATROL_RESULTS.find(o => o.val === targetUnit?.ngResultCat);
+        const ngContextHtml = (refNgItems || refNgRemarks) ? `
+          <div style="background:#fff8f6;border:1px solid #fecaca;border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:.74rem;line-height:1.4;color:#334155">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:3px">
+              <strong style="color:#991b1b">⚠ NG Issue Being Resolved:</strong>
+              ${refNgResMeta ? `<span class="patrol-res-pill ${refNgResMeta.cls}" style="font-size:.63rem;padding:1px 6px">Initial: ${esc(refNgResMeta.label)}</span>` : ''}
+            </div>
+            ${refNgItems ? `<div><span style="font-weight:700;color:#7f1d1d">NG Item(s):</span> ${esc(refNgItems)}</div>` : ''}
+            ${refNgRemarks ? `<div><span style="font-weight:700;color:#475569">Issue:</span> ${esc(refNgRemarks)}</div>` : ''}
+          </div>` : '';
+
         titleEl.textContent = 'BTN Condition';
         inputEl.style.display = 'none';
         msgEl.style.whiteSpace = 'normal';
         msgEl.innerHTML = `
           <div class="ng-modal-unit-tag" style="background:#ecfdf5;border-color:#6ee7b7;color:#065f46">✔ ${esc(unitLabel)}</div>
+          ${ngContextHtml}
           <label class="ng-modal-lbl">Task Performed <span style="color:#dc2626">*</span></label>
           <div class="ng-items-grid" id="btn-tasks-grid">
             ${TASKS_PERFORMED.map(task => {
@@ -5538,7 +5791,6 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
                   <input type="checkbox" data-btn-task-chk="${esc(task)}" style="accent-color:#059669" ${isSel ? 'checked' : ''}/>
                   <span class="ng-item-chk-name">${esc(task)}</span>
                 </span>
-                <span class="ng-item-chk-state" style="${isSel ? 'background:#d1fae5;color:#065f46;border-color:#6ee7b7' : 'background:#f1f5f9;color:#64748b;border-color:#cbd5e1'}">${isSel ? 'Selected ✔' : 'Select'}</span>
               </label>`;
             }).join('')}
           </div>
@@ -5550,26 +5802,26 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
           </div>
           <div id="btn-res-err" class="ng-modal-err" style="margin-top:-6px;margin-bottom:8px">Please select a Result (Normal Run, Force Run, or Stopped).</div>
 
-          <label class="ng-modal-lbl" for="btn-remarks-textarea">Remarks — Describe the details <span style="color:#dc2626">*</span></label>
-          <textarea id="btn-remarks-textarea" class="ng-modal-textarea" style="border-color:#cbd5e1" placeholder="Describe the rectification / BTN details (required)...">${esc(targetUnit?.reasonDetail || '')}</textarea>
-          <div id="btn-remarks-err" class="ng-modal-err">Please describe the details in Remarks (minimum 2 words).</div>
+          <label class="ng-modal-lbl" for="btn-remarks-textarea">Remarks — Action Taken to Resolve <span style="color:#dc2626">*</span></label>
+          <textarea id="btn-remarks-textarea" class="ng-modal-textarea" style="border-color:#cbd5e1" placeholder="Describe the action taken / rectification details to resolve the NG issue (required)...">${esc(targetUnit?.btnRemarks || '')}</textarea>
+          <div id="btn-remarks-err" class="ng-modal-err">Please describe the action taken in Remarks (minimum 2 words).</div>
 
           <div style="margin-top:11px">
-            <label class="ng-modal-lbl">"After" Picture <span style="color:#dc2626">*</span></label>
+            <label class="ng-modal-lbl">After Image</label>
             <div id="btn-after-box" style="border:1.5px solid ${capturedAfter.dataUrl ? '#059669' : '#cbd5e1'};border-radius:9px;padding:9px 11px;background:${capturedAfter.dataUrl ? '#ecfdf5' : '#f8fafc'};display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
               <div style="display:flex;align-items:center;gap:10px;min-width:0">
                 <div id="btn-after-thumb" style="width:54px;height:54px;border-radius:7px;background:#0f172a;overflow:hidden;display:${capturedAfter.dataUrl ? 'flex' : 'none'};align-items:center;justify-content:center;flex-shrink:0;cursor:pointer" title="Tap to preview">
                   ${capturedAfter.dataUrl ? `<img src="${esc(capturedAfter.dataUrl)}" alt="After" style="width:100%;height:100%;object-fit:cover"/>` : ''}
                 </div>
                 <div style="min-width:0">
-                  <div id="btn-after-status" style="font-size:.78rem;font-weight:800;color:${capturedAfter.dataUrl ? '#047857' : '#334155'}">${capturedAfter.dataUrl ? 'After Picture Captured ✔' : 'Take "After" picture (Mandatory)'}</div>
+                  <div id="btn-after-status" style="font-size:.78rem;font-weight:800;color:${capturedAfter.dataUrl ? '#047857' : '#334155'}">${capturedAfter.dataUrl ? 'After Image Captured ✔' : 'Take After Image (Mandatory)'}</div>
                   <div id="btn-after-ts" style="font-size:.68rem;color:#64748b;font-family:ui-monospace,monospace">${[capturedAfter.date, capturedAfter.time].filter(Boolean).join(' ') || 'Camera capture required for BTN Condition'}</div>
                 </div>
               </div>
               <input type="file" accept="image/*" capture="environment" id="btn-after-file" style="display:none"/>
-              <button type="button" class="btn btn-primary btn-sm" id="btn-after-btn" style="background:#059669">📷 ${capturedAfter.dataUrl ? 'Retake "After"' : 'Take "After" Picture'}</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-after-btn" style="background:#059669">${capturedAfter.dataUrl ? 'Retake "After"' : 'Take "After"'}</button>
             </div>
-            <div id="btn-after-err" class="ng-modal-err">Please take an "After" picture before confirming BTN.</div>
+            <div id="btn-after-err" class="ng-modal-err">Please capture an After Image before confirming BTN.</div>
           </div>`;
 
         const tasksGridEl = msgEl.querySelector('#btn-tasks-grid');
@@ -5589,17 +5841,10 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
         msgEl.querySelectorAll('[data-btn-task-chk]').forEach(chk => {
           chk.addEventListener('change', () => {
             const lbl = chk.closest('label');
-            const stEl = lbl?.querySelector('.ng-item-chk-state');
             if (lbl) {
               lbl.classList.toggle('checked', chk.checked);
               lbl.style.borderColor = chk.checked ? '#059669' : '';
               lbl.style.background = chk.checked ? '#ecfdf5' : '';
-            }
-            if (stEl) {
-              stEl.textContent = chk.checked ? 'Selected ✔' : 'Select';
-              stEl.style.background = chk.checked ? '#d1fae5' : '#f1f5f9';
-              stEl.style.color = chk.checked ? '#065f46' : '#64748b';
-              stEl.style.borderColor = chk.checked ? '#6ee7b7' : '#cbd5e1';
             }
             if (msgEl.querySelector('[data-btn-task-chk]:checked')) {
               tasksGridEl?.classList.remove('err');
@@ -5644,7 +5889,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
               afterThumbEl.innerHTML = `<img src="${esc(capturedAfter.dataUrl)}" alt="After" style="width:100%;height:100%;object-fit:cover"/>`;
             }
             if (afterStatusEl) {
-              afterStatusEl.textContent = 'After Picture Captured ✔';
+              afterStatusEl.textContent = 'After Image Captured ✔';
               afterStatusEl.style.color = '#047857';
             }
             if (afterTsEl) afterTsEl.textContent = `${capturedAfter.date} ${capturedAfter.time}`;
@@ -5656,7 +5901,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
           } catch (err) {
             await showModal("Camera Error", "Unable to process captured photo.", { errorMode: true });
           } finally {
-            afterBtnEl.textContent = capturedAfter.dataUrl ? '📷 Retake "After"' : '📷 Take "After" Picture';
+            afterBtnEl.textContent = capturedAfter.dataUrl ? 'Retake "After"' : 'Take "After"';
             afterBtnEl.disabled = false;
           }
         });
@@ -5719,6 +5964,49 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
       });
     };
 
+    const applyBtnModalResolution = async (idx) => {
+      const targetU = r.units[idx];
+      if (!targetU) return;
+      if (targetU.condition === 'NG') {
+        if (!checkReq(targetU.ngRemarks) && checkReq(targetU.reasonDetail)) targetU.ngRemarks = targetU.reasonDetail;
+        if (!checkReq(targetU.ngItems)) {
+          const dCols = UNIT_LIST_COLUMNS.filter(col => String(targetU[col.key] || '').trim() === col.ngVal);
+          targetU.ngCols = dCols.map(c => c.key).join(', ');
+          targetU.ngItems = dCols.map(c => c.label).join(', ');
+        }
+        if (!checkReq(targetU.ngResultCat) && checkReq(targetU.resultCat) && targetU.resultCat !== 'testedOK') {
+          targetU.ngResultCat = targetU.resultCat;
+        }
+        targetU.ngAcmIssued = Boolean(targetU.acmIssued);
+      }
+      const unitTitle = [r.lineEquipment, targetU.equipNo].filter(Boolean).join(' - ') || `Unit ${idx + 1}`;
+      const unitFullLabel = targetU.conveyorItem ? `${unitTitle} (${targetU.conveyorItem})` : unitTitle;
+      const btnRes = await openBtnConditionModal(targetU, unitFullLabel);
+      if (!btnRes) return;
+
+      state.isDirty = true;
+      state.activeUnitIdx = idx;
+      targetU.condition = 'OK';
+      targetU.btnResolved = true;
+      targetU.btnTasks = btnRes.btnTasks;
+      targetU.btnRemarks = btnRes.remarks;
+      targetU.acmIssued = Boolean(btnRes.acmIssued);
+      targetU.resultCat = btnRes.resultCat;
+      if (btnRes.afterPhoto && btnRes.afterPhoto.dataUrl) {
+        targetU.afterImage = btnRes.afterPhoto.dataUrl;
+        targetU.afterImageDate = btnRes.afterPhoto.date;
+        targetU.afterImageTime = btnRes.afterPhoto.time;
+      }
+      UNIT_LIST_COLUMNS.forEach(col => {
+        targetU[col.key] = col.okVal;
+        targetU[col.chkKey] = col.okVal;
+      });
+
+      syncParentSummary(r);
+      saveRecords();
+      renderInput(container);
+    };
+
     // Per-row Condition (OK / NG) toggle buttons
     container.querySelectorAll('[data-unit-cond-idx]').forEach(cBtn => {
       cBtn.addEventListener('click', async e => {
@@ -5733,16 +6021,18 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
         const unitFullLabel = targetU.conveyorItem ? `${unitTitle} (${targetU.conveyorItem})` : unitTitle;
 
         if (condVal === 'NG') {
-          const initialAcm = Boolean(targetU.acmIssued || parseMultiList(targetU.taskPerformed).includes('ACM Issued'));
-          const initialNgCols = isMe3Table ? [] : UNIT_LIST_COLUMNS
-            .filter(col => String(targetU[col.key] || '').trim() === col.ngVal)
-            .map(col => col.key);
+          const initialAcm = Boolean(targetU.ngAcmIssued || targetU.acmIssued || parseMultiList(targetU.taskPerformed).includes('ACM Issued'));
+          const initialNgCols = isMe3Table ? [] : (
+            parseMultiList(targetU.ngCols).length
+              ? parseMultiList(targetU.ngCols)
+              : UNIT_LIST_COLUMNS.filter(col => String(targetU[col.key] || '').trim() === col.ngVal).map(col => col.key)
+          );
           const ngRes = await openNgRemarksModal(
             targetU,
             unitFullLabel,
-            targetU.reasonDetail || '',
+            targetU.ngRemarks || (!targetU.btnResolved ? (targetU.reasonDetail || '') : ''),
             initialAcm,
-            targetU.resultCat || '',
+            targetU.ngResultCat || targetU.resultCat || '',
             true,
             initialNgCols
           );
@@ -5753,6 +6043,12 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
           targetU.condition = 'NG';
           targetU.btnResolved = false;
           targetU.btnTasks = '';
+          targetU.btnRemarks = '';
+          targetU.ngCols = (ngRes.ngCols || []).join(', ');
+          targetU.ngItems = (ngRes.ngCols || []).map(k => UNIT_COL_META[k]?.label || k).join(', ');
+          targetU.ngResultCat = ngRes.resultCat || '';
+          targetU.ngRemarks = ngRes.remarks;
+          targetU.ngAcmIssued = Boolean(ngRes.acmIssued);
           if (ngRes.resultCat) targetU.resultCat = ngRes.resultCat;
           else if (targetU.resultCat === 'testedOK') targetU.resultCat = '';
           targetU.reasonDetail = ngRes.remarks;
@@ -5793,30 +6089,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
 
         // Resolving an NG "No." (or editing an existing BTN "No.") to OK opens BTN Condition for all SOPs except BHS-ME3 & BHS-ARP - ME3
         if (condVal === 'OK' && !isMe3Table && (targetU.condition === 'NG' || targetU.btnResolved)) {
-          const btnRes = await openBtnConditionModal(targetU, unitFullLabel);
-          if (!btnRes) return;
-
-          state.isDirty = true;
-          state.activeUnitIdx = idx;
-          targetU.condition = 'OK';
-          targetU.btnResolved = true;
-          targetU.btnTasks = btnRes.btnTasks;
-          targetU.acmIssued = Boolean(btnRes.acmIssued);
-          targetU.resultCat = btnRes.resultCat;
-          targetU.reasonDetail = btnRes.remarks;
-          if (btnRes.afterPhoto && btnRes.afterPhoto.dataUrl) {
-            targetU.afterImage = btnRes.afterPhoto.dataUrl;
-            targetU.afterImageDate = btnRes.afterPhoto.date;
-            targetU.afterImageTime = btnRes.afterPhoto.time;
-          }
-          UNIT_LIST_COLUMNS.forEach(col => {
-            targetU[col.key] = col.okVal;
-            targetU[col.chkKey] = col.okVal;
-          });
-
-          syncParentSummary(r);
-          saveRecords();
-          renderInput(container);
+          await applyBtnModalResolution(idx);
           return;
         }
 
@@ -5826,6 +6099,12 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
         if (condVal === 'OK') {
           targetU.btnResolved = false;
           targetU.btnTasks = '';
+          targetU.btnRemarks = '';
+          targetU.ngCols = '';
+          targetU.ngItems = '';
+          targetU.ngResultCat = '';
+          targetU.ngRemarks = '';
+          targetU.ngAcmIssued = false;
           targetU.resultCat = 'testedOK';
           targetU.reasonDetail = '';
           targetU.acmIssued = false;
@@ -5975,6 +6254,9 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
             const chosenVal = cb.checked ? cb.value : '';
             targetNgU[fieldKey] = chosenVal;
             targetNgU[colMeta.chkKey] = chosenVal;
+            const curNgCols = UNIT_LIST_COLUMNS.filter(c => String(targetNgU[c.key] || '').trim() === c.ngVal);
+            targetNgU.ngCols = curNgCols.map(c => c.key).join(', ');
+            targetNgU.ngItems = curNgCols.map(c => c.label).join(', ');
             dBtn.querySelector('span').textContent = chosenVal || emptyPlaceholder;
             updateRowStatusDisplay(ngIdx, colMeta, chosenVal);
           }
@@ -5996,6 +6278,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
         const targetNgU = r.units[ngIdx];
         if (!targetNgU) return;
         state.isDirty = true;
+        targetNgU.ngRemarks = taEl.value;
         targetNgU.reasonDetail = taEl.value;
         syncParentSummary(r);
         saveRecords();
@@ -6003,6 +6286,58 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
         if (resSec) resSec.innerHTML = buildPatrolResultSummaryHtml(r);
         refreshToolbarStatus(container, r);
         updateInputHighlights(container, r, u);
+      });
+    });
+
+    container.querySelectorAll('[data-ng-issue-detail]').forEach(taEl => {
+      taEl.addEventListener('input', () => {
+        const idx = Number(taEl.getAttribute('data-ng-issue-detail'));
+        const targetBtnU = r.units[idx];
+        if (!targetBtnU) return;
+        state.isDirty = true;
+        targetBtnU.ngRemarks = taEl.value;
+        syncParentSummary(r);
+        saveRecords();
+        const resSec = container.querySelector('#sec-result');
+        if (resSec) resSec.innerHTML = buildPatrolResultSummaryHtml(r);
+        refreshToolbarStatus(container, r);
+        updateInputHighlights(container, r, u);
+      });
+    });
+
+    container.querySelectorAll('[data-btn-rem-detail]').forEach(taEl => {
+      taEl.addEventListener('input', () => {
+        const idx = Number(taEl.getAttribute('data-btn-rem-detail'));
+        const targetBtnU = r.units[idx];
+        if (!targetBtnU) return;
+        state.isDirty = true;
+        targetBtnU.btnRemarks = taEl.value;
+        syncParentSummary(r);
+        saveRecords();
+        const resSec = container.querySelector('#sec-result');
+        if (resSec) resSec.innerHTML = buildPatrolResultSummaryHtml(r);
+        refreshToolbarStatus(container, r);
+        updateInputHighlights(container, r, u);
+      });
+    });
+
+    container.querySelectorAll('[data-edit-btn-idx]').forEach(editBtn => {
+      editBtn.addEventListener('click', async () => {
+        const idx = Number(editBtn.getAttribute('data-edit-btn-idx'));
+        await applyBtnModalResolution(idx);
+      });
+    });
+
+    container.querySelectorAll('[data-rem-img-preview]').forEach(imgBtn => {
+      imgBtn.addEventListener('click', () => {
+        const slot = imgBtn.getAttribute('data-rem-img-preview');
+        const idx = Number(imgBtn.getAttribute('data-rem-img-idx'));
+        const targetImgU = r.units[idx];
+        if (!targetImgU) return;
+        const src = slot === 'before' ? targetImgU.beforeImage : targetImgU.afterImage;
+        if (!src) return;
+        const locLbl = [r.lineEquipment, targetImgU.equipNo].filter(Boolean).join(' - ') || `Unit ${idx + 1}`;
+        openImageLightbox(`${locLbl} — ${slot === 'before' ? 'BEFORE IMAGE' : 'AFTER IMAGE'}`, src);
       });
     });
 
@@ -6178,7 +6513,11 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
           });
         }
         if (!checkReq(unit.condition)) errs.push(`[${tag}] Select Condition (OK or NG)`);
-        if (unit.condition === 'NG' && (unit.reasonDetail || '').trim().split(/\s+/).filter(Boolean).length < 2) errs.push(`[${tag}] Write at least 2 words in Remarks`);
+        if (unit.condition === 'NG' && (unit.ngRemarks || unit.reasonDetail || '').trim().split(/\s+/).filter(Boolean).length < 2) errs.push(`[${tag}] Write at least 2 words in NG Remarks`);
+        if (unit.condition === 'OK' && unit.btnResolved) {
+          if (parseMultiList(unit.btnTasks).length === 0) errs.push(`[${tag}] Select at least one BTN Task Performed`);
+          if ((unit.btnRemarks || '').trim().split(/\s+/).filter(Boolean).length < 2) errs.push(`[${tag}] Write at least 2 words in BTN Action Taken Remarks`);
+        }
       });
 
       updateInputHighlights(container, r, u);
@@ -6484,7 +6823,9 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
             <div><b>Pulley/Rlr:</b> ${esc(u.pulleyRollerMethod || '—')}</div>
             <div><b>Tunnel/PC:</b> ${esc(u.tunnelSpiralMethod || '—')}</div>
             ${u.btnResolved && u.btnTasks ? `<div style="margin-top:2px;color:#065f46"><b>BTN Task:</b> ${esc(u.btnTasks)}</div>` : ''}`}</td>
-          <td>${esc(u.reasonDetail || '—')}</td>
+          <td>${(u.condition === 'OK' && u.btnResolved && (u.ngRemarks || u.btnRemarks))
+            ? `${u.ngRemarks ? `<div><b style="color:#991b1b">Issue${u.ngItems ? ' (' + esc(u.ngItems) + ')' : ''}:</b> ${esc(u.ngRemarks)}</div>` : ''}${u.btnRemarks ? `<div style="margin-top:2px"><b style="color:#065f46">BTN Action${u.btnTasks ? ' (' + esc(u.btnTasks) + ')' : ''}:</b> ${esc(u.btnRemarks)}</div>` : ''}`
+            : esc(u.reasonDetail || '—')}</td>
           <td>${u.condition ? `<span style="display:inline-block;padding:1px 5px;border-radius:4px;font-size:8.5px;font-weight:800;margin-right:4px;${u.condition === 'NG' ? 'background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5' : 'background:#d1fae5;color:#065f46;border:1px solid #6ee7b7'}">${esc(u.condition)}${u.condition === 'OK' && u.btnResolved ? ' • BTN' : ''}</span>` : ''}<b>${esc(resLbl)}</b>${u.resultDetail ? `<br/><span style="color:#475569">${esc(u.resultDetail)}</span>` : ''}${params ? `<br/><span class="mono-font" style="font-size:8.5px;color:#334155">${esc(params)}</span>` : ''}</td>
         </tr>`;
       }).join('');
@@ -9169,8 +9510,15 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
             || uItem.chkTunnelSpiral === 'NG';
 
           const remParts = [];
-          if (uItem.btnResolved && uItem.btnTasks) remParts.push(`BTN (${uItem.btnTasks})`);
-          if (uItem.reasonDetail) remParts.push(uItem.reasonDetail);
+          if (uItem.reasonDetail) {
+            if (uItem.btnResolved && uItem.btnTasks && !String(uItem.reasonDetail).includes('BTN Action')) {
+              remParts.push(`BTN (${uItem.btnTasks}): ${uItem.reasonDetail}`);
+            } else {
+              remParts.push(uItem.reasonDetail);
+            }
+          } else if (uItem.btnResolved && uItem.btnTasks) {
+            remParts.push(`BTN (${uItem.btnTasks})`);
+          }
           if (uItem.paramTemp) remParts.push(`Temp: ${uItem.paramTemp}°C`);
           if (uItem.resultDetail) remParts.push(uItem.resultDetail);
 
