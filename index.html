@@ -738,14 +738,15 @@
   #ppm-root .chk-scroll{width:100%;overflow-x:auto;overflow-y:auto;background:#cbd5e1;padding:24px 14px;border-radius:12px;max-height:calc(100vh - 140px)}
   #ppm-root .chk-scale-wrap{margin:0 auto;position:relative}
   #ppm-root .chk-sheet{width:1180px;min-width:1180px;margin:0 auto;background:#ffffff;padding:18px 20px 16px;color:#0f172a;font-family:Arial,Helvetica,sans-serif;box-shadow:0 6px 24px rgba(15,23,42,.18);border-radius:4px}
-  #ppm-root .chk-doc-title{text-align:center;font-size:15px;font-weight:900;letter-spacing:.03em;text-transform:uppercase;color:#0f172a;padding:7px 10px;border:1.5px solid #0f172a;background:#f8fafc;margin-bottom:8px}
-  #ppm-root .chk-meta-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:12px;margin-bottom:10px;font-size:10.5px}
+  #ppm-root .chk-doc-title{width:100%;box-sizing:border-box;text-align:center;font-size:15px;font-weight:900;letter-spacing:.03em;text-transform:uppercase;color:#0f172a;padding:7px 10px;border:1.5px solid #0f172a;background:#f8fafc;margin-bottom:8px}
+  #ppm-root .chk-meta-grid{width:100%;box-sizing:border-box;display:grid;grid-template-columns:1.35fr 1fr;gap:12px;margin-bottom:10px;font-size:10.5px}
   #ppm-root table.chk-meta-tbl{width:100%;border-collapse:collapse}
   #ppm-root table.chk-meta-tbl td{padding:3.5px 6px;border:1px solid #334155;font-size:10px}
   #ppm-root table.chk-meta-tbl td.cm-lbl{background:#f1f5f9;font-weight:800;width:26%;white-space:nowrap}
   #ppm-root table.chk-meta-tbl td.cm-val{font-weight:700;color:#0f172a}
   #ppm-root table.chk-meta-tbl td.cm-sub{font-size:8.5px;color:#475569;font-weight:700;background:#f8fafc;text-align:center}
-  #ppm-root table.chk-table{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px solid #0f172a}
+  #ppm-root table.chk-table{width:100%;max-width:100%;box-sizing:border-box;border-collapse:collapse;table-layout:fixed;border:1.5px solid #0f172a}
+  #ppm-root table.chk-table tr>*:last-child{border-right:1.5px solid #0f172a}
   #ppm-root table.chk-table th,#ppm-root table.chk-table td{border:1px solid #334155;padding:3px 4px;font-size:9.5px;vertical-align:middle;line-height:1.22;word-break:break-word}
   #ppm-root table.chk-table thead th{background:#e2e8f0;color:#0f172a;font-weight:800;text-align:center}
   #ppm-root table.chk-table thead th.chk-th-grp{background:#cbd5e1;font-size:9.5px;letter-spacing:.02em}
@@ -8778,24 +8779,24 @@
 
             <table class="chk-table">
               <colgroup>
-                <col style="width:30px"/>
-                <col style="width:42px"/>
-                <col style="width:44px"/>
-                <col style="width:142px"/>
-                <col style="width:38px"/>
-                <col style="width:42px"/>
-                <col style="width:46px"/>
-                <col style="width:42px"/>
-                <col style="width:46px"/>
-                <col style="width:42px"/>
-                <col style="width:42px"/>
-                <col style="width:46px"/>
-                <col style="width:128px"/>
-                <col style="width:78px"/>
-                <col style="width:118px"/>
-                <col style="width:118px"/>
-                <col style="width:128px"/>
-                <col style="width:115px"/>
+                <col style="width:2.33%"/>
+                <col style="width:3.26%"/>
+                <col style="width:3.42%"/>
+                <col style="width:11.03%"/>
+                <col style="width:2.95%"/>
+                <col style="width:3.26%"/>
+                <col style="width:3.58%"/>
+                <col style="width:3.26%"/>
+                <col style="width:3.58%"/>
+                <col style="width:3.26%"/>
+                <col style="width:3.26%"/>
+                <col style="width:3.58%"/>
+                <col style="width:9.95%"/>
+                <col style="width:6.06%"/>
+                <col style="width:9.17%"/>
+                <col style="width:9.17%"/>
+                <col style="width:9.95%"/>
+                <col style="width:8.93%"/>
               </colgroup>
               <thead>
                 <tr>
@@ -8984,7 +8985,7 @@
             clonedSheet.style.transform = 'none';
             clonedSheet.style.transformOrigin = '';
             clonedSheet.style.boxShadow = 'none';
-            clonedSheet.style.width = `${sheetEl.scrollWidth}px`;
+            clonedSheet.style.width = `${sheetEl.offsetWidth}px`;
             const clonedVtxts = clonedSheet.querySelectorAll('.chk-vtxt');
             clonedVtxts.forEach((vEl, i) => {
               const snap = vtxtSnapshots[i];
