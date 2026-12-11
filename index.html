@@ -1187,17 +1187,25 @@
     return r;
   }
 
+  function isValidIssuedGroup(r) {
+    if (!r) return false;
+    const igStr = String(r.issuedGroup || '').trim();
+    if (!igStr) return false;
+    if (igStr.toUpperCase().startsWith('VENDOR') && igStr.toUpperCase() === 'VENDOR') return false;
+    return true;
+  }
+
   function ensureNonMe3DateTime(r) {
     if (!r || isMe3TableSop(r)) return;
     const sopCode = String(r.sopNo || r.notificationNo || '').trim();
     if (!sopCode) return;
-    const refDt = new Date(Number(r.createdAt) || Date.now());
-    const validDt = isNaN(refDt.getTime()) ? new Date() : refDt;
+    if (r.isDraft && (!checkReq(r.issuedBy) || !isValidIssuedGroup(r))) return;
+    const refDt = new Date();
     if (!checkReq(r.happeningDate)) {
-      r.happeningDate = `${validDt.getFullYear()}-${String(validDt.getMonth() + 1).padStart(2, '0')}-${String(validDt.getDate()).padStart(2, '0')}`;
+      r.happeningDate = `${refDt.getFullYear()}-${String(refDt.getMonth() + 1).padStart(2, '0')}-${String(refDt.getDate()).padStart(2, '0')}`;
     }
     if (!checkReq(r.timeOfHappening)) {
-      r.timeOfHappening = `${String(validDt.getHours()).padStart(2, '0')}:${String(validDt.getMinutes()).padStart(2, '0')}`;
+      r.timeOfHappening = `${String(refDt.getHours()).padStart(2, '0')}:${String(refDt.getMinutes()).padStart(2, '0')}`;
     }
   }
 
@@ -3587,10 +3595,19 @@
   }
 
   function isBeforeGatePending(r) {
-    if (!isMe3TableSop(r)) return false;
     if (!r || !r.isDraft) return false;
     const sopCode = String(r.sopNo || r.notificationNo || '').trim();
     if (!sopCode) return false;
+    if (!isMe3TableSop(r)) {
+      if (r._nonMe3GatePassed) return false;
+      const ready = checkReq(r.issuedBy) && isValidIssuedGroup(r);
+      if (ready) {
+        r._nonMe3GatePassed = true;
+        ensureNonMe3DateTime(r);
+        return false;
+      }
+      return true;
+    }
     if (r._beforeGatePassed) return false;
     const firstU = Array.isArray(r.units) ? r.units[0] : null;
     if (firstU && firstU.beforeImage) return false;
@@ -4526,7 +4543,15 @@
 
         ${isInitialSopPending(r) ? '' : (isBeforeGatePending(r) ? (() => {
           const firstConveyorTag = [r.lineEquipment, r.units[0]?.equipNo].filter(Boolean).join(' - ') || String(r.sopNo || '').trim() || 'First Equipment';
-          const readyForBefore = checkReq(r.issuedBy) && checkReq(r.issuedGroup) && !(String(r.issuedGroup).trim().toUpperCase() === 'VENDOR');
+          if (!isMe3Table) {
+            return `<div class="before-gate-card" id="ppm-before-gate-card">
+              <div class="before-gate-text">
+                <div style="font-weight:800;font-size:.86rem;margin-bottom:2px">Step 1: Complete Issued By &amp; Group (${esc(r.sopNo || firstConveyorTag)})</div>
+                <div>Please select <b>Issued By</b> and <b>Group</b> above to unlock the full <b>Memo Details</b> form.</div>
+              </div>
+            </div>`;
+          }
+          const readyForBefore = checkReq(r.issuedBy) && isValidIssuedGroup(r);
           return `<div class="before-gate-card" id="ppm-before-gate-card">
             <div class="before-gate-text">
               <div style="font-weight:800;font-size:.86rem;margin-bottom:2px">Step 1: Capture "Before" Reference Photo (${esc(firstConveyorTag)})</div>
@@ -4789,7 +4814,7 @@
     });
 
     const checkAndPromptBeforePicture = () => {
-      if (!isBeforeGatePending(r)) return;
+      if (!isMe3TableSop(r) || !isBeforeGatePending(r)) return;
       const hasIssued = checkReq(r.issuedBy);
       const igStr = String(r.issuedGroup || '').trim();
       const hasGroup = checkReq(igStr) && !(igStr.toUpperCase().startsWith('VENDOR') && igStr.toUpperCase() === 'VENDOR');
@@ -4974,12 +4999,15 @@
         saveRecords();
         refreshToolbarStatus(container, r);
         updateInputHighlights(container, r, u);
-        if (key === 'issuedBy' && isBeforeGatePending(r)) {
-          renderInput(container);
-          const igNow = String(r.issuedGroup || '').trim();
-          const hasGroupNow = checkReq(igNow) && !(igNow.toUpperCase().startsWith('VENDOR') && igNow.toUpperCase() === 'VENDOR');
-          if (checkReq(r.issuedBy) && hasGroupNow) {
-            checkAndPromptBeforePicture();
+        if (key === 'issuedBy') {
+          const gateCardVisible = Boolean(container.querySelector('#ppm-before-gate-card'));
+          if (gateCardVisible || isBeforeGatePending(r)) {
+            ensureNonMe3DateTime(r);
+            saveRecords();
+            renderInput(container);
+            if (checkReq(r.issuedBy) && isValidIssuedGroup(r)) {
+              checkAndPromptBeforePicture();
+            }
           }
         }
       });
@@ -4988,19 +5016,18 @@
     // Group Selector (Shift / OH / Vendor)
     container.querySelectorAll('[data-calc-group]').forEach(el => {
       const part = el.getAttribute('data-part');
-      const evName = part === 'base' ? 'change' : 'change';
-      el.addEventListener(evName, () => {
+      el.addEventListener('change', () => {
         state.isDirty = true;
         const wrp = el.closest('div');
         const bVal = wrp.querySelector('[data-part="base"]')?.value || '';
-        const vVal = wrp.querySelector('[data-part="vendor"]')?.value || '';
+        const vVal = (wrp.querySelector('[data-part="vendor"]')?.value || '').trim();
         r.issuedGroup = bVal === 'Vendor' ? (vVal ? `Vendor: ${vVal}` : 'Vendor') : bVal;
+        const gateCardVisible = Boolean(container.querySelector('#ppm-before-gate-card'));
+        ensureNonMe3DateTime(r);
         saveRecords();
-        if (isBeforeGatePending(r)) {
+        if (gateCardVisible || isBeforeGatePending(r)) {
           renderInput(container);
-          const igNow = String(r.issuedGroup || '').trim();
-          const hasGroupNow = checkReq(igNow) && !(igNow.toUpperCase().startsWith('VENDOR') && igNow.toUpperCase() === 'VENDOR');
-          if (checkReq(r.issuedBy) && hasGroupNow) {
+          if (checkReq(r.issuedBy) && isValidIssuedGroup(r)) {
             checkAndPromptBeforePicture();
           }
           return;
@@ -5013,10 +5040,12 @@
           state.isDirty = true;
           const wrp = el.closest('div');
           const bVal = wrp.querySelector('[data-part="base"]')?.value || '';
-          const vVal = el.value || '';
+          const vVal = (el.value || '').trim();
           r.issuedGroup = bVal === 'Vendor' ? (vVal ? `Vendor: ${vVal}` : 'Vendor') : bVal;
           saveRecords();
-          if (!isBeforeGatePending(r)) updateInputHighlights(container, r, u);
+          if (!isBeforeGatePending(r) && !container.querySelector('#ppm-before-gate-card')) {
+            updateInputHighlights(container, r, u);
+          }
         });
       }
     });
