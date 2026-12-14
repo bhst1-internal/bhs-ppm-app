@@ -790,6 +790,7 @@
   #ppm-root table.chk-table thead th.chk-th-desc{background:#f8fafc;font-weight:600;text-align:left;vertical-align:top;font-size:8.5px;line-height:1.3;padding:5px 6px}
   #ppm-root table.chk-table thead th.chk-th-cond{background:#f1f5f9;font-size:8.5px;font-weight:800;text-align:center}
   #ppm-root table.chk-table thead th.chk-th-leg{background:#fffbeb;font-size:8.5px;font-weight:800;text-align:center;line-height:1.3}
+  #ppm-root table.chk-table .chk-nowrap{white-space:nowrap!important;word-break:normal!important}
   #ppm-root .chk-vtxt{writing-mode:vertical-rl;text-orientation:mixed;transform:rotate(180deg);white-space:nowrap;display:inline-block;margin:0 auto;padding:4px 0;font-size:8.8px;font-weight:800;letter-spacing:.025em;line-height:1.2;color:#0f172a}
   #ppm-root table.chk-table tbody td{text-align:center;font-size:9.5px;color:#0f172a}
   #ppm-root table.chk-table tbody td.chk-name-cell{text-align:left;padding-left:6px;font-weight:700}
@@ -5081,6 +5082,7 @@
       el.addEventListener(evType, async () => {
         const key = el.getAttribute('data-field');
         const newVal = el.value;
+        const prevVal = r[key];
         if (key === 'confirmedByName' && newVal !== '') {
           const pwd = await showModal("Authorization", `Enter 6-digit pin for ${newVal}:`, "prompt");
           if (pwd !== CONF_PASS[newVal]) {
@@ -5139,27 +5141,88 @@
           el.style.background = newVal ? `${sw}26` : '';
         }
         if (key === 'lineEquipment') {
+          const selStart = typeof el.selectionStart === 'number' ? el.selectionStart : String(newVal || '').length;
+          const selEnd = typeof el.selectionEnd === 'number' ? el.selectionEnd : selStart;
+          const prevTrim = String(prevVal || '').trim();
+          const prevUpper = prevTrim.toUpperCase();
+
+          const replaceUnitsForLine = (nextUnits) => {
+            const prevU0 = r.units[0];
+            const prevCat = {};
+            r.units.forEach(uu => {
+              if (uu && uu.cat2 && typeof uu.cat2 === 'object') {
+                Object.keys(CATS2).forEach(k => { if (uu.cat2[k]) prevCat[k] = true; });
+              }
+            });
+            const targetList = (Array.isArray(nextUnits) && nextUnits.length > 0) ? nextUnits : [blankUnit()];
+            targetList.forEach(nu => { nu.cat2 = { ...prevCat }; });
+            if (isMe3TableSop(r) && prevU0 && prevU0.beforeImage) {
+              targetList[0].beforeImage = prevU0.beforeImage;
+              targetList[0].beforeImageDate = prevU0.beforeImageDate || '';
+              targetList[0].beforeImageTime = prevU0.beforeImageTime || '';
+            }
+            r.units = targetList;
+            state.activeUnitIdx = 0;
+            syncDateTimeFromFirstBefore(r);
+          };
+
+          const rerenderKeepingLineFocus = (overrideCursorLen = null) => {
+            syncParentSummary(r);
+            saveRecords();
+            renderInput(container);
+            const nextInp = container.querySelector('[data-field="lineEquipment"]');
+            if (nextInp) {
+              nextInp.focus({ preventScroll: true });
+              const posStart = overrideCursorLen !== null ? overrideCursorLen : Math.min(selStart, nextInp.value.length);
+              const posEnd = overrideCursorLen !== null ? overrideCursorLen : Math.min(selEnd, nextInp.value.length);
+              try { nextInp.setSelectionRange(posStart, posEnd); } catch (_) {}
+            }
+          };
+
           if (isArpSop) {
             const trimmedRaw = String(newVal || '').trim();
             if (trimmedRaw.includes(' ')) {
               const splitRes = splitArpConveyorLine(trimmedRaw);
               r.lineEquipment = splitRes.lineEquipment;
-              el.value = splitRes.lineEquipment;
-              if (splitRes.equipNo) {
-                u.equipNo = splitRes.equipNo;
-                u.conveyorItem = '';
-              }
-              syncParentSummary(r);
-              saveRecords();
-              renderInput(container);
+              const uSingle = blankUnit(splitRes.equipNo || '', '');
+              uSingle.lineOverride = splitRes.lineEquipment;
+              replaceUnitsForLine(splitRes.equipNo ? [uSingle] : []);
+              rerenderKeepingLineFocus(splitRes.lineEquipment.length);
               return;
             }
             const arpMap = getArpSection1EquipMap();
             const matchedArpKey = Object.keys(arpMap).find(k => k.toUpperCase() === trimmedRaw.toUpperCase()) || '';
+            const matchedDbKey = !matchedArpKey
+              ? (EQUIP_DB[newVal] ? newVal : (EQUIP_DB[trimmedRaw.toUpperCase()] ? trimmedRaw.toUpperCase() : ''))
+              : '';
+            const wasMatchedArp = Boolean(prevUpper && (Object.keys(arpMap).some(k => k.toUpperCase() === prevUpper) || EQUIP_DB[prevUpper]));
+
             if (matchedArpKey) {
               r.lineEquipment = matchedArpKey;
-              el.value = matchedArpKey;
+              const arpUnits = (arpMap[matchedArpKey] || []).map(no => {
+                const nu = blankUnit(no, '');
+                nu.lineOverride = matchedArpKey;
+                return nu;
+              });
+              if (prevUpper !== matchedArpKey.toUpperCase() || (r.units.length === 1 && !checkReq(r.units[0]?.equipNo))) {
+                replaceUnitsForLine(arpUnits);
+                rerenderKeepingLineFocus();
+                return;
+              }
+            } else if (matchedDbKey) {
+              r.lineEquipment = matchedDbKey;
+              const dbUnits = getAllUnitsForLine(matchedDbKey);
+              if (prevUpper !== matchedDbKey.toUpperCase() || (r.units.length === 1 && !checkReq(r.units[0]?.equipNo))) {
+                replaceUnitsForLine(dbUnits);
+                rerenderKeepingLineFocus();
+                return;
+              }
+            } else if ((!trimmedRaw && (r.units.length > 1 || checkReq(r.units[0]?.equipNo))) || wasMatchedArp || r.units.length > 1) {
+              replaceUnitsForLine([]);
+              rerenderKeepingLineFocus();
+              return;
             }
+
             const dl = container.querySelector('#dl-equip-no');
             if (dl) {
               const arpNos = matchedArpKey ? arpMap[matchedArpKey] : [];
@@ -5167,30 +5230,25 @@
               dl.innerHTML = opts + (r.lineEquipment ? '<option value="OTHERS">OTHERS</option>' : '');
             }
           } else {
-            const trimmedLine = String(newVal || '').trim().toUpperCase();
-            const matchedKey = EQUIP_DB[newVal] ? newVal : (EQUIP_DB[trimmedLine] ? trimmedLine : '');
+            const trimmedLine = String(newVal || '').trim();
+            const upperLine = trimmedLine.toUpperCase();
+            const matchedKey = EQUIP_DB[newVal] ? newVal : (EQUIP_DB[upperLine] ? upperLine : '');
+            const wasMatchedDb = Boolean(prevUpper && (EQUIP_DB[prevTrim] || EQUIP_DB[prevUpper]));
+
             if (matchedKey) {
               r.lineEquipment = matchedKey;
-              el.value = matchedKey;
               const allUnits = getAllUnitsForLine(matchedKey);
-              if (allUnits.length > 0 && r.units.length === 1 && !checkReq(r.units[0].equipNo)) {
-                const prevU0 = r.units[0];
-                const prevCat = (prevU0 && prevU0.cat2 && typeof prevU0.cat2 === 'object') ? { ...prevU0.cat2 } : {};
-                allUnits.forEach(nu => { nu.cat2 = { ...prevCat }; });
-                r.units = allUnits;
-                if (prevU0 && prevU0.beforeImage) {
-                  r.units[0].beforeImage = prevU0.beforeImage;
-                  r.units[0].beforeImageDate = prevU0.beforeImageDate || '';
-                  r.units[0].beforeImageTime = prevU0.beforeImageTime || '';
-                  syncDateTimeFromFirstBefore(r);
-                }
-                state.activeUnitIdx = 0;
-                syncParentSummary(r);
-                saveRecords();
-                renderInput(container);
+              if (prevUpper !== matchedKey.toUpperCase() || (r.units.length === 1 && !checkReq(r.units[0]?.equipNo))) {
+                replaceUnitsForLine(allUnits);
+                rerenderKeepingLineFocus();
                 return;
               }
+            } else if ((!trimmedLine && (r.units.length > 1 || checkReq(r.units[0]?.equipNo))) || wasMatchedDb || r.units.length > 1) {
+              replaceUnitsForLine([]);
+              rerenderKeepingLineFocus();
+              return;
             }
+
             const dl = container.querySelector('#dl-equip-no');
             const map = (r.lineEquipment && EQUIP_DB[r.lineEquipment]) ? EQUIP_DB[r.lineEquipment] : null;
             if (dl) {
@@ -9781,8 +9839,8 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
             <td class="mono-font">${esc(kwVal || '—')}</td>
             <td class="mono-font">${esc(flaVal || '—')}</td>
             <td class="mono-font b ${ampWarn ? 'chk-spd-warn' : ''}" title="${esc(curEval.rangeTxt || '')}">${esc(uItem.paramCurrent || '')}</td>
-            <td class="mono-font">${esc(dSpdVal || '—')}</td>
-            <td class="mono-font b ${spdWarn ? 'chk-spd-warn' : ''}" title="${esc(spdEval.rangeTxt || '')}">${esc(uItem.paramSpeed || '')}</td>
+            <td class="mono-font chk-nowrap">${esc(dSpdVal || '—')}</td>
+            <td class="mono-font b chk-nowrap ${spdWarn ? 'chk-spd-warn' : ''}" title="${esc(spdEval.rangeTxt || '')}">${esc(uItem.paramSpeed || '')}</td>
             <td class="mono-font">${esc(minSpdVal || '—')}</td>
             <td class="mono-font">${esc(maxSpdVal || '—')}</td>
             <td title="${esc([curEval.rangeTxt, spdEval.rangeTxt].filter(Boolean).join(' | '))}">${renderCondCell(measStatus)}</td>
@@ -9865,11 +9923,11 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
                 <col style="width:2.33%"/>
                 <col style="width:3.26%"/>
                 <col style="width:3.42%"/>
-                <col style="width:11.03%"/>
+                <col style="width:10.71%"/>
                 <col style="width:2.95%"/>
                 <col style="width:3.26%"/>
                 <col style="width:3.58%"/>
-                <col style="width:3.26%"/>
+                <col style="width:3.58%"/>
                 <col style="width:3.58%"/>
                 <col style="width:3.26%"/>
                 <col style="width:3.26%"/>
@@ -9916,8 +9974,8 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
                   <th class="chk-th-cond">kW</th>
                   <th class="chk-th-cond">A</th>
                   <th class="chk-th-cond">A</th>
-                  <th class="chk-th-cond">SPEED</th>
-                  <th class="chk-th-cond">SPEED</th>
+                  <th class="chk-th-cond chk-nowrap">SPEED</th>
+                  <th class="chk-th-cond chk-nowrap">SPEED</th>
                   <th class="chk-th-cond">MIN</th>
                   <th class="chk-th-cond">MAX</th>
                   <th class="chk-th-leg">OK : ✓<br/>NG : X</th>
