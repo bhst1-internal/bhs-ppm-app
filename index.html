@@ -2733,7 +2733,7 @@
     }
     if ((state.tab === 'input' && state.isDirty) || state.tab === 'planning' || (state.tab === 'timerecord' && document.activeElement && document.activeElement.id === 'ppm-tor-search')) {
       updateNetworkBadge();
-    } else if (!isBackground || state.tab === 'document') {
+    } else if (!isBackground || state.tab === 'document' || (state.tab === 'input' && !getActive())) {
       render();
     }
   }
@@ -2870,9 +2870,14 @@
       const delSet = new Set(state.deleteQueue.map(d => String(d.createdAt)));
       state.records = state.records.filter(r => !delSet.has(String(r.createdAt)));
     }
+    const hadUntouchedBlank = state.records.some(r => isUntouchedBlankDraft(r));
+    if (hadUntouchedBlank) {
+      state.records = state.records.filter(r => !isUntouchedBlankDraft(r));
+    }
     state.records.sort((a, b) => Number(b.createdAt) - Number(a.createdAt));
-    const initValid = state.records.filter(r => !r.isDraft || String(r.createdAt) === String(state.activeId));
-    if (initValid.length > 0 && !state.activeId) state.activeId = initValid[0].createdAt;
+    if (hadUntouchedBlank) saveRecords();
+    const latestInit = getLatestReportRecord();
+    if (latestInit && !state.activeId) state.activeId = latestInit.createdAt;
     await loadPlanMeta();
     state.loaded = true;
     render();
@@ -2964,6 +2969,36 @@
       if (t && !isNaN(t)) { if (t < minTs) minTs = t; if (t > maxTs) maxTs = t; }
     });
     return { defStart: toIso(new Date(minTs)), defEnd: toIso(new Date(maxTs)) };
+  }
+
+  function isUntouchedBlankDraft(x) {
+    if (!x || !x.isDraft) return false;
+    const hasSop = checkReq(x.sopNo || x.notificationNo);
+    const hasWo = checkReq(x.workOrderNo);
+    const hasTitle = checkReq(x.title);
+    const hasLine = checkReq(x.lineEquipment);
+    const hasIssued = checkReq(x.issuedBy) || checkReq(x.issuedGroup);
+    const hasSign = checkReq(x.doneByName) || checkReq(x.checkByName) || checkReq(x.confirmedByName);
+    const hasPlan = Boolean(x.plannedWorkRef);
+    const hasTor = Boolean(x.recordTimeImage);
+    const hasUnitData = Array.isArray(x.units) && x.units.some(u =>
+      u && (
+        checkReq(u.equipNo) ||
+        checkReq(u.condition) ||
+        Boolean(u.beforeImage) ||
+        Boolean(u.afterImage) ||
+        Boolean(u.cleaningImage) ||
+        checkReq(u.paramCurrent) ||
+        checkReq(u.paramSpeed) ||
+        checkReq(u.paramTemp)
+      )
+    );
+    return !hasSop && !hasWo && !hasTitle && !hasLine && !hasIssued && !hasSign && !hasPlan && !hasTor && !hasUnitData;
+  }
+
+  function getLatestReportRecord() {
+    const sorted = state.records.slice().sort((a, b) => Number(b.createdAt) - Number(a.createdAt));
+    return sorted.find(r => !r.isDraft) || sorted[0] || null;
   }
 
   function getActive() {
@@ -4664,7 +4699,7 @@
 
   function isChecklistSop(r) {
     const sopCode = String((r && (r.sopNo || r.notificationNo)) || '').trim().toUpperCase().replace(/\s*-\s*/g, '-');
-    return sopCode === 'BHS-ME10' || sopCode === 'BHS-ARP-ME10' || isChecksheetSop(r);
+    return Boolean(sopCode) && !isMe3TableSop(r);
   }
 
   function isInitialSopPending(r) {
@@ -5271,12 +5306,85 @@
   function renderInput(container) {
     let r = getActive();
     if (!r) {
-      r = blankRecord(); r.reportNo = getNextReportNo();
-      state.records.unshift(r); state.activeId = r.createdAt; state.activeUnitIdx = 0; state.isDirty = false;
+      const latest = getLatestReportRecord();
+      if (latest) {
+        r = latest;
+        state.activeId = r.createdAt;
+        state.activeUnitIdx = 0;
+        state.isDirty = false;
+      }
+    }
+    if (!r) {
+      syncTopbarConditionalTabs();
+      const todaysPlanned = getTodaysPlannedWorks(new Date());
+      const uncreatedCount = todaysPlanned.filter(p => !p.alreadyCreated).length;
+      const plannedOptionsHtml = todaysPlanned.length === 0
+        ? `<option value="">No planned SOP work scheduled for today</option>`
+        : `<option value="">Select Planned Work (${todaysPlanned.length} scheduled today)...</option>` +
+          todaysPlanned.map(pw => {
+            const statusPrefix = pw.alreadyCreated ? '✓ ' : (pw.isExactHour ? '⚡ ' : '• ');
+            const label = `${statusPrefix}${pw.sopBadge} | ${pw.itemName}${pw.subMeta ? ' (' + pw.subMeta + ')' : ''} — ${pw.timeTag}`;
+            return `<option value="${esc(pw.key)}">${esc(label)}</option>`;
+          }).join('');
+
+      container.innerHTML = `
+        <div class="form-shell">
+          <div class="form-toolbar">
+            <div class="rec-select">
+              <span style="font-weight:700;white-space:nowrap">Report No.:</span>
+              <select class="recpick" disabled><option value="">No reports yet</option></select>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="ppm-new-btn">✚ Add New Memo</button>
+            </div>
+          </div>
+          <div class="planned-work-row">
+            <div class="planned-work-select-grp">
+              <span style="font-weight:700;white-space:nowrap;display:inline-flex;align-items:center;gap:5px">Planned Work: <span class="planned-count-pill ${uncreatedCount > 0 ? 'has-items' : ''}" title="${todaysPlanned.length} planned work item(s) scheduled today">${todaysPlanned.length}</span></span>
+              <select class="recpick planned-pick ${todaysPlanned.length > 0 ? 'has-items' : ''}" id="ppm-planned-pick" title="Select scheduled SOP work for today's date & time">${plannedOptionsHtml}</select>
+            </div>
+          </div>
+          <div class="empty-state">
+            ${state.isAutoRefreshing
+              ? 'Loading latest report from cloud…'
+              : 'No PPM reports found yet.<br/>Click <b>✚ Add New Memo</b> above (or select a <b>Planned Work</b> item) to start a new draft report.'}
+          </div>
+        </div>`;
+
+      container.querySelector('#ppm-new-btn')?.addEventListener('click', async () => {
+        if (!navigator.onLine) await notifyOfflineEntry(true);
+        const nr = blankRecord();
+        nr.reportNo = getNextReportNo();
+        state.records.unshift(nr);
+        state.activeId = nr.createdAt;
+        state.activeUnitIdx = 0;
+        state.showErrors = false;
+        state.isDirty = false;
+        saveRecords();
+        render();
+      });
+
+      container.querySelector('#ppm-planned-pick')?.addEventListener('change', async (e) => {
+        const selKey = String(e.target.value || '');
+        if (!selKey) return;
+        const pw = todaysPlanned.find(x => x.key === selKey);
+        if (!pw) return;
+        if (!navigator.onLine) await notifyOfflineEntry(true);
+        const nr = createMemoFromPlannedWork(pw);
+        state.records.unshift(nr);
+        state.activeId = nr.createdAt;
+        state.activeUnitIdx = 0;
+        state.showErrors = false;
+        state.isDirty = true;
+        saveRecords();
+        render();
+      });
+      return;
     }
     normalizeRecord(r);
+    if (isChecklistSop(r)) state.checklistId = r.createdAt;
     if (isMe5Sop(r)) state.checksheetId = r.createdAt;
-    syncTopbarChecksheetTabVisibility();
+    syncTopbarConditionalTabs();
     const sharedCat = {};
     Object.keys(CATS2).forEach(k => {
       if ((r.cat2 && r.cat2[k]) || r.units.some(unitItem => unitItem.cat2 && unitItem.cat2[k])) sharedCat[k] = true;
@@ -5902,7 +6010,8 @@
           }
         }
         state.records = state.records.filter(x => String(x.createdAt) !== String(r.createdAt));
-        state.activeId = state.records.length ? state.records[0].createdAt : null;
+        const nextLatest = getLatestReportRecord();
+        state.activeId = nextLatest ? nextLatest.createdAt : null;
         state.activeUnitIdx = 0;
         state.showErrors = false;
         state.isDirty = false;
@@ -8569,12 +8678,23 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
   }
 
   function renderDocument(container) {
-    const r = getActive();
+    let r = getActive();
     if (!r) {
+      const latest = getLatestReportRecord();
+      if (latest) {
+        r = latest;
+        state.activeId = r.createdAt;
+      }
+    }
+    if (!r) {
+      syncTopbarConditionalTabs();
       container.innerHTML = `<div class="table-panel"><div class="empty-state">No record selected. Go to <b>Memo Details</b> to create one.</div></div>`;
       return;
     }
     normalizeRecord(r);
+    if (isChecklistSop(r)) state.checklistId = r.createdAt;
+    if (isMe5Sop(r)) state.checksheetId = r.createdAt;
+    syncTopbarConditionalTabs();
     const units = r.units;
     const isMulti = units.length > 1;
     const selectableRecs = state.records
@@ -11286,24 +11406,24 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
     }
   }
 
-  // ==================== CHECK LIST TAB (BHS-ME10 & BHS-ARP - ME10) ====================
+  // ==================== CHECK LIST TAB (ALL SOPs EXCEPT BHS-ME3 & BHS-ARP - ME3) ====================
   function renderChecklist(container) {
     const checklistRecs = state.records
       .filter(rec => isChecklistSop(rec))
       .sort((a, b) => Number(b.createdAt) - Number(a.createdAt));
 
     if (checklistRecs.length === 0) {
-      syncTopbarChecksheetTabVisibility();
+      syncTopbarConditionalTabs();
       const todaysChecklistPlans = getTodaysPlannedWorks(new Date()).filter(pw => {
         const s = String(pw.sopBadge || '').trim().toUpperCase().replace(/\s*-\s*/g, '-');
-        return s === 'BHS-ME10' || s === 'BHS-ARP-ME10';
+        return Boolean(s) && s !== 'BHS-ME3' && s !== 'BHS-ARP-ME3';
       });
       container.innerHTML = `
         <div class="chk-shell">
           <div class="chk-toolbar">
             <div>
               <div style="font-weight:800;font-size:.92rem;color:#0c4a6e">Conveyor Lines Preventive Maintenance Checklist</div>
-              <div style="font-size:.74rem;color:#0369a1">Displays submitted &amp; active Planned Work records for <b>BHS-ME10</b> and <b>BHS-ARP - ME10</b></div>
+              <div style="font-size:.74rem;color:#0369a1">Displays submitted &amp; active records for all SOPs except <b>BHS-ME3</b> and <b>BHS-ARP - ME3</b></div>
             </div>
             ${todaysChecklistPlans.length > 0 ? `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
               <select class="recpick planned-pick has-items" id="chk-start-plan-pick">
@@ -11313,8 +11433,8 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
             </div>` : ''}
           </div>
           <div class="empty-state">
-            No <b>BHS-ME10</b> or <b>BHS-ARP - ME10</b> Planned Work records found yet.<br/>
-            Go to <b>Memo Details</b> and select a <b>Planned Work</b> item for <b>BHS-ME10</b> or <b>BHS-ARP - ME10</b> to generate its checklist.
+            No Checklist records found yet.<br/>
+            Go to <b>Memo Details</b> and select or create a report (any SOP except <b>BHS-ME3</b> and <b>BHS-ARP - ME3</b>) to display its checklist.
           </div>
         </div>`;
 
@@ -11335,21 +11455,21 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
       return;
     }
 
-    let rec = checklistRecs.find(x => String(x.createdAt) === String(state.checklistId))
-      || checklistRecs.find(x => String(x.createdAt) === String(state.activeId))
+    let rec = checklistRecs.find(x => String(x.createdAt) === String(state.activeId))
+      || checklistRecs.find(x => String(x.createdAt) === String(state.checklistId))
       || checklistRecs[0];
+    state.activeId = rec.createdAt;
     state.checklistId = rec.createdAt;
     normalizeRecord(rec);
     if (isMe5Sop(rec)) {
-      state.activeId = rec.createdAt;
       state.checksheetId = rec.createdAt;
     }
-    syncTopbarChecksheetTabVisibility();
+    syncTopbarConditionalTabs();
 
     const recOptionsHtml = checklistRecs.map(x => {
       const tag = x.isDraft ? '[Draft] ' : (x.syncPending ? '[Pending Sync] ' : '');
-      const planTitle = (x.plannedWorkRef && x.plannedWorkRef.itemName) ? ` — ${x.plannedWorkRef.itemName}` : (x.lineEquipment ? ` — ${x.lineEquipment}` : '');
-      return `<option value="${x.createdAt}" ${String(x.createdAt) === String(rec.createdAt) ? 'selected' : ''}>${esc(tag + 'BHS/PPM ' + (x.reportNo || 'N/A') + ' (' + (x.sopNo || '') + ')' + planTitle)}</option>`;
+      const sopLbl = x.sopNo ? ` (${x.sopNo})` : '';
+      return `<option value="${x.createdAt}" ${String(x.createdAt) === String(rec.createdAt) ? 'selected' : ''}>${esc(tag + 'BHS/PPM ' + (x.reportNo || 'N/A') + sopLbl)}</option>`;
     }).join('');
 
     const units = rec.units || [];
@@ -11447,12 +11567,25 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
           </tr>`;
         }).join('');
 
+    const chkLineDisplay = (() => {
+      const directLine = String(rec.lineEquipment || '').trim();
+      const unitLines = Array.from(new Set(
+        (units || []).map(u => String(u.lineOverride || '').trim()).filter(Boolean)
+      ));
+      if (unitLines.length > 1) return unitLines.join(' / ');
+      return directLine || unitLines[0] || '—';
+    })();
+
     container.innerHTML = `
       <div class="doc-toolbar">
         <div class="rec-select">
           <div class="rec-pick-line">
-            <span class="b" style="white-space:nowrap">Checklist Record:</span>
+            <span class="b" style="white-space:nowrap">Report No.:</span>
             <select class="recpick" id="chk-recpick">${recOptionsHtml}</select>
+          </div>
+          <div class="toolbar-status-box" id="chk-toolbar-line">
+            <span style="font-weight:700;color:#475569">Line:</span>
+            <span class="mono-font b" style="display:inline-flex;align-items:center;padding:2px 9px;border-radius:6px;background:#e0f2fe;border:1px solid #0284c7;color:#0c4a6e;font-size:.75rem;letter-spacing:.02em">${esc(chkLineDisplay)}</span>
           </div>
           <div class="toolbar-status-box">
             <span style="font-weight:700;color:#475569">Status:</span>
@@ -11619,7 +11752,9 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
     requestAnimationFrame(scaleChecklistView);
 
     container.querySelector('#chk-recpick')?.addEventListener('change', (e) => {
-      state.checklistId = String(e.target.value);
+      const nextId = String(e.target.value);
+      state.checklistId = nextId;
+      state.activeId = nextId;
       renderChecklist(container);
     });
 
@@ -11767,7 +11902,7 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
     state.checksheetId = rec.createdAt;
     if (isChecklistSop(rec)) state.checklistId = rec.createdAt;
     normalizeRecord(rec);
-    syncTopbarChecksheetTabVisibility();
+    syncTopbarConditionalTabs();
 
     const recLineRaw = String(rec.lineEquipment || '').trim();
     const hasValidChecksheetLine = isMe5MechSop(rec) && isConfiguredChecksheetLine(recLineRaw);
@@ -11779,10 +11914,18 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
         <div class="doc-toolbar">
           <div class="rec-select">
             <div class="rec-pick-line">
-              <span class="b" style="white-space:nowrap">Record:</span>
-              <span class="mono-font b" style="padding:5px 10px;border-radius:7px;background:#f8fafc;border:1px solid #cbd5e1;color:#0f172a">${esc((rec.isDraft ? '[Draft] ' : '') + 'BHS/PPM ' + (rec.reportNo || 'N/A') + ' (' + (rec.sopNo || 'BHS-ME5') + ')')}</span>
-              <span class="b" style="white-space:nowrap;margin-left:4px">Line:</span>
-              <span class="mono-font b" style="padding:5px 10px;border-radius:7px;background:#f0f9ff;border:1px solid #7dd3fc;color:#0c4a6e">${esc(recLineRaw || 'Not Selected')}</span>
+              <span class="b" style="white-space:nowrap">Report No.:</span>
+              <span class="mono-font b" style="display:inline-flex;align-items:center;min-height:32px;padding:5px 10px;border-radius:7px;background:#f8fafc;border:1px solid #cbd5e1;color:#0f172a;font-size:.75rem">${esc((rec.isDraft ? '[Draft] ' : '') + 'BHS/PPM ' + (rec.reportNo || 'N/A') + ' (' + (rec.sopNo || 'BHS-ME5') + ')')}</span>
+            </div>
+            <div class="toolbar-status-box" id="cks-toolbar-line">
+              <span style="font-weight:700;color:#475569">Line:</span>
+              <span class="mono-font b" style="display:inline-flex;align-items:center;padding:2px 9px;border-radius:6px;background:#e0f2fe;border:1px solid #0284c7;color:#0c4a6e;font-size:.75rem;letter-spacing:.02em">${esc(recLineRaw || '—')}</span>
+            </div>
+            <div class="toolbar-status-box">
+              <span style="font-weight:700;color:#475569">Status:</span>
+              ${renderStatusChipHtml(rec, true)}
+              ${rec.isDraft ? `<span class="status-chip chip-open" style="border:1px dashed #94a3b8">Draft</span>` : ''}
+              ${!rec.isDraft && rec.syncPending ? `<span class="chip-sync">Pending Cloud Sync</span>` : ''}
             </div>
           </div>
           <div class="btn-row">
@@ -11952,11 +12095,13 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
     container.innerHTML = `
       <div class="doc-toolbar">
         <div class="rec-select">
-          <div class="rec-pick-line" style="flex-wrap:wrap;gap:6px">
-            <span class="b" style="white-space:nowrap">Record:</span>
-            <span class="mono-font b" style="display:inline-flex;align-items:center;padding:5px 10px;border-radius:7px;background:#f8fafc;border:1px solid #cbd5e1;color:#0f172a;font-size:.76rem">${esc(recDisplayBadge)}</span>
-            <span class="b" style="white-space:nowrap;margin-left:4px">Line:</span>
-            <span class="mono-font b" style="display:inline-flex;align-items:center;padding:5px 10px;border-radius:7px;background:#e0f2fe;border:1px solid #0284c7;color:#0c4a6e;font-size:.76rem;letter-spacing:.02em">${esc(`${rawLine} (${forHeaderLabel})`)}</span>
+          <div class="rec-pick-line">
+            <span class="b" style="white-space:nowrap">Report No.:</span>
+            <span class="mono-font b" style="display:inline-flex;align-items:center;min-height:32px;padding:5px 10px;border-radius:7px;background:#f8fafc;border:1px solid #cbd5e1;color:#0f172a;font-size:.75rem">${esc(recDisplayBadge)}</span>
+          </div>
+          <div class="toolbar-status-box" id="cks-toolbar-line">
+            <span style="font-weight:700;color:#475569">Line:</span>
+            <span class="mono-font b" style="display:inline-flex;align-items:center;padding:2px 9px;border-radius:6px;background:#e0f2fe;border:1px solid #0284c7;color:#0c4a6e;font-size:.75rem;letter-spacing:.02em">${esc(rawLine)}</span>
           </div>
           <div class="toolbar-status-box" id="cks-toolbar-status">
             <span style="font-weight:700;color:#475569">Status:</span>
@@ -12448,8 +12593,8 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
       const checklistRecs = state.records
         .filter(rec => isChecklistSop(rec))
         .sort((a, b) => Number(b.createdAt) - Number(a.createdAt));
-      return checklistRecs.find(x => String(x.createdAt) === String(state.checklistId))
-        || checklistRecs.find(x => String(x.createdAt) === String(state.activeId))
+      return checklistRecs.find(x => String(x.createdAt) === String(state.activeId))
+        || checklistRecs.find(x => String(x.createdAt) === String(state.checklistId))
         || checklistRecs[0]
         || null;
     }
@@ -12458,7 +12603,12 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
         || state.records.find(x => String(x.createdAt) === String(state.checksheetId))
         || null;
     }
-    return getActive();
+    return getActive() || getLatestReportRecord();
+  }
+
+  function shouldShowChecklistTab() {
+    const selRec = getSelectedContextRecord();
+    return Boolean(selRec && isChecklistSop(selRec));
   }
 
   function shouldShowChecksheetTab() {
@@ -12466,11 +12616,15 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
     return Boolean(selRec && isMe5Sop(selRec));
   }
 
-  function syncTopbarChecksheetTabVisibility() {
+  function syncTopbarConditionalTabs() {
+    const chkBtn = ROOT.querySelector('#ppm-tab-btn-checklist');
+    if (chkBtn) {
+      chkBtn.style.display = shouldShowChecklistTab() ? '' : 'none';
+    }
     const cksBtn = ROOT.querySelector('#ppm-tab-btn-checksheet');
-    if (!cksBtn) return;
-    const show = shouldShowChecksheetTab();
-    cksBtn.style.display = show ? '' : 'none';
+    if (cksBtn) {
+      cksBtn.style.display = shouldShowChecksheetTab() ? '' : 'none';
+    }
   }
 
   function render() {
@@ -12478,6 +12632,10 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
     if (state.tab === 'checksheet' && !shouldShowChecksheetTab()) {
       state.tab = 'input';
     }
+    if (state.tab === 'checklist' && !shouldShowChecklistTab()) {
+      state.tab = 'input';
+    }
+    const showChkTab = shouldShowChecklistTab();
     const showCksTab = shouldShowChecksheetTab();
     ROOT.innerHTML = `
       <div class="wrap ${(state.tab === 'planning' || state.tab === 'checklist' || state.tab === 'checksheet') ? 'wrap-planning' : ''}">
@@ -12493,7 +12651,7 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
               ${state.planningUnlocked ? `<button type="button" class="tab-btn tab-btn-planning ${state.tab === 'planning' ? 'active' : ''}" data-tab="planning"><span class="plan-live-dot"></span>Planning Mode</button>` : ''}
               <button type="button" class="tab-btn ${state.tab === 'input' ? 'active' : ''}" data-tab="input">Memo Details</button>
               <button type="button" class="tab-btn ${state.tab === 'document' ? 'active' : ''}" data-tab="document">Memo View</button>
-              <button type="button" class="tab-btn ${state.tab === 'checklist' ? 'active' : ''}" data-tab="checklist">Checklist</button>
+              <button type="button" id="ppm-tab-btn-checklist" class="tab-btn ${state.tab === 'checklist' ? 'active' : ''}" data-tab="checklist" style="${showChkTab ? '' : 'display:none'}">Checklist</button>
               <button type="button" id="ppm-tab-btn-checksheet" class="tab-btn ${state.tab === 'checksheet' ? 'active' : ''}" data-tab="checksheet" style="${showCksTab ? '' : 'display:none'}">Checksheet</button>
               ${state.planningUnlocked ? `<button type="button" class="tab-btn tab-btn-planning ${state.tab === 'timerecord' ? 'active' : ''}" data-tab="timerecord" title="View watermarked Date & Time of Record photos"><span class="plan-live-dot"></span>Time of Record</button>` : ''}
             </div>
@@ -12534,30 +12692,47 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
       if (state.tab === 'input' && targetTab !== 'input' && !await wrapUnsaved()) return;
       if (state.tab === 'planning' && targetTab !== 'planning' && !await wrapPlanningUnsaved(ROOT.querySelector('#ppm-content'), 'Switch Tab')) return;
 
-      if (targetTab === 'checksheet') {
+      if (state.tab === 'input' && targetTab !== 'input') {
+        const curAct = getActive();
+        if (curAct && isUntouchedBlankDraft(curAct)) {
+          state.records = state.records.filter(x => String(x.createdAt) !== String(curAct.createdAt));
+          const fallbackLatest = getLatestReportRecord();
+          state.activeId = fallbackLatest ? fallbackLatest.createdAt : null;
+          saveRecords();
+        }
+      }
+
+      if (targetTab === 'checklist') {
+        const ctxRec = getSelectedContextRecord();
+        if (ctxRec && isChecklistSop(ctxRec)) {
+          state.activeId = ctxRec.createdAt;
+          state.checklistId = ctxRec.createdAt;
+        }
+      } else if (targetTab === 'checksheet') {
         const ctxRec = getSelectedContextRecord();
         if (ctxRec && isMe5Sop(ctxRec)) {
           state.activeId = ctxRec.createdAt;
           state.checksheetId = ctxRec.createdAt;
         }
       } else if (targetTab === 'input' && state.tab !== 'input') {
-        let existingBlankDraft = state.records.find(x =>
-          x.isDraft &&
-          !checkReq(x.sopNo || x.notificationNo) &&
-          !x.plannedWorkRef &&
-          !x.recordTimeImage &&
-          !(Array.isArray(x.units) && x.units[0] && x.units[0].beforeImage)
-        );
-        if (!existingBlankDraft) {
-          existingBlankDraft = blankRecord();
-          existingBlankDraft.reportNo = getNextReportNo();
-          state.records.unshift(existingBlankDraft);
-          saveRecords();
+        const ctxRec = getSelectedContextRecord();
+        if (ctxRec) {
+          state.activeId = ctxRec.createdAt;
+        } else {
+          const latest = getLatestReportRecord();
+          state.activeId = latest ? latest.createdAt : null;
         }
-        state.activeId = existingBlankDraft.createdAt;
         state.activeUnitIdx = 0;
         state.showErrors = false;
         state.isDirty = false;
+      } else if (targetTab === 'document' && state.tab !== 'document') {
+        const ctxRec = getSelectedContextRecord();
+        if (ctxRec) {
+          state.activeId = ctxRec.createdAt;
+        } else {
+          const latest = getLatestReportRecord();
+          state.activeId = latest ? latest.createdAt : null;
+        }
       }
       state.tab = targetTab;
       render();
