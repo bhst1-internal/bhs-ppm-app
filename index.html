@@ -5275,6 +5275,8 @@
       state.records.unshift(r); state.activeId = r.createdAt; state.activeUnitIdx = 0; state.isDirty = false;
     }
     normalizeRecord(r);
+    if (isMe5Sop(r)) state.checksheetId = r.createdAt;
+    syncTopbarChecksheetTabVisibility();
     const sharedCat = {};
     Object.keys(CATS2).forEach(k => {
       if ((r.cat2 && r.cat2[k]) || r.units.some(unitItem => unitItem.cat2 && unitItem.cat2[k])) sharedCat[k] = true;
@@ -11291,6 +11293,7 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
       .sort((a, b) => Number(b.createdAt) - Number(a.createdAt));
 
     if (checklistRecs.length === 0) {
+      syncTopbarChecksheetTabVisibility();
       const todaysChecklistPlans = getTodaysPlannedWorks(new Date()).filter(pw => {
         const s = String(pw.sopBadge || '').trim().toUpperCase().replace(/\s*-\s*/g, '-');
         return s === 'BHS-ME10' || s === 'BHS-ARP-ME10';
@@ -11337,6 +11340,11 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
       || checklistRecs[0];
     state.checklistId = rec.createdAt;
     normalizeRecord(rec);
+    if (isMe5Sop(rec)) {
+      state.activeId = rec.createdAt;
+      state.checksheetId = rec.createdAt;
+    }
+    syncTopbarChecksheetTabVisibility();
 
     const recOptionsHtml = checklistRecs.map(x => {
       const tag = x.isDraft ? '[Draft] ' : (x.syncPending ? '[Pending Sync] ' : '');
@@ -11744,97 +11752,56 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
   }
 
   // ==================== CHECKSHEET TAB (BHS-ME5 TUNNEL HIGH SPEED CONVEYOR: NN1-NN8 & ON1-ON2) ====================
-  function createDraftChecksheetForLine(lineCode) {
-    const cfg = getChecksheetConfigForLine(lineCode);
-    const nr = blankRecord();
-    nr.reportNo = getNextReportNo();
-    nr.sopNo = 'BHS-ME5';
-    nr.notificationNo = 'BHS-ME5';
-    nr.maintenanceType = 'Preventive';
-    nr.title = `BHS-ME5: Tunnel High Speed Conveyor Inspection — ${cfg.lineKey}`;
-    nr.lineEquipment = cfg.lineKey;
-    nr.cat2 = { mech: true };
-    const me5Units = getMe5ChecksheetUnitsForLine(cfg.lineKey);
-    me5Units.forEach(uObj => { uObj.cat2 = { mech: true }; });
-    nr.units = me5Units;
-    ensureNonMe3DateTime(nr);
-    syncParentSummary(nr);
-    return nr;
-  }
-
   function renderChecksheet(container) {
-    const allCksLines = getNnLinesList();
-    const checksheetRecs = state.records
-      .filter(rec => isChecksheetSop(rec))
-      .sort((a, b) => Number(b.createdAt) - Number(a.createdAt));
+    let rec = state.records.find(x => String(x.createdAt) === String(state.activeId))
+      || state.records.find(x => String(x.createdAt) === String(state.checksheetId))
+      || null;
 
-    if (checksheetRecs.length === 0) {
-      const todaysMe5Plans = getTodaysPlannedWorks(new Date()).filter(pw => {
-        const s = String(pw.sopBadge || '').trim().toUpperCase().replace(/\s*-\s*/g, '-');
-        const item = String(pw.itemName || '').trim().toUpperCase();
-        return s === 'BHS-ME5' && isConfiguredChecksheetLine(item);
-      });
-      container.innerHTML = `
-        <div class="chk-shell">
-          <div class="chk-toolbar">
-            <div>
-              <div style="font-weight:800;font-size:.92rem;color:#0c4a6e">Tunnel High Speed Conveyor Inspection Checksheet</div>
-              <div style="font-size:.74rem;color:#0369a1">Supports <b>NN1–NN8</b> and <b>ON1–ON2</b> reference checksheets for <b>BHS-ME5</b> (Category: <b>Mechanical</b>)</div>
-            </div>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              ${todaysMe5Plans.length > 0 ? `<select class="recpick planned-pick has-items" id="cks-start-plan-pick">
-                <option value="">Start from Today's Planned Work (${todaysMe5Plans.length})...</option>
-                ${todaysMe5Plans.map(pw => `<option value="${esc(pw.key)}">${esc(pw.sopBadge)} | ${esc(pw.itemName)} (${esc(pw.timeTag)})</option>`).join('')}
-              </select>` : ''}
-              <select class="recpick" id="cks-quick-create-line" style="font-weight:700;border-color:#0284c7;color:#0369a1;background:#ffffff">
-                <option value="">+ Open / Start Line Checksheet (NN1–NN8, ON1–ON2)...</option>
-                ${allCksLines.map(ln => `<option value="${esc(ln)}">${esc(ME5_CHECKSHEET_CONFIGS[ln].forLabel)} (${esc(ln)})</option>`).join('')}
-              </select>
-            </div>
-          </div>
-          <div class="empty-state">
-            No <b>BHS-ME5 (Category: Mechanical — NN1–NN8 / ON1–ON2)</b> Checksheet records found yet.<br/>
-            Select a tunnel line from <b>+ Open / Start Line Checksheet</b> above, or create one in <b>Memo Details</b> (SOP: <b>BHS-ME5</b> • Category: <b>Mechanical</b>).
-          </div>
-        </div>`;
-
-      container.querySelector('#cks-start-plan-pick')?.addEventListener('change', (e) => {
-        const key = String(e.target.value || '');
-        const pw = todaysMe5Plans.find(x => x.key === key);
-        if (!pw) return;
-        const nr = createMemoFromPlannedWork(pw);
-        state.records.unshift(nr);
-        state.activeId = nr.createdAt;
-        state.checksheetId = nr.createdAt;
-        state.activeUnitIdx = 0;
-        state.isDirty = true;
-        saveRecords();
-        state.tab = 'input';
-        render();
-      });
-
-      container.querySelector('#cks-quick-create-line')?.addEventListener('change', (e) => {
-        const pickedLine = normalizeChecksheetLineKey(e.target.value);
-        if (!isConfiguredChecksheetLine(pickedLine)) return;
-        const nr = createDraftChecksheetForLine(pickedLine);
-        state.records.unshift(nr);
-        state.activeId = nr.createdAt;
-        state.checksheetId = nr.createdAt;
-        state.checklistId = nr.createdAt;
-        state.activeUnitIdx = 0;
-        state.isDirty = true;
-        saveRecords();
-        renderChecksheet(container);
-      });
+    if (!rec || !isMe5Sop(rec)) {
+      state.tab = 'input';
+      render();
       return;
     }
 
-    let rec = checksheetRecs.find(x => String(x.createdAt) === String(state.checksheetId))
-      || checksheetRecs.find(x => String(x.createdAt) === String(state.activeId))
-      || checksheetRecs[0];
+    state.activeId = rec.createdAt;
     state.checksheetId = rec.createdAt;
-    state.checklistId = rec.createdAt;
+    if (isChecklistSop(rec)) state.checklistId = rec.createdAt;
     normalizeRecord(rec);
+    syncTopbarChecksheetTabVisibility();
+
+    const recLineRaw = String(rec.lineEquipment || '').trim();
+    const hasValidChecksheetLine = isMe5MechSop(rec) && isConfiguredChecksheetLine(recLineRaw);
+
+    if (!hasValidChecksheetLine) {
+      const missingMech = !isMe5MechSop(rec);
+      const lineInfo = recLineRaw ? `Line: <b>${esc(recLineRaw)}</b>` : 'No Line selected yet';
+      container.innerHTML = `
+        <div class="doc-toolbar">
+          <div class="rec-select">
+            <div class="rec-pick-line">
+              <span class="b" style="white-space:nowrap">Record:</span>
+              <span class="mono-font b" style="padding:5px 10px;border-radius:7px;background:#f8fafc;border:1px solid #cbd5e1;color:#0f172a">${esc((rec.isDraft ? '[Draft] ' : '') + 'BHS/PPM ' + (rec.reportNo || 'N/A') + ' (' + (rec.sopNo || 'BHS-ME5') + ')')}</span>
+              <span class="b" style="white-space:nowrap;margin-left:4px">Line:</span>
+              <span class="mono-font b" style="padding:5px 10px;border-radius:7px;background:#f0f9ff;border:1px solid #7dd3fc;color:#0c4a6e">${esc(recLineRaw || 'Not Selected')}</span>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="cks-back-edit-btn">← Go to Memo Details</button>
+          </div>
+        </div>
+        <div class="chk-shell">
+          <div class="empty-state">
+            ${missingMech
+              ? `This <b>BHS-ME5</b> record (<b>BHS/PPM ${esc(rec.reportNo || 'N/A')}</b> • ${lineInfo}) does not have <b>Category: Mechanical</b> ticked yet.<br/>Go to <b>Memo Details</b>, tick <b>Category: Mechanical</b>, and select the tunnel line (<b>NN1–NN8</b> or <b>ON1–ON2</b>) to display its checksheet.`
+              : `This <b>BHS-ME5</b> record (<b>BHS/PPM ${esc(rec.reportNo || 'N/A')}</b> • ${lineInfo}) does not have a Tunnel Checksheet line assigned yet.<br/>Go to <b>Memo Details</b> and select <b>Line/Equipment</b> (<b>NN1–NN8</b> or <b>ON1–ON2</b>) to display that line's checksheet.`}
+          </div>
+        </div>`;
+      container.querySelector('#cks-back-edit-btn')?.addEventListener('click', () => {
+        state.tab = 'input';
+        render();
+      });
+      return;
+    }
 
     const lineCfg = getChecksheetConfigForLine(rec);
     const rawLine = lineCfg.lineKey;
@@ -11846,17 +11813,7 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
       syncUnitPulleyTempStatus(u);
     });
 
-    const recOptionsHtml = checksheetRecs.map(x => {
-      const tag = x.isDraft ? '[Draft] ' : (x.syncPending ? '[Pending Sync] ' : '');
-      const xCfg = getChecksheetConfigForLine(x);
-      return `<option value="${x.createdAt}" ${String(x.createdAt) === String(rec.createdAt) ? 'selected' : ''}>${esc(tag + 'BHS/PPM ' + (x.reportNo || 'N/A') + ' (' + (x.sopNo || 'BHS-ME5') + ') — ' + xCfg.lineKey)}</option>`;
-    }).join('');
-
-    const lineQuickPillsHtml = allCksLines.map(ln => {
-      const existingForLn = checksheetRecs.find(x => normalizeChecksheetLineKey(x.lineEquipment) === ln);
-      const isCur = ln === rawLine;
-      return `<option value="${esc(ln)}" ${isCur ? 'selected' : ''}>${esc(ME5_CHECKSHEET_CONFIGS[ln].forLabel)}${existingForLn ? ' • Active' : ' • + New Draft'}</option>`;
-    }).join('');
+    const recDisplayBadge = `${rec.isDraft ? '[Draft] ' : (rec.syncPending ? '[Pending Sync] ' : '')}BHS/PPM ${rec.reportNo || 'N/A'} (${rec.sopNo || 'BHS-ME5'})`;
 
     const shiftDisplay = (() => {
       const g = String(rec.issuedGroup || '').trim();
@@ -11995,11 +11952,11 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
     container.innerHTML = `
       <div class="doc-toolbar">
         <div class="rec-select">
-          <div class="rec-pick-line">
-            <span class="b" style="white-space:nowrap">Line:</span>
-            <select class="recpick" id="cks-line-quickpick" title="Switch or create NN1–NN8 / ON1–ON2 Checksheet" style="font-weight:800;border-color:#0284c7;color:#0c4a6e;background:#f0f9ff">${lineQuickPillsHtml}</select>
-            <span class="b" style="white-space:nowrap;margin-left:4px">Record:</span>
-            <select class="recpick" id="cks-recpick">${recOptionsHtml}</select>
+          <div class="rec-pick-line" style="flex-wrap:wrap;gap:6px">
+            <span class="b" style="white-space:nowrap">Record:</span>
+            <span class="mono-font b" style="display:inline-flex;align-items:center;padding:5px 10px;border-radius:7px;background:#f8fafc;border:1px solid #cbd5e1;color:#0f172a;font-size:.76rem">${esc(recDisplayBadge)}</span>
+            <span class="b" style="white-space:nowrap;margin-left:4px">Line:</span>
+            <span class="mono-font b" style="display:inline-flex;align-items:center;padding:5px 10px;border-radius:7px;background:#e0f2fe;border:1px solid #0284c7;color:#0c4a6e;font-size:.76rem;letter-spacing:.02em">${esc(`${rawLine} (${forHeaderLabel})`)}</span>
           </div>
           <div class="toolbar-status-box" id="cks-toolbar-status">
             <span style="font-weight:700;color:#475569">Status:</span>
@@ -12192,28 +12149,6 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
       });
     };
 
-    // Quick Line Switcher in Checksheet toolbar (switches to existing record for that line, or creates a fresh draft for that line)
-    container.querySelector('#cks-line-quickpick')?.addEventListener('change', (e) => {
-      const targetLn = normalizeChecksheetLineKey(e.target.value);
-      if (!isConfiguredChecksheetLine(targetLn) || targetLn === rawLine) return;
-      const existingRec = checksheetRecs.find(x => normalizeChecksheetLineKey(x.lineEquipment) === targetLn);
-      if (existingRec) {
-        state.checksheetId = String(existingRec.createdAt);
-        state.checklistId = String(existingRec.createdAt);
-        renderChecksheet(container);
-      } else {
-        const nr = createDraftChecksheetForLine(targetLn);
-        state.records.unshift(nr);
-        state.activeId = nr.createdAt;
-        state.checksheetId = nr.createdAt;
-        state.checklistId = nr.createdAt;
-        state.activeUnitIdx = 0;
-        state.isDirty = true;
-        saveRecords();
-        renderChecksheet(container);
-      }
-    });
-
     // "⚡ Simulation Values" in Checksheet tab — matches Checklist Measured Value (A & m/min) by conveyor No.
     container.querySelector('#cks-sim-values-btn')?.addEventListener('click', () => {
       lineCfg.equipNos.forEach(no => {
@@ -12285,12 +12220,6 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
         saveRecords();
         refreshCksRowAndToolbar(no);
       });
-    });
-
-    container.querySelector('#cks-recpick')?.addEventListener('change', (e) => {
-      state.checksheetId = String(e.target.value);
-      state.checklistId = String(e.target.value);
-      renderChecksheet(container);
     });
 
     container.querySelector('#cks-edit-btn')?.addEventListener('click', () => {
@@ -12511,8 +12440,45 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
   }
 
   // ==================== APP SHELL & GLOBAL LISTENERS ====================
+  function getSelectedContextRecord() {
+    if (state.tab === 'dashboard' || state.tab === 'planning' || state.tab === 'timerecord') {
+      return null;
+    }
+    if (state.tab === 'checklist') {
+      const checklistRecs = state.records
+        .filter(rec => isChecklistSop(rec))
+        .sort((a, b) => Number(b.createdAt) - Number(a.createdAt));
+      return checklistRecs.find(x => String(x.createdAt) === String(state.checklistId))
+        || checklistRecs.find(x => String(x.createdAt) === String(state.activeId))
+        || checklistRecs[0]
+        || null;
+    }
+    if (state.tab === 'checksheet') {
+      return state.records.find(x => String(x.createdAt) === String(state.activeId))
+        || state.records.find(x => String(x.createdAt) === String(state.checksheetId))
+        || null;
+    }
+    return getActive();
+  }
+
+  function shouldShowChecksheetTab() {
+    const selRec = getSelectedContextRecord();
+    return Boolean(selRec && isMe5Sop(selRec));
+  }
+
+  function syncTopbarChecksheetTabVisibility() {
+    const cksBtn = ROOT.querySelector('#ppm-tab-btn-checksheet');
+    if (!cksBtn) return;
+    const show = shouldShowChecksheetTab();
+    cksBtn.style.display = show ? '' : 'none';
+  }
+
   function render() {
     closePlanPopover();
+    if (state.tab === 'checksheet' && !shouldShowChecksheetTab()) {
+      state.tab = 'input';
+    }
+    const showCksTab = shouldShowChecksheetTab();
     ROOT.innerHTML = `
       <div class="wrap ${(state.tab === 'planning' || state.tab === 'checklist' || state.tab === 'checksheet') ? 'wrap-planning' : ''}">
         <div class="topbar">
@@ -12528,7 +12494,7 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
               <button type="button" class="tab-btn ${state.tab === 'input' ? 'active' : ''}" data-tab="input">Memo Details</button>
               <button type="button" class="tab-btn ${state.tab === 'document' ? 'active' : ''}" data-tab="document">Memo View</button>
               <button type="button" class="tab-btn ${state.tab === 'checklist' ? 'active' : ''}" data-tab="checklist">Checklist</button>
-              <button type="button" class="tab-btn ${state.tab === 'checksheet' ? 'active' : ''}" data-tab="checksheet">Checksheet</button>
+              <button type="button" id="ppm-tab-btn-checksheet" class="tab-btn ${state.tab === 'checksheet' ? 'active' : ''}" data-tab="checksheet" style="${showCksTab ? '' : 'display:none'}">Checksheet</button>
               ${state.planningUnlocked ? `<button type="button" class="tab-btn tab-btn-planning ${state.tab === 'timerecord' ? 'active' : ''}" data-tab="timerecord" title="View watermarked Date & Time of Record photos"><span class="plan-live-dot"></span>Time of Record</button>` : ''}
             </div>
           </div>
@@ -12568,7 +12534,13 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
       if (state.tab === 'input' && targetTab !== 'input' && !await wrapUnsaved()) return;
       if (state.tab === 'planning' && targetTab !== 'planning' && !await wrapPlanningUnsaved(ROOT.querySelector('#ppm-content'), 'Switch Tab')) return;
 
-      if (targetTab === 'input' && state.tab !== 'input') {
+      if (targetTab === 'checksheet') {
+        const ctxRec = getSelectedContextRecord();
+        if (ctxRec && isMe5Sop(ctxRec)) {
+          state.activeId = ctxRec.createdAt;
+          state.checksheetId = ctxRec.createdAt;
+        }
+      } else if (targetTab === 'input' && state.tab !== 'input') {
         let existingBlankDraft = state.records.find(x =>
           x.isDraft &&
           !checkReq(x.sopNo || x.notificationNo) &&
