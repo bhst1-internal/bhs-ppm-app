@@ -195,6 +195,9 @@
   #ppm-root .unit-bar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
   #ppm-root .unit-bar-title{font-size:.74rem;font-weight:400;color:#1e293b}
   #ppm-root .unit-bar-count{font-weight:800;color:#0f172a}
+  #ppm-root .unit-sim-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:7px;border:1px solid #10b981;background:linear-gradient(135deg,#ecfdf5 0%,#d1fae5 100%);color:#065f46;font-size:.73rem;font-weight:800;cursor:pointer;transition:all .15s;box-shadow:0 1px 2px rgba(5,150,105,.12)}
+  #ppm-root .unit-sim-btn:hover{background:linear-gradient(135deg,#d1fae5 0%,#a7f3d0 100%);border-color:#059669;color:#064e3b;transform:translateY(-1px)}
+  #ppm-root .unit-sim-btn:active{transform:translateY(0)}
   #ppm-root .unit-list-box{background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;overflow-x:auto;overflow-y:hidden}
   #ppm-root .unit-list-header{display:grid;grid-template-columns:minmax(90px,1.05fr) 98px 112px repeat(5,minmax(108px,1.15fr)) 88px 24px;min-width:1040px;align-items:center;gap:6px;padding:6px 8px;background:#e2e8f0;border-bottom:1px solid #cbd5e1;font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:#1e293b}
   #ppm-root .unit-hdr-lbl{font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:#1e293b;text-align:center;line-height:1.2;padding:2px 3px}
@@ -897,14 +900,53 @@
     const altPadNo = rawNo.replace(/^(\d+)-(\d)$/, '$1-0$2');
     const arr = lineMap[normNo] || lineMap[rawNo] || lineMap[altPadNo] || null;
     if (!arr) return null;
+
+    let kw = String(arr[1] || '').trim();
+    let amp = String(arr[2] || '').trim();
+    let designSpeed = String(arr[3] || '').trim();
+    let minSpeed = String(arr[4] || '').trim();
+    let maxSpeed = String(arr[5] || '').trim();
+    let itemName = String(arr[6] || '').trim();
+
+    // Recover shifted PDF spec rows where min/max speed landed in kw/amp and kw/amp/speed landed in itemName
+    if (!designSpeed && !minSpeed && !maxSpeed) {
+      const m3 = itemName.match(/^(.*?)\s*(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)(?:\s+SERVO)?\s*$/i);
+      const kwN = parseFloat(kw), ampN = parseFloat(amp);
+      if (m3 && !isNaN(kwN) && !isNaN(ampN) && kwN >= 20 && ampN >= kwN) {
+        minSpeed = kw;
+        maxSpeed = amp;
+        itemName = m3[1].trim();
+        kw = m3[2];
+        amp = m3[3];
+        designSpeed = m3[4];
+      } else if (/^(.*?)\s+(\d{2,3})\s*$/.test(itemName) && !isNaN(kwN) && !isNaN(ampN) && kwN >= 20 && ampN >= kwN) {
+        const m1 = itemName.match(/^(.*?)\s+(\d{2,3})\s*$/);
+        minSpeed = kw;
+        maxSpeed = amp;
+        itemName = m1[1].trim();
+        designSpeed = m1[2];
+        kw = '';
+        amp = '';
+      } else if (/^(.*?)\s+(\d+\.\d+)\s*$/.test(itemName) && !isNaN(kwN) && !isNaN(ampN) && ampN >= 20) {
+        const m2 = itemName.match(/^(.*?)\s+(\d+\.\d+)\s*$/);
+        const dSpd = ampN;
+        designSpeed = String(dSpd);
+        minSpeed = String(Number((dSpd * 0.95).toFixed(2)));
+        maxSpeed = String(Number((dSpd * 1.1).toFixed(2)));
+        amp = kw;
+        kw = m2[2];
+        itemName = m2[1].trim();
+      }
+    }
+
     return {
       pdfLine: arr[0] || rawLine,
-      kw: arr[1] || '',
-      amp: arr[2] || '',
-      designSpeed: arr[3] || '',
-      minSpeed: arr[4] || '',
-      maxSpeed: arr[5] || '',
-      itemName: arr[6] || ''
+      kw,
+      amp,
+      designSpeed,
+      minSpeed,
+      maxSpeed,
+      itemName
     };
   }
 
@@ -972,34 +1014,108 @@
       return { status: '', rangeTxt: '' };
     }
     const num = parseFloat(String(rawVal || '').trim());
-    if (isNaN(num) || !spec) return { status: '', rangeTxt: '' };
+    if (isNaN(num)) return { status: '', rangeTxt: '' };
 
     if (fieldKey === 'paramCurrent') {
-      const fla = parseFloat(String(spec.amp || '').trim());
-      if (isNaN(fla) || fla <= 0) return { status: '', rangeTxt: '' };
-      const minA = Number((fla * 0.9).toFixed(4));
-      const maxA = Number((fla * 1.1).toFixed(4));
-      const dispMin = Number((fla * 0.9).toFixed(2));
-      const dispMax = Number((fla * 1.1).toFixed(2));
-      const isOk = num >= minA - 1e-9 && num <= maxA + 1e-9;
+      const fla = spec ? parseFloat(String(spec.amp || '').trim()) : NaN;
+      if (!isNaN(fla) && fla > 0 && fla < 100) {
+        const minA = Number((fla * 0.9).toFixed(4));
+        const maxA = Number((fla * 1.1).toFixed(4));
+        const dispMin = Number((fla * 0.9).toFixed(2));
+        const dispMax = Number((fla * 1.1).toFixed(2));
+        const isOk = num >= minA - 1e-9 && num <= maxA + 1e-9;
+        return {
+          status: isOk ? 'OK' : 'NG',
+          rangeTxt: `FLA ${spec.amp} A (±10%: ${dispMin}–${dispMax} A)`
+        };
+      }
       return {
-        status: isOk ? 'OK' : 'NG',
-        rangeTxt: `FLA ${spec.amp} A (±10%: ${dispMin}–${dispMax} A)`
+        status: num > 0 ? 'OK' : 'NG',
+        rangeTxt: (spec && String(spec.amp).toUpperCase() === 'SERVO') ? 'SERVO Drive (Optimum Range)' : 'Optimum Current Range'
       };
     }
 
     if (fieldKey === 'paramSpeed') {
-      const minSpd = parseFloat(String(spec.minSpeed || '').trim());
-      const maxSpd = parseFloat(String(spec.maxSpeed || '').trim());
-      if (isNaN(minSpd) || isNaN(maxSpd)) return { status: '', rangeTxt: '' };
-      const isOk = num >= minSpd - 1e-9 && num <= maxSpd + 1e-9;
+      const minSpd = spec ? parseFloat(String(spec.minSpeed || '').trim()) : NaN;
+      const maxSpd = spec ? parseFloat(String(spec.maxSpeed || '').trim()) : NaN;
+      if (!isNaN(minSpd) && !isNaN(maxSpd) && maxSpd >= 10) {
+        const isOk = num >= minSpd - 1e-9 && num <= maxSpd + 1e-9;
+        return {
+          status: isOk ? 'OK' : 'NG',
+          rangeTxt: `MIN ${spec.minSpeed} – MAX ${spec.maxSpeed} m/min`
+        };
+      }
+      const tildeMatch = spec && String(spec.designSpeed || '').match(/^(\d+(?:\.\d+)?)\s*~\s*(\d+(?:\.\d+)?)$/);
+      if (tildeMatch) {
+        const lo = Math.max(10, parseFloat(tildeMatch[1]));
+        const hi = parseFloat(tildeMatch[2]);
+        const isOk = num >= lo - 1e-9 && num <= hi + 1e-9;
+        return {
+          status: isOk ? 'OK' : 'NG',
+          rangeTxt: `SERVO Speed (${lo}–${hi} m/min)`
+        };
+      }
       return {
-        status: isOk ? 'OK' : 'NG',
-        rangeTxt: `MIN ${spec.minSpeed} – MAX ${spec.maxSpeed} m/min`
+        status: num >= 10 ? 'OK' : 'NG',
+        rangeTxt: 'Optimum Speed Range'
       };
     }
 
     return { status: '', rangeTxt: '' };
+  }
+
+  function pickRandomTenthsInRange(minVal, maxVal, fallbackVal, minAllowed, maxAllowed) {
+    const lo = Math.max(Math.ceil((minVal - 1e-9) * 10), Math.round(minAllowed * 10));
+    const hi = Math.min(Math.floor((maxVal + 1e-9) * 10), Math.round(maxAllowed * 10));
+    if (lo <= hi) {
+      const span = hi - lo;
+      const innerLo = lo + Math.floor(span * 0.2);
+      const innerHi = hi - Math.floor(span * 0.2);
+      const effLo = innerLo <= innerHi ? innerLo : lo;
+      const effHi = innerLo <= innerHi ? innerHi : hi;
+      const picked = effLo + Math.floor(Math.random() * (effHi - effLo + 1));
+      return (picked / 10).toFixed(1);
+    }
+    return Number(fallbackVal).toFixed(1);
+  }
+
+  function simulateUnitOptimumValues(unitItem, lineEquipment) {
+    const lineCode = (unitItem && unitItem.lineOverride) || lineEquipment || '';
+    const spec = getUnitTechSpec(lineCode, unitItem ? unitItem.equipNo : '');
+
+    // 1. Measured Value (A) — 1 to 2 integer digits + 1 decimal (0.1 – 99.9)
+    let simCurrent = '1.2';
+    const fla = spec ? parseFloat(String(spec.amp || '').trim()) : NaN;
+    if (!isNaN(fla) && fla > 0 && fla < 100) {
+      simCurrent = pickRandomTenthsInRange(fla * 0.9, fla * 1.1, fla, 0.1, 99.9);
+    } else {
+      const kw = spec ? parseFloat(String(spec.kw || '').trim()) : NaN;
+      const estFla = (!isNaN(kw) && kw > 0 && kw < 45) ? Math.min(90, Math.max(1.0, kw * 2.1)) : 2.0;
+      simCurrent = pickRandomTenthsInRange(estFla * 0.92, estFla * 1.08, estFla, 0.5, 99.9);
+    }
+
+    // 2. Measured Value (m/min) — 2 to 3 integer digits + 1 decimal (10.0 – 999.9)
+    let simSpeed = '50.0';
+    const minSpd = spec ? parseFloat(String(spec.minSpeed || '').trim()) : NaN;
+    const maxSpd = spec ? parseFloat(String(spec.maxSpeed || '').trim()) : NaN;
+    const dSpd = spec ? parseFloat(String(spec.designSpeed || '').trim()) : NaN;
+    if (!isNaN(minSpd) && !isNaN(maxSpd) && maxSpd >= 10) {
+      const fallbackSpd = (!isNaN(dSpd) && dSpd >= 10) ? dSpd : ((minSpd + maxSpd) / 2);
+      simSpeed = pickRandomTenthsInRange(minSpd, maxSpd, fallbackSpd, 10.0, 999.9);
+    } else {
+      const tildeMatch = spec && String(spec.designSpeed || '').match(/^(\d+(?:\.\d+)?)\s*~\s*(\d+(?:\.\d+)?)$/);
+      if (tildeMatch) {
+        const hi = parseFloat(tildeMatch[2]);
+        const targetLo = Math.max(10.0, hi * 0.5);
+        const targetHi = Math.max(targetLo, hi * 0.85);
+        simSpeed = pickRandomTenthsInRange(targetLo, targetHi, Math.max(10.0, hi * 0.65), 10.0, 999.9);
+      } else {
+        simSpeed = pickRandomTenthsInRange(48.0, 52.0, 50.0, 10.0, 999.9);
+      }
+    }
+
+    unitItem.paramCurrent = simCurrent;
+    unitItem.paramSpeed = simSpeed;
   }
   function evaluateChecklistMeasuredStatus(uItem, spec) {
     if (!uItem) return '';
@@ -1325,9 +1441,9 @@
     r.reasonDetail = ngRemarkParts.length ? ngRemarkParts.join('; ') : (first.reasonDetail || '');
     units.forEach(syncUnitChkMirror);
     r.resultCat = first.resultCat || '';
-    r.paramSpeed = units.map(u => String(u.paramSpeed || '').trim()).filter(Boolean).join(', ') || (first.paramSpeed || '');
+    r.paramSpeed = units.map(u => String(u.paramSpeed || '').trim()).filter(Boolean).join(', ');
     r.paramTemp = first.paramTemp || '';
-    r.paramCurrent = units.map(u => String(u.paramCurrent || '').trim()).filter(Boolean).join(', ') || (first.paramCurrent || '');
+    r.paramCurrent = units.map(u => String(u.paramCurrent || '').trim()).filter(Boolean).join(', ');
     r.paramVoltage = first.paramVoltage || ''; r.resultDetail = first.resultDetail || '';
   }
 
@@ -4653,6 +4769,7 @@
           <div class="unit-bar-wrap">
             <div class="unit-bar-head">
               <div class="unit-bar-title">Equipment No. List <strong class="unit-bar-count">(${r.units.length} Unit${r.units.length === 1 ? '' : 's'})</strong></div>
+              ${!isMe3Table ? `<button type="button" class="unit-sim-btn" id="ppm-sim-values-btn" title="Auto-fill Measured Value (A) and Measured Value (m/min) within optimum range (OK)">⚡ Simulation Values</button>` : ''}
             </div>
             <datalist id="dl-equip-no">${noOptions.map(n => `<option value="${esc(n)}">${esc(lineEquipMap && lineEquipMap[n] ? `${n} — ${lineEquipMap[n]}` : n)}</option>`).join('')}${currentLine ? '<option value="OTHERS">OTHERS</option>' : ''}</datalist>
             <div class="unit-list-box ${isMe3Table ? 'me3-style' : ''}">
@@ -5185,6 +5302,18 @@
       cell.title = `${colMeta.label}: ${txt}`;
     };
 
+    // "Simulation Values" Button: Auto-fill Measured Value (A) & Measured Value (m/min) within optimum OK range
+    container.querySelector('#ppm-sim-values-btn')?.addEventListener('click', () => {
+      closeUnitRowPopover();
+      state.isDirty = true;
+      r.units.forEach(unitItem => {
+        simulateUnitOptimumValues(unitItem, r.lineEquipment);
+      });
+      syncParentSummary(r);
+      saveRecords();
+      renderInput(container);
+    });
+
     // Header "Condition" Popup: select OK, NG, or Clear All across all No. in the list
     container.querySelector('[data-unit-hdr-cond]')?.addEventListener('click', e => {
       e.stopPropagation();
@@ -5203,7 +5332,11 @@
       const allNg = r.units.length > 0 && r.units.every(x => x.condition === 'NG');
       const anySet = isMe3Table
         ? r.units.some(x => checkReq(x.condition))
-        : r.units.some(x => checkReq(x.condition) || UNIT_LIST_COLUMNS.some(col => checkReq(x[col.key]) || checkReq(x[col.chkKey])));
+        : r.units.some(x =>
+            checkReq(x.condition) ||
+            UNIT_MEASURED_COLUMNS.some(mc => checkReq(x[mc.key])) ||
+            UNIT_LIST_COLUMNS.some(col => checkReq(x[col.key]) || checkReq(x[col.chkKey]))
+          );
 
       pop.innerHTML = `
         <div class="urp-head">
@@ -5363,6 +5496,8 @@
               unitItem.btnRemarks = '';
               unitItem.resultCat = '';
               if (!isMe3Table) {
+                unitItem.paramCurrent = '';
+                unitItem.paramSpeed = '';
                 UNIT_LIST_COLUMNS.forEach(col => {
                   unitItem[col.key] = '';
                   unitItem[col.chkKey] = '';
