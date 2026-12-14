@@ -929,6 +929,7 @@
   const ROOT = document.getElementById('ppm-root');
   const STORE_KEY = 'ppm-records-v1';
   const DELETE_QUEUE_KEY = 'ppm-delete-queue-v1';
+  const GLOBAL_FILTERS_KEY = 'ppm-global-filters-v1';
   const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyD85G0C_ZeJ7Mz2tnz4OilQVxeGEKMitIbEMQmvIC0njcwoeXXLN8h_t0Tyt3J35xg/exec";
 
   // =========================================================================
@@ -2368,6 +2369,16 @@
     refreshShownAt: 0,
     offlineEntryNotified: false,
     userChangedDateFilter: false,
+    dashFilters: {
+      startDate: '',
+      endDate: '',
+      sop: [],
+      interval: [],
+      status: [],
+      cat: [],
+      line: '',
+      conveyor: ''
+    },
     cloudFetchError: null,
     tableLimit: 10,
     expandedTableRecords: new Set(),
@@ -2878,6 +2889,7 @@
     if (hadUntouchedBlank) saveRecords();
     const latestInit = getLatestReportRecord();
     if (latestInit && !state.activeId) state.activeId = latestInit.createdAt;
+    loadGlobalFiltersState();
     await loadPlanMeta();
     state.loaded = true;
     render();
@@ -2996,8 +3008,103 @@
     return !hasSop && !hasWo && !hasTitle && !hasLine && !hasIssued && !hasSign && !hasPlan && !hasTor && !hasUnitData;
   }
 
+  function saveGlobalFiltersState() {
+    try {
+      if (window.localStorage) {
+        localStorage.setItem(GLOBAL_FILTERS_KEY, JSON.stringify({
+          userChangedDateFilter: Boolean(state.userChangedDateFilter),
+          dashFilters: state.dashFilters
+        }));
+      }
+    } catch (_) {}
+  }
+
+  function loadGlobalFiltersState() {
+    try {
+      if (!window.localStorage) return;
+      const raw = localStorage.getItem(GLOBAL_FILTERS_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return;
+      state.userChangedDateFilter = Boolean(parsed.userChangedDateFilter);
+      const df = parsed.dashFilters;
+      if (df && typeof df === 'object') {
+        state.dashFilters = {
+          startDate: typeof df.startDate === 'string' ? df.startDate : '',
+          endDate: typeof df.endDate === 'string' ? df.endDate : '',
+          sop: Array.isArray(df.sop) ? df.sop.map(String) : [],
+          interval: Array.isArray(df.interval) ? df.interval.map(String) : [],
+          status: Array.isArray(df.status) ? df.status.map(String) : [],
+          cat: Array.isArray(df.cat) ? df.cat.map(String) : [],
+          line: typeof df.line === 'string' ? df.line : '',
+          conveyor: typeof df.conveyor === 'string' ? df.conveyor : ''
+        };
+      }
+    } catch (_) {}
+  }
+
+  function hasActiveGlobalFilters() {
+    const df = state.dashFilters || {};
+    return Boolean(
+      state.userChangedDateFilter ||
+      (Array.isArray(df.sop) && df.sop.length > 0) ||
+      (Array.isArray(df.interval) && df.interval.length > 0) ||
+      (Array.isArray(df.status) && df.status.length > 0) ||
+      (Array.isArray(df.cat) && df.cat.length > 0) ||
+      String(df.line || '').trim() !== '' ||
+      String(df.conveyor || '').trim() !== ''
+    );
+  }
+
+  function recordMatchesGlobalFilters(r) {
+    if (!r) return false;
+    if (!hasActiveGlobalFilters()) return true;
+    const df = state.dashFilters || {};
+    const { defStart, defEnd } = getDefaultDateBounds();
+    const sDate = state.userChangedDateFilter ? (df.startDate || defStart) : '';
+    const eDate = state.userChangedDateFilter ? (df.endDate || defEnd) : '';
+    const startTs = sDate ? getTs(sDate) : 0;
+    const endTs = eDate ? (getTs(eDate) + 86400000) : Infinity;
+
+    const units = normalizeRecord(r).units;
+    const t = getTs(r.happeningDate) || Number(r.createdAt);
+    const recSop = String(r.sopNo || r.notificationNo || '').trim();
+    const recInterval = String(r.interval || '').trim();
+    const selSop = Array.isArray(df.sop) ? df.sop : [];
+    const selInterval = Array.isArray(df.interval) ? df.interval : [];
+    const selStat = Array.isArray(df.status) ? df.status : [];
+    const selCat = Array.isArray(df.cat) ? df.cat : [];
+    const lineQ = String(df.line || '').trim().toLowerCase();
+    const convQ = String(df.conveyor || '').trim().toLowerCase();
+
+    if ((sDate || eDate) && (!t || t < startTs || t >= endTs)) return false;
+    if (selStat.length && !selStat.includes(getStatus(r))) return false;
+    if (selSop.length && !selSop.includes(recSop)) return false;
+    if (selInterval.length && !selInterval.includes(recInterval)) return false;
+    if (selCat.length && !units.some(u => selCat.some(c => u.cat2 && u.cat2[c]))) return false;
+    if (lineQ && !units.some(u => `${r.lineEquipment || ''}-${u.equipNo || ''}`.toLowerCase().includes(lineQ)) && !(r.lineEquipment || '').toLowerCase().includes(lineQ)) return false;
+    if (convQ && !units.some(u => (u.conveyorItem || '').toLowerCase().includes(convQ))) return false;
+    return true;
+  }
+
+  function formatRecordToolbarLine(rec) {
+    if (!rec) return '—';
+    const directLine = String(rec.lineEquipment || '').trim();
+    const unitLines = Array.from(new Set(
+      (rec.units || []).map(u => String((u && u.lineOverride) || '').trim()).filter(Boolean)
+    ));
+    if (unitLines.length > 1) return unitLines.join(' / ');
+    return directLine || unitLines[0] || '—';
+  }
+
   function getLatestReportRecord() {
     const sorted = state.records.slice().sort((a, b) => Number(b.createdAt) - Number(a.createdAt));
+    if (hasActiveGlobalFilters()) {
+      const matchedNonDraft = sorted.find(r => !r.isDraft && recordMatchesGlobalFilters(r));
+      if (matchedNonDraft) return matchedNonDraft;
+      const matchedAny = sorted.find(r => recordMatchesGlobalFilters(r));
+      if (matchedAny) return matchedAny;
+    }
     return sorted.find(r => !r.isDraft) || sorted[0] || null;
   }
 
@@ -3006,13 +3113,24 @@
   }
 
   // ==================== DASHBOARD TAB ====================
+  function getEffectiveGlobalFilterDates() {
+    const { defStart, defEnd } = getDefaultDateBounds();
+    const df = state.dashFilters || {};
+    return {
+      sDate: state.userChangedDateFilter && df.startDate ? df.startDate : defStart,
+      eDate: state.userChangedDateFilter && df.endDate ? df.endDate : defEnd
+    };
+  }
+
   function getFilteredDashboardRecords() {
-    const sDate = document.getElementById('dash-start')?.value;
-    const eDate = document.getElementById('dash-end')?.value;
-    const getSel = n => Array.from(document.querySelectorAll(`input[name="${n}"]:checked`)).map(cb => cb.value);
-    const selSop = getSel('dash-sop'), selInterval = getSel('dash-interval'), selCat = getSel('dash-cat'), selStat = getSel('dash-status');
-    const lineQ = (document.getElementById('dash-line')?.value || '').trim().toLowerCase();
-    const convQ = (document.getElementById('dash-conveyor')?.value || '').trim().toLowerCase();
+    const df = state.dashFilters || {};
+    const { sDate, eDate } = getEffectiveGlobalFilterDates();
+    const selSop = Array.isArray(df.sop) ? df.sop : [];
+    const selInterval = Array.isArray(df.interval) ? df.interval : [];
+    const selCat = Array.isArray(df.cat) ? df.cat : [];
+    const selStat = Array.isArray(df.status) ? df.status : [];
+    const lineQ = String(df.line || '').trim().toLowerCase();
+    const convQ = String(df.conveyor || '').trim().toLowerCase();
     const startTs = sDate ? getTs(sDate) : 0;
     const endTs = eDate ? (getTs(eDate) + 86400000) : Infinity;
 
@@ -3032,10 +3150,18 @@
     });
   }
 
-  function setupDropdownFilters(wrapperId, defaultText = 'All') {
+  function setupDropdownFilters(wrapperId, stateKey, defaultText = 'All') {
     const wrapper = document.getElementById(wrapperId);
     if (!wrapper) return;
     const btn = wrapper.querySelector('.dd-btn'), menu = wrapper.querySelector('.dd-menu');
+    const cbs = menu.querySelectorAll('input[type="checkbox"]');
+    const updateBtnLabel = () => {
+      const checked = Array.from(cbs).filter(c => c.checked);
+      const span = btn.querySelector('span') || btn;
+      span.textContent = checked.length === 0 ? defaultText : (checked.length === 1 ? (checked[0].nextElementSibling?.textContent?.trim() || checked[0].value) : `${checked.length} selected`);
+    };
+    updateBtnLabel();
+
     btn.addEventListener('click', e => {
       e.stopPropagation();
       const isOpen = menu.classList.contains('open');
@@ -3043,11 +3169,13 @@
       if (!isOpen) menu.classList.add('open');
     });
     menu.addEventListener('click', e => e.stopPropagation());
-    const cbs = menu.querySelectorAll('input[type="checkbox"]');
     cbs.forEach(cb => cb.addEventListener('change', () => {
-      const checked = Array.from(cbs).filter(c => c.checked);
-      const span = btn.querySelector('span') || btn;
-      span.textContent = checked.length === 0 ? defaultText : (checked.length === 1 ? (checked[0].nextElementSibling?.textContent?.trim() || checked[0].value) : `${checked.length} selected`);
+      const checkedVals = Array.from(cbs).filter(c => c.checked).map(c => c.value);
+      if (stateKey && state.dashFilters) {
+        state.dashFilters[stateKey] = checkedVals;
+        saveGlobalFiltersState();
+      }
+      updateBtnLabel();
       state.tableLimit = 10;
       const content = ROOT.querySelector('#ppm-content');
       if (content) updateDashboardUI(content);
@@ -3145,7 +3273,7 @@
     // 1. Category Chart (Translucent blue bars matching Dashboard design tokens)
     const catCtx = container.querySelector('#ppm-category-chart');
     if (catCtx) {
-      const selCatNames = Array.from(document.querySelectorAll('input[name="dash-cat"]:checked')).map(cb => CATS2[cb.value]).filter(Boolean);
+      const selCatNames = ((state.dashFilters && Array.isArray(state.dashFilters.cat)) ? state.dashFilters.cat : []).map(k => CATS2[k]).filter(Boolean);
       const catArr = [];
       Object.entries(CATS2).forEach(([k, name]) => {
         let count = 0;
@@ -3320,8 +3448,9 @@
     // 3. Shared Builder for On-Time Compliance Chart (Card + Full Screen Popup)
     function buildComplianceChartConfig(recsList, isFullScreen = false) {
       const gran = state.complianceGranularity || 'monthly';
-      const sDateVal = document.getElementById('dash-start')?.value;
-      const eDateVal = document.getElementById('dash-end')?.value;
+      const effDates = getEffectiveGlobalFilterDates();
+      const sDateVal = document.getElementById('dash-start')?.value || effDates.sDate;
+      const eDateVal = document.getElementById('dash-end')?.value || effDates.eDate;
       const fallbackBounds = getDefaultDateBounds();
       const startIso = normalizeDateStr(sDateVal) || fallbackBounds.defStart;
       const endIso = normalizeDateStr(eDateVal) || fallbackBounds.defEnd;
@@ -4138,7 +4267,12 @@
   }
 
   function renderDashboard(container) {
-    const { defStart, defEnd } = getDefaultDateBounds();
+    const { sDate: initStart, eDate: initEnd } = getEffectiveGlobalFilterDates();
+    const df = state.dashFilters || {};
+    const selSopSet = new Set(Array.isArray(df.sop) ? df.sop : []);
+    const selIntervalSet = new Set(Array.isArray(df.interval) ? df.interval : []);
+    const selStatusSet = new Set(Array.isArray(df.status) ? df.status : []);
+    const selCatSet = new Set(Array.isArray(df.cat) ? df.cat : []);
 
     const allLinesNos = [], allConveyors = new Set();
     for (const l in EQUIP_DB) {
@@ -4158,11 +4292,23 @@
         sopFilterOpts.push({ code, activity: '', category: '', cycle: '' });
       }
     });
+    selSopSet.forEach(code => {
+      if (code && !seenSopCodes.has(code)) {
+        seenSopCodes.add(code);
+        sopFilterOpts.push({ code, activity: '', category: '', cycle: '' });
+      }
+    });
 
     const intervalFilterOpts = [...getOverallCycleIntervals()];
     const seenIntervals = new Set(intervalFilterOpts);
     state.records.filter(r => !r.isDraft).forEach(r => {
       const iv = String(r.interval || '').trim();
+      if (iv && !seenIntervals.has(iv)) {
+        seenIntervals.add(iv);
+        intervalFilterOpts.push(iv);
+      }
+    });
+    selIntervalSet.forEach(iv => {
       if (iv && !seenIntervals.has(iv)) {
         seenIntervals.add(iv);
         intervalFilterOpts.push(iv);
@@ -4176,38 +4322,38 @@
           <button class="btn btn-ghost btn-sm" id="dash-reset-btn">Reset All Filters</button>
         </div>
         <div class="grid g4" id="dash-filters">
-          <label class="f">Start Date<input type="date" id="dash-start" value="${defStart}"/></label>
-          <label class="f">End Date<input type="date" id="dash-end" value="${defEnd}"/></label>
+          <label class="f">Start Date<input type="date" id="dash-start" value="${esc(initStart)}"/></label>
+          <label class="f">End Date<input type="date" id="dash-end" value="${esc(initEnd)}"/></label>
           <label class="f">SOP No.
             <div class="dd-wrapper" id="dd-sop-wrapper">
               <button type="button" class="dd-btn"><span>All</span></button>
-              <div class="dd-menu">${sopFilterOpts.map(o => `<label class="chk" title="${esc(o.activity ? `${o.code} — ${o.activity}` : o.code)}"><input type="checkbox" name="dash-sop" value="${esc(o.code)}"/> <span>${esc(o.code)}</span></label>`).join('')}</div>
+              <div class="dd-menu">${sopFilterOpts.map(o => `<label class="chk" title="${esc(o.activity ? `${o.code} — ${o.activity}` : o.code)}"><input type="checkbox" name="dash-sop" value="${esc(o.code)}" ${selSopSet.has(o.code) ? 'checked' : ''}/> <span>${esc(o.code)}</span></label>`).join('')}</div>
             </div>
           </label>
           <label class="f">Interval
             <div class="dd-wrapper" id="dd-interval-wrapper">
               <button type="button" class="dd-btn"><span>All</span></button>
-              <div class="dd-menu">${intervalFilterOpts.map(iv => `<label class="chk" title="${esc(formatIntervalOptionLabel(iv))}"><input type="checkbox" name="dash-interval" value="${esc(iv)}"/> <span>${esc(formatIntervalOptionLabel(iv))}</span></label>`).join('')}</div>
+              <div class="dd-menu">${intervalFilterOpts.map(iv => `<label class="chk" title="${esc(formatIntervalOptionLabel(iv))}"><input type="checkbox" name="dash-interval" value="${esc(iv)}" ${selIntervalSet.has(iv) ? 'checked' : ''}/> <span>${esc(formatIntervalOptionLabel(iv))}</span></label>`).join('')}</div>
             </div>
           </label>
           <label class="f">Status
             <div class="dd-wrapper" id="dd-status-wrapper">
               <button type="button" class="dd-btn"><span>All</span></button>
               <div class="dd-menu">
-                <label class="chk"><input type="checkbox" name="dash-status" value="open"/> <span>Open</span></label>
-                <label class="chk"><input type="checkbox" name="dash-status" value="progress"/> <span>In Progress</span></label>
-                <label class="chk"><input type="checkbox" name="dash-status" value="done"/> <span>Completed</span></label>
+                <label class="chk"><input type="checkbox" name="dash-status" value="open" ${selStatusSet.has('open') ? 'checked' : ''}/> <span>Open</span></label>
+                <label class="chk"><input type="checkbox" name="dash-status" value="progress" ${selStatusSet.has('progress') ? 'checked' : ''}/> <span>In Progress</span></label>
+                <label class="chk"><input type="checkbox" name="dash-status" value="done" ${selStatusSet.has('done') ? 'checked' : ''}/> <span>Completed</span></label>
               </div>
             </div>
           </label>
           <label class="f">Category
             <div class="dd-wrapper" id="dd-cat-wrapper">
               <button type="button" class="dd-btn"><span>All</span></button>
-              <div class="dd-menu">${Object.entries(CATS2).map(([k, v]) => `<label class="chk"><input type="checkbox" name="dash-cat" value="${k}"/> <span>${v}</span></label>`).join('')}</div>
+              <div class="dd-menu">${Object.entries(CATS2).map(([k, v]) => `<label class="chk"><input type="checkbox" name="dash-cat" value="${k}" ${selCatSet.has(k) ? 'checked' : ''}/> <span>${v}</span></label>`).join('')}</div>
             </div>
           </label>
-          <label class="f">Line/Equipment - No.<input type="text" id="dash-line" list="dl-lines" placeholder="e.g. BM4-01" autocomplete="off"/><datalist id="dl-lines">${allLinesNos.sort().map(x => `<option value="${esc(x)}"></option>`).join('')}</datalist></label>
-          <label class="f">Conveyor/Item<input type="text" id="dash-conveyor" list="dl-conv" placeholder="e.g. TRANSFER CONVEYOR" autocomplete="off"/><datalist id="dl-conv">${Array.from(allConveyors).sort().map(x => `<option value="${esc(x)}"></option>`).join('')}</datalist></label>
+          <label class="f">Line/Equipment - No.<input type="text" id="dash-line" list="dl-lines" placeholder="e.g. BM4-01" autocomplete="off" value="${esc(df.line || '')}"/><datalist id="dl-lines">${allLinesNos.sort().map(x => `<option value="${esc(x)}"></option>`).join('')}</datalist></label>
+          <label class="f">Conveyor/Item<input type="text" id="dash-conveyor" list="dl-conv" placeholder="e.g. TRANSFER CONVEYOR" autocomplete="off" value="${esc(df.conveyor || '')}"/><datalist id="dl-conv">${Array.from(allConveyors).sort().map(x => `<option value="${esc(x)}"></option>`).join('')}</datalist></label>
         </div>
       </div>
 
@@ -4276,15 +4422,29 @@
       </div>
     `;
 
-    setupDropdownFilters('dd-sop-wrapper', 'All');
-    setupDropdownFilters('dd-interval-wrapper', 'All');
-    setupDropdownFilters('dd-status-wrapper', 'All');
-    setupDropdownFilters('dd-cat-wrapper', 'All');
+    setupDropdownFilters('dd-sop-wrapper', 'sop', 'All');
+    setupDropdownFilters('dd-interval-wrapper', 'interval', 'All');
+    setupDropdownFilters('dd-status-wrapper', 'status', 'All');
+    setupDropdownFilters('dd-cat-wrapper', 'cat', 'All');
 
     ['dash-start', 'dash-end', 'dash-line', 'dash-conveyor'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.addEventListener(id.includes('line') || id.includes('conveyor') ? 'input' : 'change', () => {
-        if (id === 'dash-start' || id === 'dash-end') state.userChangedDateFilter = true;
+        if (!state.dashFilters) state.dashFilters = { startDate: '', endDate: '', sop: [], interval: [], status: [], cat: [], line: '', conveyor: '' };
+        if (id === 'dash-start') {
+          state.userChangedDateFilter = true;
+          state.dashFilters.startDate = el.value;
+          if (!state.dashFilters.endDate) state.dashFilters.endDate = document.getElementById('dash-end')?.value || '';
+        } else if (id === 'dash-end') {
+          state.userChangedDateFilter = true;
+          state.dashFilters.endDate = el.value;
+          if (!state.dashFilters.startDate) state.dashFilters.startDate = document.getElementById('dash-start')?.value || '';
+        } else if (id === 'dash-line') {
+          state.dashFilters.line = el.value;
+        } else if (id === 'dash-conveyor') {
+          state.dashFilters.conveyor = el.value;
+        }
+        saveGlobalFiltersState();
         state.tableLimit = 10;
         updateDashboardUI(container);
       });
@@ -4293,6 +4453,17 @@
     container.querySelector('#dash-reset-btn').addEventListener('click', () => {
       const freshBounds = getDefaultDateBounds();
       state.userChangedDateFilter = false;
+      state.dashFilters = {
+        startDate: '',
+        endDate: '',
+        sop: [],
+        interval: [],
+        status: [],
+        cat: [],
+        line: '',
+        conveyor: ''
+      };
+      try { if (window.localStorage) localStorage.removeItem(GLOBAL_FILTERS_KEY); } catch (_) {}
       document.getElementById('dash-start').value = freshBounds.defStart;
       document.getElementById('dash-end').value = freshBounds.defEnd;
       document.querySelectorAll('input[name="dash-sop"], input[name="dash-interval"], input[name="dash-cat"], input[name="dash-status"]').forEach(cb => cb.checked = false);
@@ -4530,6 +4701,10 @@
   }
 
   function refreshToolbarStatus(container, r) {
+    const lineValEl = container.querySelector('#ppm-toolbar-line-val');
+    if (lineValEl) {
+      lineValEl.textContent = formatRecordToolbarLine(r);
+    }
     const box = container.querySelector('#ppm-toolbar-status');
     if (!box) return;
     box.innerHTML = `<span style="font-weight:700;color:#475569">Status:</span>${renderStatusChipHtml(r, true)}${r.isDraft ? `<span class="status-chip chip-open" style="border:1px dashed #94a3b8">Draft</span>` : ''}${!r.isDraft && r.syncPending ? `<span class="chip-sync">Pending Cloud Sync</span>` : ''}`;
@@ -5333,6 +5508,10 @@
             <div class="rec-select">
               <span style="font-weight:700;white-space:nowrap">Report No.:</span>
               <select class="recpick" disabled><option value="">No reports yet</option></select>
+              <div class="toolbar-status-box" id="ppm-toolbar-line">
+                <span style="font-weight:700;color:#475569">Line:</span>
+                <span class="mono-font b" id="ppm-toolbar-line-val" style="display:inline-flex;align-items:center;padding:2px 9px;border-radius:6px;background:#e0f2fe;border:1px solid #0284c7;color:#0c4a6e;font-size:.75rem;letter-spacing:.02em">—</span>
+              </div>
             </div>
             <div class="btn-row">
               <button type="button" class="btn btn-primary" id="ppm-new-btn">✚ Add New Memo</button>
@@ -5398,7 +5577,9 @@
     if (!state.isDirty) state.cleanActiveRecord = JSON.parse(JSON.stringify(r));
 
     const u = r.units[state.activeUnitIdx];
-    const options = state.records.slice().sort((a, b) => Number(b.createdAt) - Number(a.createdAt))
+    const options = state.records.slice()
+      .filter(x => String(x.createdAt) === String(r.createdAt) || x.isDraft || recordMatchesGlobalFilters(x))
+      .sort((a, b) => Number(b.createdAt) - Number(a.createdAt))
       .map(x => `<option value="${x.createdAt}" ${String(x.createdAt) === String(r.createdAt) ? 'selected' : ''}>${x.isDraft ? '[Draft] ' : (x.syncPending ? '[Pending Sync] ' : '')}BHS/PPM ${esc(x.reportNo || 'N/A')}</option>`).join('');
 
     const todaysPlanned = getTodaysPlannedWorks(new Date());
@@ -5712,6 +5893,10 @@
           <div class="rec-select">
             <span style="font-weight:700;white-space:nowrap">Report No.:</span>
             <select class="recpick" id="ppm-recpick">${options}</select>
+            <div class="toolbar-status-box" id="ppm-toolbar-line">
+              <span style="font-weight:700;color:#475569">Line:</span>
+              <span class="mono-font b" id="ppm-toolbar-line-val" style="display:inline-flex;align-items:center;padding:2px 9px;border-radius:6px;background:#e0f2fe;border:1px solid #0284c7;color:#0c4a6e;font-size:.75rem;letter-spacing:.02em">${esc(formatRecordToolbarLine(r))}</span>
+            </div>
             <div class="toolbar-status-box" id="ppm-toolbar-status"></div>
           </div>
           <div class="btn-row">
@@ -8698,7 +8883,7 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
     const units = r.units;
     const isMulti = units.length > 1;
     const selectableRecs = state.records
-      .filter(x => !x.isDraft || String(x.createdAt) === String(r.createdAt))
+      .filter(x => String(x.createdAt) === String(r.createdAt) || (!x.isDraft && recordMatchesGlobalFilters(x)))
       .sort((a, b) => Number(b.createdAt) - Number(a.createdAt));
     const options = selectableRecs
       .map(x => `<option value="${x.createdAt}" ${String(x.createdAt) === String(r.createdAt) ? 'selected' : ''}>${x.isDraft ? '[Draft] ' : (x.syncPending ? '[Pending Sync] ' : '')}BHS/PPM ${esc(x.reportNo || 'N/A')}</option>`)
@@ -8960,12 +9145,18 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
         </div>`;
     }
 
+    const docLineDisplay = formatRecordToolbarLine(r);
+
     container.innerHTML = `
       <div class="doc-toolbar">
         <div class="rec-select">
           <div class="rec-pick-line">
             <span class="b" style="white-space:nowrap">Viewing:</span>
             <select class="recpick" id="ppm-doc-recpick">${options}</select>
+          </div>
+          <div class="toolbar-status-box" id="doc-toolbar-line">
+            <span style="font-weight:700;color:#475569">Line:</span>
+            <span class="mono-font b" style="display:inline-flex;align-items:center;padding:2px 9px;border-radius:6px;background:#e0f2fe;border:1px solid #0284c7;color:#0c4a6e;font-size:.75rem;letter-spacing:.02em">${esc(docLineDisplay)}</span>
           </div>
           <div class="toolbar-status-box">
             <span style="font-weight:700;color:#475569">Status:</span>
@@ -11408,9 +11599,16 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
 
   // ==================== CHECK LIST TAB (ALL SOPs EXCEPT BHS-ME3 & BHS-ARP - ME3) ====================
   function renderChecklist(container) {
-    const checklistRecs = state.records
+    const allChecklistRecs = state.records
       .filter(rec => isChecklistSop(rec))
       .sort((a, b) => Number(b.createdAt) - Number(a.createdAt));
+    const filteredChecklistRecs = allChecklistRecs.filter(rec =>
+      String(rec.createdAt) === String(state.activeId) ||
+      String(rec.createdAt) === String(state.checklistId) ||
+      rec.isDraft ||
+      recordMatchesGlobalFilters(rec)
+    );
+    const checklistRecs = filteredChecklistRecs.length > 0 ? filteredChecklistRecs : allChecklistRecs;
 
     if (checklistRecs.length === 0) {
       syncTopbarConditionalTabs();
@@ -12466,6 +12664,7 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
     const q = String(state.timeRecordSearch || '').trim().toLowerCase();
     const filterId = String(state.timeRecordFilterId || 'ALL');
     const allWithPhotos = state.records
+      .filter(rec => rec.isDraft || recordMatchesGlobalFilters(rec))
       .map(rec => ({ rec, info: getRecordTimePhotoInfo(rec) }))
       .filter(x => x.info && x.info.img)
       .sort((a, b) => Number(b.rec.createdAt) - Number(a.rec.createdAt));
@@ -12719,8 +12918,13 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
         if (ctxRec) {
           state.activeId = ctxRec.createdAt;
         } else {
-          const latest = getLatestReportRecord();
-          state.activeId = latest ? latest.createdAt : null;
+          const curAct = getActive();
+          if (curAct && (curAct.isDraft || recordMatchesGlobalFilters(curAct))) {
+            state.activeId = curAct.createdAt;
+          } else {
+            const latest = getLatestReportRecord();
+            state.activeId = latest ? latest.createdAt : null;
+          }
         }
         state.activeUnitIdx = 0;
         state.showErrors = false;
@@ -12730,8 +12934,13 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
         if (ctxRec) {
           state.activeId = ctxRec.createdAt;
         } else {
-          const latest = getLatestReportRecord();
-          state.activeId = latest ? latest.createdAt : null;
+          const curAct = getActive();
+          if (curAct && (curAct.isDraft || recordMatchesGlobalFilters(curAct))) {
+            state.activeId = curAct.createdAt;
+          } else {
+            const latest = getLatestReportRecord();
+            state.activeId = latest ? latest.createdAt : null;
+          }
         }
       }
       state.tab = targetTab;
