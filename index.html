@@ -815,6 +815,32 @@
   #ppm-root .me10-tog-btn{border:1px solid #cbd5e1;background:#f8fafc;color:#475569;border-radius:5px;padding:5px 4px;font-size:.7rem;font-weight:800;cursor:pointer;text-align:center;transition:all .12s}
   #ppm-root .me10-tog-btn.ok.active{background:#059669;border-color:#047857;color:#ffffff}
   #ppm-root .me10-tog-btn.ng.active{background:#dc2626;border-color:#b91c1c;color:#ffffff}
+  #ppm-root .unit-meas-inp:disabled{background:#94a3b8!important;border-color:#64748b!important;color:transparent!important;cursor:not-allowed}
+
+  /* ==================== CHECKSHEET TAB (BHS-ME5 TUNNEL HIGH SPEED CONVEYOR) ==================== */
+  #ppm-root .cks-top-bar{display:grid;grid-template-columns:170px 1fr 270px;align-items:end;gap:12px;margin-bottom:8px;padding:6px 10px;border:1.5px solid #0f172a;background:#f8fafc;color:#0f172a}
+  #ppm-root .cks-for-line{font-size:16px;font-weight:900;letter-spacing:.03em;text-transform:uppercase;color:#0f172a}
+  #ppm-root .cks-main-title{font-size:13.5px;font-weight:900;text-align:center;letter-spacing:.025em;text-transform:uppercase;color:#0f172a;padding-bottom:1px}
+  #ppm-root .cks-meta-right{display:grid;grid-template-columns:.9fr 1.25fr;gap:3px 10px;font-size:9.8px;font-weight:800}
+  #ppm-root .cks-meta-field{display:flex;align-items:baseline;gap:4px;border-bottom:1px solid #475569;padding-bottom:1px;white-space:nowrap;overflow:hidden}
+  #ppm-root table.cks-table{width:100%;max-width:100%;box-sizing:border-box;border-collapse:collapse;table-layout:fixed;border:1.5px solid #0f172a;margin-bottom:10px}
+  #ppm-root table.cks-table tr>*:last-child{border-right:1.5px solid #0f172a}
+  #ppm-root table.cks-table th,#ppm-root table.cks-table td{border:1px solid #1e293b;padding:2.5px 1.5px;font-size:8.6px;text-align:center;vertical-align:middle;line-height:1.18;color:#0f172a;overflow:hidden}
+  #ppm-root table.cks-table thead th{background:#e2e8f0;color:#0f172a;font-weight:800}
+  #ppm-root table.cks-table thead th.cks-th-grp{background:#cbd5e1;font-size:9.2px;letter-spacing:.02em}
+  #ppm-root table.cks-table tbody tr:nth-child(even) td:not(.cks-shaded){background:#fafbfc}
+  #ppm-root table.cks-table tbody tr.chk-row-ng td:not(.cks-shaded){background:#fef2f2}
+  #ppm-root table.cks-table td.cks-no-cell{font-weight:900;background:#f1f5f9!important;font-size:9px}
+  #ppm-root table.cks-table td.cks-shaded{background:#808080!important;color:transparent!important;pointer-events:none;user-select:none}
+  #ppm-root table.cks-parts-tbl{width:470px;max-width:100%;border-collapse:collapse;border:1.5px solid #0f172a;margin-top:4px}
+  #ppm-root table.cks-parts-tbl th,#ppm-root table.cks-parts-tbl td{border:1px solid #1e293b;padding:2.5px 5px;font-size:8.8px;text-align:center;vertical-align:middle;color:#0f172a}
+  #ppm-root table.cks-parts-tbl thead th{background:#cbd5e1;font-weight:800}
+  #ppm-root .me5-pulley-card{margin-top:10px;padding:10px 12px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:9px}
+  #ppm-root .me5-pulley-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px;margin-top:8px}
+  #ppm-root .me5-pulley-cell{display:flex;flex-direction:column;gap:2px;align-items:center;background:#ffffff;border:1px solid #cbd5e1;border-radius:6px;padding:4px 3px}
+  #ppm-root .me5-pulley-cell.shaded{background:#e2e8f0;border-color:#cbd5e1;opacity:.55}
+  #ppm-root .me5-pulley-cell span{font-size:.66rem;font-weight:800;color:#0f172a}
+  #ppm-root .me5-pulley-cell input{width:100%;min-height:24px!important;padding:2px 3px!important;font-size:.7rem!important;text-align:center;border:1px solid #cbd5e1;border-radius:4px;font-family:ui-monospace,monospace}
 
   /* Print Styles */
   @media print{
@@ -826,9 +852,9 @@
     #ppm-root .plan-sheet-scroll,#ppm-root .pm-det-scroll,#ppm-root .chk-scroll{border:none!important;overflow:visible!important;max-height:none!important;padding:0!important;background:transparent!important;border-radius:0!important}
     #ppm-root .chk-scale-wrap{width:100%!important;height:auto!important;margin:0!important}
     #ppm-root .plan-sheet,#ppm-root .pm-det-sheet,#ppm-root .chk-sheet{min-width:0!important;width:100%!important;padding:0!important;box-shadow:none!important;margin:0!important;transform:none!important}
-    #ppm-root table.chk-table{width:100%!important;page-break-inside:auto}
-    #ppm-root table.chk-table thead{display:table-header-group}
-    #ppm-root table.chk-table tr{break-inside:avoid;page-break-inside:avoid}
+    #ppm-root table.chk-table,#ppm-root table.cks-table{width:100%!important;page-break-inside:auto}
+    #ppm-root table.chk-table thead,#ppm-root table.cks-table thead{display:table-header-group}
+    #ppm-root table.chk-table tr,#ppm-root table.cks-table tr,#ppm-root table.cks-parts-tbl tr{break-inside:avoid;page-break-inside:avoid}
     #ppm-root table.chk-table th,#ppm-root table.chk-table td{padding:2.5px 3px!important;font-size:8.5px!important;overflow:visible!important}
     #ppm-root table.chk-table thead th.chk-th-vcell{height:105px!important;padding:4px 1px!important}
     #ppm-root table.chk-table thead th.chk-th-desc{font-size:7.8px!important;line-height:1.24!important;padding:4px 5px!important}
@@ -897,9 +923,10 @@
     const lineMap = CONVEYOR_TECH_SPECS[normLine] || CONVEYOR_TECH_SPECS[rawLine] || null;
     if (!lineMap) return null;
     const rawNo = String(equipNo || '').trim().toUpperCase();
-    const normNo = rawNo.replace(/^(\d+)-0+(\d+)$/, '$1-$2');
-    const altPadNo = rawNo.replace(/^(\d+)-(\d)$/, '$1-0$2');
-    const arr = lineMap[normNo] || lineMap[rawNo] || lineMap[altPadNo] || null;
+    const stripHNo = rawNo.replace(/H$/i, '');
+    const normNo = stripHNo.replace(/^(\d+)-0+(\d+)$/, '$1-$2');
+    const altPadNo = stripHNo.replace(/^(\d+)-(\d)$/, '$1-0$2');
+    const arr = lineMap[rawNo] || lineMap[stripHNo] || lineMap[normNo] || lineMap[altPadNo] || null;
     if (!arr) return null;
 
     let kw = String(arr[1] || '').trim();
@@ -1080,19 +1107,108 @@
     return Number(fallbackVal).toFixed(1);
   }
 
-  function simulateUnitOptimumValues(unitItem, lineEquipment) {
+  const ME5_NN_EQUIP_NOS = [
+    '35','34','33','32','31H','29','28','27','26','25','24',
+    '23','22','21H','20','19','18','17','16','15','14','13'
+  ];
+  const ME5_NO_AMP_ROWS = new Set(['35', '14', '13']);
+  const ME5_PULLEY_COLS = [
+    'A','A1','B','C','D','E','F','G','H','I','J','K','L','M','N',
+    'O','P','Q','R','S','T','U','V','W','X','Y','Z','Z1','a'
+  ];
+  const ME5_ROW_ACTIVE_PULLEYS = {
+    '35':  ['A','A1','L','M','O','a'],
+    '34':  ['A','A1','B','C','D','L','M','N','O','P','Q','R','S','X','Y','Z','Z1','a'],
+    '33':  ['A','A1','B','C','E','F','G','Q','R','S','Y','Z','Z1','a'],
+    '32':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+    '31H': ['A','A1','B','C','D','L','M','N','O','P','Q','R','S','X','Y','Z','Z1','a'],
+    '29':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+    '28':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+    '27':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+    '26':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+    '25':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+    '24':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+    '23':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+    '22':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+    '21H': ['A','A1','B','C','D','L','M','N','O','P','Q','R','S','X','Y','Z','Z1','a'],
+    '20':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+    '19':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+    '18':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+    '17':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+    '16':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+    '15':  ['A','A1','E','F','G','Q','R','S','Y','Z','Z1','a'],
+    '14':  ['A','A1','L','M','O','a'],
+    '13':  ['A','A1','L','M','O','a']
+  };
+  const ME5_PARTS_TABLE = [
+    { letters: ['A','L','O','a'],         part1: '2957-624-01', part2: '',            dimA: '900',  dimB: '760', shaft: 'B' },
+    { letters: ['I','K','S','T','V'],     part1: '2957-630-02', part2: '',            dimA: '1032', dimB: '950', shaft: 'A' },
+    { letters: ['F','H','J','R','U','W'], part1: '2957-630-01', part2: '2957-626-01', dimA: '1026', dimB: '950', shaft: 'A' },
+    { letters: ['M'],                     part1: '2957-692-02', part2: '',            dimA: '1270', dimB: '950', shaft: 'd' },
+    { letters: ['N','P'],                 part1: '2957-662-01', part2: '',            dimA: '1026', dimB: '950', shaft: 'A' },
+    { letters: ['B','D','X','Z'],         part1: '2957-631-01', part2: '',            dimA: '1000', dimB: '950', shaft: 'C' },
+    { letters: ['C','Y'],                 part1: '2957-654-01', part2: '',            dimA: '1026', dimB: '950', shaft: 'A' },
+    { letters: ['E','Q','A1','Z1'],       part1: '2957-611-01', part2: '',            dimA: '1000', dimB: '950', shaft: 'C' },
+    { letters: ['G'],                     part1: '2957-692-01', part2: '',            dimA: '1000', dimB: '950', shaft: 'A' }
+  ];
+
+  function isMe5Sop(r) {
+    const sopCode = String((r && (r.sopNo || r.notificationNo)) || '').trim().toUpperCase().replace(/\s*-\s*/g, '-');
+    return sopCode === 'BHS-ME5';
+  }
+
+  function isMe5MechSop(r) {
+    if (!isMe5Sop(r)) return false;
+    if (r && r.cat2 && r.cat2.mech) return true;
+    return Array.isArray(r && r.units) && r.units.some(u => u && u.cat2 && u.cat2.mech);
+  }
+
+  function isChecksheetSop(r) {
+    return isMe5MechSop(r) && /^NN\d+/i.test(String((r && r.lineEquipment) || '').trim());
+  }
+
+  function isMe5AmpExemptUnit(uItem, r) {
+    return Boolean(r && isChecksheetSop(r) && uItem && ME5_NO_AMP_ROWS.has(String(uItem.equipNo || '').trim().toUpperCase()));
+  }
+
+  function getNnLinesList() {
+    return Object.keys(EQUIP_DB)
+      .filter(k => /^NN\d+$/i.test(k))
+      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
+  }
+
+  function getMe5ChecksheetUnitsForLine(lineEquipment) {
+    const normLine = String(lineEquipment || '').trim().toUpperCase().replace(/^NN0+(\d+)$/, 'NN$1');
+    const map = EQUIP_DB[normLine] || {};
+    return ME5_NN_EQUIP_NOS.map(no => {
+      const baseNo = no.replace(/H$/i, '');
+      const spec = getUnitTechSpec(normLine, no);
+      const desc = map[no] || map[baseNo] || (spec && spec.itemName) || 'TRANSFER CONVEYOR';
+      const u = blankUnit(no, desc);
+      u.lineOverride = normLine;
+      u.pulleyTemps = {};
+      return u;
+    });
+  }
+
+  function simulateUnitOptimumValues(unitItem, lineEquipment, rec = null) {
     const lineCode = (unitItem && unitItem.lineOverride) || lineEquipment || '';
     const spec = getUnitTechSpec(lineCode, unitItem ? unitItem.equipNo : '');
+    const noUpper = String((unitItem && unitItem.equipNo) || '').trim().toUpperCase();
+    const ampExempt = Boolean(rec && isChecksheetSop(rec) && ME5_NO_AMP_ROWS.has(noUpper));
 
     // 1. Measured Value (A) — 1 to 2 integer digits + 1 decimal (0.1 – 99.9)
-    let simCurrent = '1.2';
-    const fla = spec ? parseFloat(String(spec.amp || '').trim()) : NaN;
-    if (!isNaN(fla) && fla > 0 && fla < 100) {
-      simCurrent = pickRandomTenthsInRange(fla * 0.9, fla * 1.1, fla, 0.1, 99.9);
-    } else {
-      const kw = spec ? parseFloat(String(spec.kw || '').trim()) : NaN;
-      const estFla = (!isNaN(kw) && kw > 0 && kw < 45) ? Math.min(90, Math.max(1.0, kw * 2.1)) : 2.0;
-      simCurrent = pickRandomTenthsInRange(estFla * 0.92, estFla * 1.08, estFla, 0.5, 99.9);
+    let simCurrent = '';
+    if (!ampExempt) {
+      simCurrent = '1.2';
+      const fla = spec ? parseFloat(String(spec.amp || '').trim()) : NaN;
+      if (!isNaN(fla) && fla > 0 && fla < 100) {
+        simCurrent = pickRandomTenthsInRange(fla * 0.9, fla * 1.1, fla, 0.1, 99.9);
+      } else {
+        const kw = spec ? parseFloat(String(spec.kw || '').trim()) : NaN;
+        const estFla = (!isNaN(kw) && kw > 0 && kw < 45) ? Math.min(90, Math.max(1.0, kw * 2.1)) : 2.0;
+        simCurrent = pickRandomTenthsInRange(estFla * 0.92, estFla * 1.08, estFla, 0.5, 99.9);
+      }
     }
 
     // 2. Measured Value (m/min) — 2 to 3 integer digits + 1 decimal (10.0 – 999.9)
@@ -1117,6 +1233,17 @@
 
     unitItem.paramCurrent = simCurrent;
     unitItem.paramSpeed = simSpeed;
+
+    // 3. For BHS-ME5 (Mechanical — NN Checksheet), also simulate Motor Temp. & active Pulley Temperature Readings (°C)
+    if (rec && isChecksheetSop(rec)) {
+      unitItem.paramTemp = pickRandomTenthsInRange(42.0, 52.0, 46.5, 30.0, 75.0);
+      const activePulleys = ME5_ROW_ACTIVE_PULLEYS[noUpper] || ME5_ROW_ACTIVE_PULLEYS[unitItem.equipNo] || [];
+      const nextPulleyTemps = {};
+      activePulleys.forEach(pKey => {
+        nextPulleyTemps[pKey] = pickRandomTenthsInRange(33.5, 42.5, 37.0, 25.0, 65.0);
+      });
+      unitItem.pulleyTemps = nextPulleyTemps;
+    }
   }
   function evaluateChecklistMeasuredStatus(uItem, spec) {
     if (!uItem) return '';
@@ -1227,6 +1354,7 @@
       ngCols: '', ngItems: '', ngResultCat: '', ngRemarks: '', ngAcmIssued: false,
       btnResolved: false, btnTasks: '', btnRemarks: '',
       resultCat: '', paramSpeed: '', paramTemp: '', paramCurrent: '', paramVoltage: '', resultDetail: '',
+      pulleyTemps: {},
       chkDriveUnit: '', chkChainTb: '', chkBeltConv: '', chkPulleyRoller: '', chkTunnelSpiral: ''
     };
   }
@@ -1287,6 +1415,7 @@
         if (!u || typeof u !== 'object') { r.units[i] = blankUnit(); continue; }
         for (const k in defaults) { if (u[k] === undefined) u[k] = defaults[k]; }
         if (!u.cat2 || typeof u.cat2 !== 'object') u.cat2 = {};
+        if (!u.pulleyTemps || typeof u.pulleyTemps !== 'object') u.pulleyTemps = {};
         if (u.cleaningImage) u.showCleaningBox = true;
         if (u.acmIssued === undefined) u.acmIssued = parseMultiList(u.taskPerformed).includes('ACM Issued') || parseMultiList(u.btnTasks).includes('ACM Issued');
         if (u.btnResolved === undefined) u.btnResolved = Boolean(u.condition === 'OK' && checkReq(u.btnTasks));
@@ -1456,6 +1585,7 @@
     timeRecordFilterId: 'ALL',
     checklistId: null,
     checklistFilter: 'ALL',
+    checksheetId: null,
     planSubTab: 'overall',
     planFilter: 'ALL',
     planDetSearch: '',
@@ -1495,7 +1625,7 @@
            parseMultiList(u.taskPerformed).length > 0 &&
            (checkReq(u.condition) || checkReq(u.resultCat)))
         : (UNIT_LIST_COLUMNS.every(col => parseMultiList(u[col.key]).length > 0) &&
-           UNIT_MEASURED_COLUMNS.every(mc => isValidMeasuredDecimal(u[mc.key], mc.minIntDigits, mc.maxIntDigits, mc.decDigits)) &&
+           UNIT_MEASURED_COLUMNS.every(mc => (mc.key === 'paramCurrent' && isMe5AmpExemptUnit(u, r)) || isValidMeasuredDecimal(u[mc.key], mc.minIntDigits, mc.maxIntDigits, mc.decDigits)) &&
            (checkReq(u.condition) || checkReq(u.resultCat)) &&
            (u.condition !== 'NG' || Boolean(u.beforeImage)) &&
            (!u.btnResolved || (Boolean(u.beforeImage) && Boolean(u.afterImage))))
@@ -1536,6 +1666,7 @@
           if (parseMultiList(u[col.key]).length === 0) miss.push(col.label);
         });
         UNIT_MEASURED_COLUMNS.forEach(mc => {
+          if (mc.key === 'paramCurrent' && isMe5AmpExemptUnit(u, r)) return;
           if (!isValidMeasuredDecimal(u[mc.key], mc.minIntDigits, mc.maxIntDigits, mc.decDigits)) miss.push(`${mc.label} (${mc.placeholder})`);
         });
       }
@@ -3569,7 +3700,7 @@
     }
     return checkReq(u.equipNo) &&
            UNIT_LIST_COLUMNS.every(col => parseMultiList(u[col.key]).length > 0) &&
-           UNIT_MEASURED_COLUMNS.every(mc => isValidMeasuredDecimal(u[mc.key], mc.minIntDigits, mc.maxIntDigits, mc.decDigits)) &&
+           UNIT_MEASURED_COLUMNS.every(mc => (mc.key === 'paramCurrent' && isMe5AmpExemptUnit(u, r)) || isValidMeasuredDecimal(u[mc.key], mc.minIntDigits, mc.maxIntDigits, mc.decDigits)) &&
            checkReq(u.condition);
   }
 
@@ -4215,7 +4346,12 @@
 
     const eq = resolveEquipmentFromPlanRow(pw.tabId, pw.rawRow);
     nr.lineEquipment = eq.lineEquipment;
-    if (Array.isArray(eq.units) && eq.units.length > 0) {
+    if (pw.tabId === 'BHS-ME5' && /^NN\d+$/i.test(String(eq.lineEquipment || '').trim()) && !(pw.rawRow && String(pw.rawRow.line || '').includes('-'))) {
+      const me5Units = getMe5ChecksheetUnitsForLine(eq.lineEquipment);
+      me5Units.forEach(uObj => { uObj.cat2 = { mech: true }; });
+      nr.cat2 = { mech: true };
+      nr.units = me5Units;
+    } else if (Array.isArray(eq.units) && eq.units.length > 0) {
       nr.units = eq.units;
     } else {
       nr.units[0].equipNo = eq.equipNo;
@@ -4321,6 +4457,7 @@
           }
         });
         UNIT_MEASURED_COLUMNS.forEach(mc => {
+          if (mc.key === 'paramCurrent' && isMe5AmpExemptUnit(unitItem, r)) return;
           if (!isValidMeasuredDecimal(unitItem[mc.key], mc.minIntDigits, mc.maxIntDigits, mc.decDigits)) {
             container.querySelector(`[data-unit-meas="${mc.key}"][data-unit-idx="${idx}"]`)?.classList.add('err-highlight');
           }
@@ -4438,18 +4575,24 @@
 
     const normalizedSopCode = String(r.sopNo || r.notificationNo || '').trim().toUpperCase().replace(/\s*-\s*/g, '-');
     const isArpSop = normalizedSopCode === 'BHS-ARP-ME3' || normalizedSopCode === 'BHS-ARP-ME10' || normalizedSopCode === 'ARP SECTION 1';
+    const isMe5Mech = isMe5MechSop(r);
+    const nnLinesOnly = isMe5Mech ? getNnLinesList() : [];
     const arpEquipMap = isArpSop ? getArpSection1EquipMap() : null;
     const currentLine = r.lineEquipment || '';
     const lineEquipMap = (currentLine && EQUIP_DB[currentLine]) ? EQUIP_DB[currentLine] : null;
     const matchedArpLineKey = (isArpSop && arpEquipMap)
       ? (Object.keys(arpEquipMap).find(k => k.toUpperCase() === currentLine.trim().toUpperCase()) || '')
       : '';
-    const noOptions = matchedArpLineKey
-      ? [...arpEquipMap[matchedArpLineKey]]
-      : (lineEquipMap ? Object.keys(lineEquipMap).sort() : []);
-    const lineDatalistOptions = isArpSop && arpEquipMap
-      ? Array.from(new Set([...Object.keys(arpEquipMap).sort(), ...Object.keys(EQUIP_DB).sort()]))
-      : Object.keys(EQUIP_DB).sort();
+    const noOptions = isMe5Mech
+      ? [...ME5_NN_EQUIP_NOS]
+      : (matchedArpLineKey
+          ? [...arpEquipMap[matchedArpLineKey]]
+          : (lineEquipMap ? Object.keys(lineEquipMap).sort() : []));
+    const lineDatalistOptions = isMe5Mech
+      ? nnLinesOnly
+      : (isArpSop && arpEquipMap
+          ? Array.from(new Set([...Object.keys(arpEquipMap).sort(), ...Object.keys(EQUIP_DB).sort()]))
+          : Object.keys(EQUIP_DB).sort());
     const cleaningVisible = Boolean(u.showCleaningBox || u.cleaningImage);
 
     const photoRules = getMe3PhotoRules(r, state.activeUnitIdx);
@@ -4645,6 +4788,9 @@
       const rowLineCode = item.lineOverride || r.lineEquipment || '';
       const rowSpec = getUnitTechSpec(rowLineCode, item.equipNo);
       const measHtml = UNIT_MEASURED_COLUMNS.map(mc => {
+        if (mc.key === 'paramCurrent' && isMe5AmpExemptUnit(item, r)) {
+          return `<input type="text" class="unit-meas-inp" disabled tabindex="-1" value="" title="Current (Amp.) not applicable for conveyor ${esc(item.equipNo)} on Tunnel Checksheet"/>`;
+        }
         const curVal = sanitizeMeasuredDecimal(item[mc.key], mc.maxIntDigits, mc.decDigits);
         const ev = evaluateMeasuredCondition(mc.key, curVal, rowSpec);
         const measCls = ev.status === 'OK' ? 'meas-ok' : (ev.status === 'NG' ? 'meas-ng' : '');
@@ -4764,7 +4910,14 @@
           <div class="sec-title">Title &amp; Equipment</div>
           <div class="grid g2">
             <label class="f">Title<input type="text" data-field="title" value="${esc(r.title)}"/></label>
-            <label class="f">Line/Equipment<input type="text" data-field="lineEquipment" value="${esc(r.lineEquipment)}" list="dl-line-equip" autocomplete="off" placeholder="${isArpSop ? 'e.g. MT251 or MT251 CHB01' : 'Type or select...'}"/><datalist id="dl-line-equip">${lineDatalistOptions.map(l => `<option value="${esc(l)}"></option>`).join('')}</datalist></label>
+            ${isMe5Mech
+              ? `<label class="f">Line/Equipment (NN Tunnel Lines Only)
+                  <select data-field="lineEquipment">
+                    <option value="">Select NN Line...</option>
+                    ${nnLinesOnly.map(l => `<option value="${esc(l)}" ${currentLine.toUpperCase() === l.toUpperCase() ? 'selected' : ''}>${esc(l)}</option>`).join('')}
+                  </select>
+                </label>`
+              : `<label class="f">Line/Equipment<input type="text" data-field="lineEquipment" value="${esc(r.lineEquipment)}" list="dl-line-equip" autocomplete="off" placeholder="${isArpSop ? 'e.g. MT251 or MT251 CHB01' : 'Type or select...'}"/><datalist id="dl-line-equip">${lineDatalistOptions.map(l => `<option value="${esc(l)}"></option>`).join('')}</datalist></label>`}
           </div>
 
           <div class="unit-bar-wrap">
@@ -4794,8 +4947,31 @@
 
         <div class="active-unit-banner" id="ppm-active-unit-banner">
           <span>Editing Unit ${state.activeUnitIdx + 1} of ${r.units.length}: <b>${esc([r.lineEquipment, u.equipNo].filter(Boolean).join(' - ') || 'Unspecified')}</b>${u.conveyorItem ? ' — ' + esc(u.conveyorItem) : ''}${(!isMe3Table && u.condition === 'OK' && u.btnResolved) ? ' <span class="unit-btn-badge">BTN ✔</span>' : ''}</span>
-          <span style="font-weight:600;color:#475569">${isPatrolSop(r) ? 'Category applies to all No. • All OK conveyors auto-set to Tested OK' : (photoRules.hideSection ? 'Reference Image not required when Condition is OK' : 'Reference Image for selected NG / BTN No.')}</span>
+          <span style="font-weight:600;color:#475569">${isPatrolSop(r) ? 'Category applies to all No. • All OK conveyors auto-set to Tested OK' : (isChecksheetSop(r) ? 'Synced with Checksheet Tab (Tunnel High Speed Conveyor Inspection)' : (photoRules.hideSection ? 'Reference Image not required when Condition is OK' : 'Reference Image for selected NG / BTN No.'))}</span>
         </div>
+        ${isChecksheetSop(r) && checkReq(u.equipNo) ? (() => {
+          const noUp = String(u.equipNo || '').trim().toUpperCase();
+          const actSet = new Set(ME5_ROW_ACTIVE_PULLEYS[noUp] || ME5_ROW_ACTIVE_PULLEYS[u.equipNo] || []);
+          const pTemps = (u.pulleyTemps && typeof u.pulleyTemps === 'object') ? u.pulleyTemps : {};
+          return `<div class="sec me5-pulley-card" id="sec-me5-pulley">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+              <div style="font-size:.75rem;font-weight:800;color:#0369a1;text-transform:uppercase;letter-spacing:.04em">Checksheet Readings — ${esc(r.lineEquipment)} No. ${esc(u.equipNo)} (Motor &amp; Pulley Temp. °C)</div>
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:.73rem;font-weight:700;color:#0f172a">
+                <span>Motor Temp. (°C):</span>
+                <input type="text" inputmode="decimal" maxlength="4" placeholder="00.0" data-me5-motor-temp="1" value="${esc(u.paramTemp || '')}" style="width:72px;min-height:28px;padding:3px 6px;text-align:center;font-weight:700;border:1px solid #7dd3fc;border-radius:6px;background:#ffffff" class="mono-font"/>
+              </label>
+            </div>
+            <div class="me5-pulley-grid">
+              ${ME5_PULLEY_COLS.map(pCol => {
+                const isAllowed = actSet.has(pCol);
+                if (!isAllowed) {
+                  return `<div class="me5-pulley-cell shaded" title="Pulley ${esc(pCol)} not applicable for No. ${esc(u.equipNo)}"><span>${esc(pCol)}</span><input type="text" disabled value="—"/></div>`;
+                }
+                return `<div class="me5-pulley-cell"><span>${esc(pCol)}</span><input type="text" inputmode="decimal" maxlength="4" placeholder="°C" data-me5-pulley="${esc(pCol)}" value="${esc(pTemps[pCol] || '')}"/></div>`;
+              }).join('')}
+            </div>
+          </div>`;
+        })() : ''}
 
         ${photoRules.hideSection ? '' : `<div class="sec" id="sec-ref-images">
           <div class="ref-sec-header" id="ppm-ref-sec-header" style="${photoRules.collapseSection ? 'cursor:pointer;margin-bottom:' + (refSectionCollapsed ? '0' : '10px') : ''}" title="${photoRules.collapseSection ? 'Click title to toggle Reference Image boxes' : ''}">
@@ -5229,6 +5405,25 @@
               const opts = arpNos.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
               dl.innerHTML = opts + (r.lineEquipment ? '<option value="OTHERS">OTHERS</option>' : '');
             }
+          } else if (isMe5MechSop(r)) {
+            const trimmedLine = String(newVal || '').trim().toUpperCase().replace(/^NN0+(\d+)$/, 'NN$1');
+            const matchedNn = (/^NN\d+$/.test(trimmedLine) && EQUIP_DB[trimmedLine]) ? trimmedLine : '';
+            if (matchedNn) {
+              r.lineEquipment = matchedNn;
+              const me5Units = getMe5ChecksheetUnitsForLine(matchedNn);
+              replaceUnitsForLine(me5Units);
+              syncParentSummary(r);
+              saveRecords();
+              renderInput(container);
+              return;
+            } else {
+              r.lineEquipment = '';
+              replaceUnitsForLine([]);
+              syncParentSummary(r);
+              saveRecords();
+              renderInput(container);
+              return;
+            }
           } else {
             const trimmedLine = String(newVal || '').trim();
             const upperLine = trimmedLine.toUpperCase();
@@ -5365,7 +5560,7 @@
       closeUnitRowPopover();
       state.isDirty = true;
       r.units.forEach(unitItem => {
-        simulateUnitOptimumValues(unitItem, r.lineEquipment);
+        simulateUnitOptimumValues(unitItem, r.lineEquipment, r);
       });
       syncParentSummary(r);
       saveRecords();
@@ -5556,6 +5751,8 @@
               if (!isMe3Table) {
                 unitItem.paramCurrent = '';
                 unitItem.paramSpeed = '';
+                unitItem.paramTemp = '';
+                unitItem.pulleyTemps = {};
                 UNIT_LIST_COLUMNS.forEach(col => {
                   unitItem[col.key] = '';
                   unitItem[col.chkKey] = '';
@@ -6511,11 +6708,72 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
           if (!unitItem.cat2) unitItem.cat2 = {};
           unitItem.cat2[catKey] = cb.checked;
         });
+        if (isMe5Sop(r) && catKey === 'mech') {
+          const prevU0 = r.units[0];
+          const prevCat = {};
+          r.units.forEach(uu => {
+            if (uu && uu.cat2 && typeof uu.cat2 === 'object') {
+              Object.keys(CATS2).forEach(k => { if (uu.cat2[k]) prevCat[k] = true; });
+            }
+          });
+          const curLn = String(r.lineEquipment || '').trim().toUpperCase().replace(/^NN0+(\d+)$/, 'NN$1');
+          if (cb.checked) {
+            if (curLn && /^NN\d+$/.test(curLn) && EQUIP_DB[curLn]) {
+              r.lineEquipment = curLn;
+              const nextUnits = getMe5ChecksheetUnitsForLine(curLn);
+              nextUnits.forEach(nu => { nu.cat2 = { ...prevCat }; });
+              r.units = nextUnits;
+            } else {
+              r.lineEquipment = '';
+              const blankU = blankUnit();
+              blankU.cat2 = { ...prevCat };
+              r.units = [blankU];
+            }
+            state.activeUnitIdx = 0;
+          } else if (curLn && EQUIP_DB[curLn]) {
+            const fullUnits = getAllUnitsForLine(curLn);
+            const targetList = fullUnits.length ? fullUnits : [blankUnit()];
+            targetList.forEach(nu => { nu.cat2 = { ...prevCat }; });
+            if (prevU0 && prevU0.beforeImage) {
+              targetList[0].beforeImage = prevU0.beforeImage;
+              targetList[0].beforeImageDate = prevU0.beforeImageDate || '';
+              targetList[0].beforeImageTime = prevU0.beforeImageTime || '';
+            }
+            r.units = targetList;
+            state.activeUnitIdx = 0;
+          }
+          syncParentSummary(r);
+          saveRecords();
+          renderInput(container);
+          return;
+        }
         syncParentSummary(r);
         saveRecords();
         const resSec = container.querySelector('#sec-result');
         if (resSec) resSec.innerHTML = buildPatrolResultSummaryHtml(r);
         updateInputHighlights(container, r, u);
+      });
+    });
+
+    // BHS-ME5 Checksheet Motor Temp. & Pulley Temperature Reading (°C) inputs
+    container.querySelector('[data-me5-motor-temp]')?.addEventListener('input', e => {
+      const cleaned = sanitizeMeasuredDecimal(e.target.value, 2, 1);
+      if (e.target.value !== cleaned) e.target.value = cleaned;
+      state.isDirty = true;
+      u.paramTemp = cleaned;
+      syncParentSummary(r);
+      saveRecords();
+    });
+    container.querySelectorAll('[data-me5-pulley]').forEach(pInp => {
+      pInp.addEventListener('input', () => {
+        const pCol = pInp.getAttribute('data-me5-pulley');
+        const cleaned = sanitizeMeasuredDecimal(pInp.value, 2, 1);
+        if (pInp.value !== cleaned) pInp.value = cleaned;
+        state.isDirty = true;
+        if (!u.pulleyTemps || typeof u.pulleyTemps !== 'object') u.pulleyTemps = {};
+        if (cleaned) u.pulleyTemps[pCol] = cleaned;
+        else delete u.pulleyTemps[pCol];
+        saveRecords();
       });
     });
 
@@ -6823,6 +7081,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
             }
           });
           UNIT_MEASURED_COLUMNS.forEach(mc => {
+            if (mc.key === 'paramCurrent' && isMe5AmpExemptUnit(unit, r)) return;
             if (!isValidMeasuredDecimal(unit[mc.key], mc.minIntDigits, mc.maxIntDigits, mc.decDigits)) {
               errs.push(`[${tag}] Enter ${mc.label} in format ${mc.placeholder} (${mc.formatHint})`);
             }
@@ -6906,6 +7165,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
       r.updatedAt = Date.now();
       syncPlannedWorkCompletion(r);
       if (isChecklistSop(r)) state.checklistId = r.createdAt;
+      if (isChecksheetSop(r)) state.checksheetId = r.createdAt;
       state.showErrors = false;
       state.isDirty = false;
       state.cleanActiveRecord = JSON.parse(JSON.stringify(r));
@@ -10157,6 +10417,343 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
     });
   }
 
+  // ==================== CHECKSHEET TAB (BHS-ME5 TUNNEL HIGH SPEED CONVEYOR) ====================
+  function renderChecksheet(container) {
+    const checksheetRecs = state.records
+      .filter(rec => isChecksheetSop(rec))
+      .sort((a, b) => Number(b.createdAt) - Number(a.createdAt));
+
+    if (checksheetRecs.length === 0) {
+      const todaysMe5Plans = getTodaysPlannedWorks(new Date()).filter(pw => {
+        const s = String(pw.sopBadge || '').trim().toUpperCase().replace(/\s*-\s*/g, '-');
+        const item = String(pw.itemName || '').trim().toUpperCase();
+        return s === 'BHS-ME5' && /^NN\d+$/.test(item.replace(/^NN0+(\d+)$/, 'NN$1'));
+      });
+      container.innerHTML = `
+        <div class="chk-shell">
+          <div class="chk-toolbar">
+            <div>
+              <div style="font-weight:800;font-size:.92rem;color:#0c4a6e">Tunnel High Speed Conveyor Inspection Checksheet</div>
+              <div style="font-size:.74rem;color:#0369a1">Displays submitted &amp; active records for <b>BHS-ME5</b> (Category: <b>Mechanical</b> • Line: <b>NN</b>)</div>
+            </div>
+            ${todaysMe5Plans.length > 0 ? `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <select class="recpick planned-pick has-items" id="cks-start-plan-pick">
+                <option value="">Start from Today's Planned Work (${todaysMe5Plans.length})...</option>
+                ${todaysMe5Plans.map(pw => `<option value="${esc(pw.key)}">${esc(pw.sopBadge)} | ${esc(pw.itemName)} (${esc(pw.timeTag)})</option>`).join('')}
+              </select>
+            </div>` : ''}
+          </div>
+          <div class="empty-state">
+            No <b>BHS-ME5 (Category: Mechanical — NN Line)</b> Checksheet records found yet.<br/>
+            Go to <b>Memo Details</b>, select <b>SOP No.: BHS-ME5</b>, tick <b>Category: Mechanical</b>, and choose an <b>NN</b> line to generate its checksheet.
+          </div>
+        </div>`;
+
+      container.querySelector('#cks-start-plan-pick')?.addEventListener('change', (e) => {
+        const key = String(e.target.value || '');
+        const pw = todaysMe5Plans.find(x => x.key === key);
+        if (!pw) return;
+        const nr = createMemoFromPlannedWork(pw);
+        state.records.unshift(nr);
+        state.activeId = nr.createdAt;
+        state.checksheetId = nr.createdAt;
+        state.activeUnitIdx = 0;
+        state.isDirty = true;
+        saveRecords();
+        state.tab = 'input';
+        render();
+      });
+      return;
+    }
+
+    let rec = checksheetRecs.find(x => String(x.createdAt) === String(state.checksheetId))
+      || checksheetRecs.find(x => String(x.createdAt) === String(state.activeId))
+      || checksheetRecs[0];
+    state.checksheetId = rec.createdAt;
+    normalizeRecord(rec);
+
+    const recOptionsHtml = checksheetRecs.map(x => {
+      const tag = x.isDraft ? '[Draft] ' : (x.syncPending ? '[Pending Sync] ' : '');
+      const lineLbl = x.lineEquipment ? ` — ${x.lineEquipment}` : '';
+      return `<option value="${x.createdAt}" ${String(x.createdAt) === String(rec.createdAt) ? 'selected' : ''}>${esc(tag + 'BHS/PPM ' + (x.reportNo || 'N/A') + ' (' + (x.sopNo || 'BHS-ME5') + ')' + lineLbl)}</option>`;
+    }).join('');
+
+    const rawLine = String(rec.lineEquipment || 'NN1').trim().toUpperCase().replace(/^NN0+(\d+)$/, 'NN$1');
+    const lineNum = rawLine.replace(/^NN/i, '') || '1';
+    const forHeaderLabel = `FOR NN-${lineNum}`;
+    const col0HeaderLabel = `NN ${lineNum}`;
+
+    const shiftDisplay = (() => {
+      const g = String(rec.issuedGroup || '').trim();
+      if (/^shift\s+/i.test(g)) return g.replace(/^shift\s+/i, '');
+      return g || '—';
+    })();
+
+    const unitByNo = {};
+    (rec.units || []).forEach(u => {
+      const k = String(u.equipNo || '').trim().toUpperCase();
+      if (k) unitByNo[k] = u;
+    });
+
+    const rowsHtml = ME5_NN_EQUIP_NOS.map(no => {
+      const noUp = no.toUpperCase();
+      const uItem = unitByNo[noUp] || null;
+      const ampShaded = ME5_NO_AMP_ROWS.has(noUp);
+      const activePulleySet = new Set(ME5_ROW_ACTIVE_PULLEYS[noUp] || ME5_ROW_ACTIVE_PULLEYS[no] || []);
+      const spec = getUnitTechSpec(rawLine, no);
+      const curEval = (!ampShaded && uItem) ? evaluateMeasuredCondition('paramCurrent', uItem.paramCurrent, spec) : { status: '', rangeTxt: '' };
+      const spdEval = uItem ? evaluateMeasuredCondition('paramSpeed', uItem.paramSpeed, spec) : { status: '', rangeTxt: '' };
+
+      const chainVal = uItem ? (uItem.chkChainTb || uItem.taskPerformed || '') : '';
+      const chainHtml = (chainVal === 'Done' || chainVal === 'OK')
+        ? `<span class="chk-mark-ok">✓</span>`
+        : ((chainVal === 'Not Done' || chainVal === 'NG') ? `<span class="chk-mark-ng">X</span>` : '');
+
+      const motorTempTxt = uItem && checkReq(uItem.paramTemp) ? uItem.paramTemp : '';
+      const pTemps = (uItem && uItem.pulleyTemps && typeof uItem.pulleyTemps === 'object') ? uItem.pulleyTemps : {};
+
+      const pulleyCellsHtml = ME5_PULLEY_COLS.map(pCol => {
+        if (!activePulleySet.has(pCol)) return `<td class="cks-shaded"></td>`;
+        const val = pTemps[pCol] !== undefined ? String(pTemps[pCol]) : '';
+        return `<td class="mono-font">${esc(val)}</td>`;
+      }).join('');
+
+      const isNgRow = Boolean(uItem && (
+        uItem.condition === 'NG' ||
+        curEval.status === 'NG' ||
+        spdEval.status === 'NG' ||
+        uItem.chkDriveUnit === 'NG' ||
+        uItem.chkChainTb === 'Not Done' ||
+        uItem.chkBeltConv === 'NG' ||
+        uItem.chkPulleyRoller === 'NG' ||
+        uItem.chkTunnelSpiral === 'NG'
+      ));
+
+      return `<tr class="${isNgRow ? 'chk-row-ng' : ''}">
+        <td class="cks-no-cell mono-font">${esc(no)}</td>
+        ${ampShaded
+          ? `<td class="cks-shaded"></td>`
+          : `<td class="mono-font b ${curEval.status === 'NG' ? 'chk-spd-warn' : ''}" title="${esc(curEval.rangeTxt || '')}">${esc(uItem ? (uItem.paramCurrent || '') : '')}</td>`}
+        <td class="mono-font b ${spdEval.status === 'NG' ? 'chk-spd-warn' : ''}" title="${esc(spdEval.rangeTxt || '')}">${esc(uItem ? (uItem.paramSpeed || '') : '')}</td>
+        <td class="mono-font">${esc(motorTempTxt)}</td>
+        <td>${chainHtml}</td>
+        ${pulleyCellsHtml}
+      </tr>`;
+    }).join('');
+
+    const partsRowsHtml = ME5_PARTS_TABLE.map(pr => {
+      const paddedLetters = Array.from({ length: 6 }, (_, i) => pr.letters[i] || '');
+      return `<tr>
+        ${paddedLetters.map(l => `<td class="b">${esc(l)}</td>`).join('')}
+        <td class="mono-font">${esc(pr.part1)}</td>
+        <td class="mono-font">${esc(pr.part2)}</td>
+        <td class="mono-font">${esc(pr.dimA)}</td>
+        <td class="mono-font">${esc(pr.dimB)}</td>
+        <td class="b">${esc(pr.shaft)}</td>
+      </tr>`;
+    }).join('');
+
+    container.innerHTML = `
+      <div class="doc-toolbar">
+        <div class="rec-select">
+          <div class="rec-pick-line">
+            <span class="b" style="white-space:nowrap">Checksheet Record:</span>
+            <select class="recpick" id="cks-recpick">${recOptionsHtml}</select>
+          </div>
+          <div class="toolbar-status-box">
+            <span style="font-weight:700;color:#475569">Status:</span>
+            ${renderStatusChipHtml(rec, true)}
+            ${rec.isDraft ? `<span class="status-chip chip-open" style="border:1px dashed #94a3b8">Draft</span>` : ''}
+            ${!rec.isDraft && rec.syncPending ? `<span class="chip-sync">Pending Cloud Sync</span>` : ''}
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-ghost" id="cks-edit-btn">← Edit this record</button>
+          <button type="button" class="btn btn-ghost" id="cks-jpeg-btn">Save as JPEG</button>
+          <button type="button" class="btn btn-primary" id="cks-print-btn">Print / Save as PDF</button>
+        </div>
+      </div>
+      <div class="chk-scroll" id="ppm-cks-scroll">
+        <div class="chk-scale-wrap" id="ppm-cks-scale-wrap">
+          <div class="chk-sheet" id="ppm-checksheet-sheet">
+            <div class="cks-top-bar">
+              <div class="cks-for-line">${esc(forHeaderLabel)}</div>
+              <div class="cks-main-title">TUNNEL HIGH SPEED CONVEYOR INSPECTION CHECKSHEET</div>
+              <div class="cks-meta-right">
+                <div class="cks-meta-field" style="grid-row:span 2;align-self:center"><span>Shift :</span><span>${esc(shiftDisplay)}</span></div>
+                <div class="cks-meta-field"><span>DATE:</span><span class="mono-font">${esc(displayFullDate(rec))}</span></div>
+                <div class="cks-meta-field"><span>GROUP :</span><span>${esc(rec.issuedGroup || '—')}</span></div>
+              </div>
+            </div>
+
+            <table class="cks-table">
+              <colgroup>
+                <col style="width:3.6%"/>
+                <col style="width:4.2%"/>
+                <col style="width:4.4%"/>
+                <col style="width:4.2%"/>
+                <col style="width:4.2%"/>
+                ${ME5_PULLEY_COLS.map(() => `<col style="width:${(79.4 / ME5_PULLEY_COLS.length).toFixed(3)}%"/>`).join('')}
+              </colgroup>
+              <thead>
+                <tr>
+                  <th rowspan="2" class="cks-th-grp" style="font-size:10px">${esc(col0HeaderLabel)}</th>
+                  <th class="cks-th-grp">Current</th>
+                  <th class="cks-th-grp">Speed</th>
+                  <th class="cks-th-grp">Motor</th>
+                  <th class="cks-th-grp">Chain/</th>
+                  <th colspan="${ME5_PULLEY_COLS.length}" class="cks-th-grp">PULLEY TEMPERATURE READING ( °C )</th>
+                </tr>
+                <tr>
+                  <th>Amp.</th>
+                  <th>m/min</th>
+                  <th>Temp.</th>
+                  <th>Belt</th>
+                  ${ME5_PULLEY_COLS.map(p => `<th>${esc(p)}</th>`).join('')}
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml}
+              </tbody>
+            </table>
+
+            <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap">
+              <table class="cks-parts-tbl">
+                <colgroup>
+                  <col style="width:5%"/><col style="width:5%"/><col style="width:5%"/><col style="width:5%"/><col style="width:6%"/><col style="width:6%"/>
+                  <col style="width:21%"/><col style="width:21%"/><col style="width:8.5%"/><col style="width:8.5%"/><col style="width:9%"/>
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th colspan="6">No.</th>
+                    <th colspan="2">Parts No.</th>
+                    <th>A</th>
+                    <th>B</th>
+                    <th>Shaft Type</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${partsRowsHtml}
+                </tbody>
+              </table>
+
+              <table class="chk-meta-tbl" style="width:360px;max-width:100%">
+                <tr>
+                  <td class="cm-lbl" style="width:34%">REPORT / SOP :</td>
+                  <td class="cm-val mono-font">${esc(rec.sopNo || 'BHS-ME5')} • BHS/PPM ${esc(rec.reportNo || '—')}</td>
+                </tr>
+                <tr>
+                  <td class="cm-lbl">DONE BY :</td>
+                  <td class="cm-val">${esc(rec.doneByName || rec.issuedBy || '—')}</td>
+                </tr>
+                <tr>
+                  <td class="cm-lbl">CHECKED BY :</td>
+                  <td class="cm-val">${esc(rec.checkByName || '—')}</td>
+                </tr>
+                <tr>
+                  <td class="cm-lbl">CONFIRMED BY :</td>
+                  <td class="cm-val">${esc(rec.confirmedByName || '—')}</td>
+                </tr>
+              </table>
+            </div>
+
+            <div class="chk-doc-foot">
+              <span>Controlled Copy - This document must not be copied or disseminated in any way. Internal Use Only</span>
+              <span class="mono-font">${esc(rec.sopNo || 'BHS-ME5')} • ${esc(rawLine)} • ${ME5_NN_EQUIP_NOS.length} Tunnel Conveyor Unit(s)</span>
+            </div>
+          </div>
+        </div>
+      </div>`;
+
+    const scaleChecksheetView = () => {
+      const scrollEl = container.querySelector('#ppm-cks-scroll');
+      const wrapEl = container.querySelector('#ppm-cks-scale-wrap');
+      const sheetEl = container.querySelector('#ppm-checksheet-sheet');
+      if (!scrollEl || !wrapEl || !sheetEl) return;
+      const baseW = 1180;
+      const availW = scrollEl.clientWidth - 16;
+      if (availW > 0 && availW < baseW) {
+        const scale = Math.max(0.22, availW / baseW);
+        sheetEl.style.transformOrigin = 'top left';
+        sheetEl.style.transform = `scale(${scale})`;
+        wrapEl.style.width = `${Math.round(baseW * scale)}px`;
+        wrapEl.style.height = `${Math.ceil(sheetEl.offsetHeight * scale)}px`;
+      } else {
+        sheetEl.style.transform = '';
+        sheetEl.style.transformOrigin = '';
+        wrapEl.style.width = '';
+        wrapEl.style.height = '';
+      }
+    };
+    window._ppmScaleChecksheetView = scaleChecksheetView;
+    requestAnimationFrame(scaleChecksheetView);
+
+    container.querySelector('#cks-recpick')?.addEventListener('change', (e) => {
+      state.checksheetId = String(e.target.value);
+      renderChecksheet(container);
+    });
+
+    container.querySelector('#cks-edit-btn')?.addEventListener('click', () => {
+      state.activeId = rec.createdAt;
+      state.activeUnitIdx = 0;
+      state.tab = 'input';
+      render();
+    });
+
+    container.querySelector('#cks-print-btn')?.addEventListener('click', () => {
+      let lsStyle = document.getElementById('ppm-landscape-print-style');
+      if (!lsStyle) {
+        lsStyle = document.createElement('style');
+        lsStyle.id = 'ppm-landscape-print-style';
+        lsStyle.textContent = '@media print { @page { size: A4 landscape !important; margin: 6mm 7mm !important; } }';
+        document.head.appendChild(lsStyle);
+      }
+      const cleanup = () => {
+        lsStyle?.remove();
+        window.removeEventListener('afterprint', cleanup);
+      };
+      window.addEventListener('afterprint', cleanup);
+      window.print();
+      setTimeout(cleanup, 2500);
+    });
+
+    container.querySelector('#cks-jpeg-btn')?.addEventListener('click', async () => {
+      if (typeof window.html2canvas === 'undefined') {
+        showModal("Notice", "Export library is still loading. Please try again in a moment.");
+        return;
+      }
+      const sheetEl = container.querySelector('#ppm-checksheet-sheet');
+      const btn = container.querySelector('#cks-jpeg-btn');
+      if (!sheetEl || !btn) return;
+      const origTxt = btn.textContent;
+      btn.textContent = 'Exporting...';
+      btn.disabled = true;
+      const prevTransform = sheetEl.style.transform;
+      const prevOrigin = sheetEl.style.transformOrigin;
+      sheetEl.style.transform = 'none';
+      sheetEl.style.transformOrigin = '';
+      try {
+        const canvas = await window.html2canvas(sheetEl, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: '#ffffff',
+          windowWidth: 1240
+        });
+        const link = document.createElement('a');
+        link.download = `Checksheet_${rawLine}_${(rec.reportNo || 'Draft').replace(/[^a-zA-Z0-9_-]/g, '_')}.jpg`;
+        link.href = canvas.toDataURL('image/jpeg', 0.95);
+        link.click();
+      } catch (err) {
+        showModal("Export Error", "Unable to export Checksheet image.", { errorMode: true });
+      } finally {
+        sheetEl.style.transform = prevTransform;
+        sheetEl.style.transformOrigin = prevOrigin;
+        btn.textContent = origTxt;
+        btn.disabled = false;
+      }
+    });
+  }
+
   // ==================== ADMIN "TIME OF RECORD" TAB (PASSWORD: KLIA123!) ====================
   function getRecordTimePhotoInfo(rec) {
     normalizeRecord(rec);
@@ -10307,7 +10904,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
   function render() {
     closePlanPopover();
     ROOT.innerHTML = `
-      <div class="wrap ${(state.tab === 'planning' || state.tab === 'checklist') ? 'wrap-planning' : ''}">
+      <div class="wrap ${(state.tab === 'planning' || state.tab === 'checklist' || state.tab === 'checksheet') ? 'wrap-planning' : ''}">
         <div class="topbar">
           <div class="brand">
             <div class="k">KLIA - Baggage Handling System T1</div>
@@ -10321,6 +10918,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
               <button type="button" class="tab-btn ${state.tab === 'input' ? 'active' : ''}" data-tab="input">Memo Details</button>
               <button type="button" class="tab-btn ${state.tab === 'document' ? 'active' : ''}" data-tab="document">Memo View</button>
               <button type="button" class="tab-btn ${state.tab === 'checklist' ? 'active' : ''}" data-tab="checklist">Checklist</button>
+              <button type="button" class="tab-btn ${state.tab === 'checksheet' ? 'active' : ''}" data-tab="checksheet">Checksheet</button>
               ${state.planningUnlocked ? `<button type="button" class="tab-btn tab-btn-planning ${state.tab === 'timerecord' ? 'active' : ''}" data-tab="timerecord" title="View watermarked Date & Time of Record photos"><span class="plan-live-dot"></span>Time of Record</button>` : ''}
             </div>
           </div>
@@ -10389,6 +10987,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
     if (state.tab === 'dashboard') renderDashboard(content);
     else if (state.tab === 'planning' && state.planningUnlocked) renderPlanningRoot(content);
     else if (state.tab === 'checklist') renderChecklist(content);
+    else if (state.tab === 'checksheet') renderChecksheet(content);
     else if (state.tab === 'timerecord' && state.planningUnlocked) renderTimeOfRecordTab(content);
     else if (state.tab === 'input') renderInput(content);
     else renderDocument(content);
@@ -10445,6 +11044,9 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
       }
       if (state.tab === 'checklist' && typeof window._ppmScaleChecklistView === 'function') {
         window._ppmScaleChecklistView();
+      }
+      if (state.tab === 'checksheet' && typeof window._ppmScaleChecksheetView === 'function') {
+        window._ppmScaleChecksheetView();
       }
       const nowMobileChart = window.innerWidth <= 640;
       if (state.tab === 'dashboard' && nowMobileChart !== lastMobileChart) {
