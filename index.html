@@ -1155,40 +1155,12 @@
     return Number(fallbackVal).toFixed(1);
   }
 
-  const ME5_NN_EQUIP_NOS = [
-    '35','34','33','32','31H','29','28','27','26','25','24',
-    '23','22','21H','20','19','18','17','16','15','14','13'
-  ];
-  const ME5_NO_AMP_ROWS = new Set(['35', '14', '13']);
-  const ME5_PULLEY_COLS = [
-    'A','A1','B','C','D','E','F','G','H','I','J','K','L','M','N',
-    'O','P','Q','R','S','T','U','V','W','X','Y','Z','Z1','a'
-  ];
-  const ME5_ROW_ACTIVE_PULLEYS = {
-    '35':  ['A','A1','L','M','O','a'],
-    '34':  ['A','A1','B','C','D','L','M','N','O','P','Q','R','S','X','Y','Z','Z1','a'],
-    '33':  ['A','A1','B','C','E','F','G','Q','R','S','Y','Z','Z1','a'],
-    '32':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
-    '31H': ['A','A1','B','C','D','L','M','N','O','P','Q','R','S','X','Y','Z','Z1','a'],
-    '29':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
-    '28':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
-    '27':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
-    '26':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
-    '25':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
-    '24':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
-    '23':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
-    '22':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
-    '21H': ['A','A1','B','C','D','L','M','N','O','P','Q','R','S','X','Y','Z','Z1','a'],
-    '20':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
-    '19':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
-    '18':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
-    '17':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
-    '16':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
-    '15':  ['A','A1','E','F','G','Q','R','S','Y','Z','Z1','a'],
-    '14':  ['A','A1','L','M','O','a'],
-    '13':  ['A','A1','L','M','O','a']
-  };
-  const ME5_PARTS_TABLE = [
+  // ==================== MULTI-LINE TUNNEL HIGH SPEED CONVEYOR CHECKSHEET REGISTRY (NN1-NN8 & ON1-ON2) ====================
+  const _CKS_COLS_29 = ['A','A1','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','Z1','a'];
+  const _CKS_COLS_23 = ['A','A1','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R1','R','S','T1','T'];
+  const _CKS_COLS_20 = ['A','A1','B','C','C1','D','E','F','G','H','I','J','K','L','M','N','O','P','Q1','Q'];
+
+  const _CKS_PARTS_NN1_2 = [
     { letters: ['A','L','O','a'],         part1: '2957-624-01', part2: '',            dimA: '900',  dimB: '760', shaft: 'B' },
     { letters: ['I','K','S','T','V'],     part1: '2957-630-02', part2: '',            dimA: '1032', dimB: '950', shaft: 'A' },
     { letters: ['F','H','J','R','U','W'], part1: '2957-630-01', part2: '2957-626-01', dimA: '1026', dimB: '950', shaft: 'A' },
@@ -1199,6 +1171,424 @@
     { letters: ['E','Q','A1','Z1'],       part1: '2957-611-01', part2: '',            dimA: '1000', dimB: '950', shaft: 'C' },
     { letters: ['G'],                     part1: '2957-692-01', part2: '',            dimA: '1000', dimB: '950', shaft: 'A' }
   ];
+
+  const _CKS_PARTS_NN3_6 = [
+    { letters: ['A','E','G','T'],         part1: '2957-624-01', part2: '',            dimA: '900',  dimB: '760', shaft: 'B' },
+    { letters: ['H','K','M','Q'],         part1: '2957-630-02', part2: '',            dimA: '1032', dimB: '950', shaft: 'A' },
+    { letters: ['C','I','L','N','P'],     part1: '2957-630-01', part2: '2957-626-01', dimA: '1026', dimB: '950', shaft: 'A' },
+    { letters: ['F'],                     part1: '2957-692-02', part2: '',            dimA: '1270', dimB: '950', shaft: 'D' },
+    { letters: ['R'],                     part1: '2957-662-01', part2: '',            dimA: '1026', dimB: '950', shaft: 'A' },
+    { letters: ['B'],                     part1: '2957-631-01', part2: '',            dimA: '1000', dimB: '950', shaft: 'C' },
+    { letters: ['J','O','A1','T1'],       part1: '2957-611-01', part2: '',            dimA: '1000', dimB: '950', shaft: 'C' },
+    { letters: ['D'],                     part1: '2957-692-01', part2: '',            dimA: '1000', dimB: '950', shaft: 'A' },
+    { letters: ['S','R1'],                part1: '2957-615-01', part2: '2957-616-01', dimA: '1000', dimB: '950', shaft: 'C' }
+  ];
+
+  const _CKS_PARTS_NN4 = [
+    { letters: ['A','E','G','T'],         part1: '2957-624-01', part2: '',            dimA: '900',  dimB: '760', shaft: 'B' },
+    { letters: ['H','K','M','Q'],         part1: '2957-630-02', part2: '',            dimA: '1032', dimB: '950', shaft: 'A' },
+    { letters: ['C','I','L','N','P'],     part1: '2957-630-01', part2: '2957-626-01', dimA: '1026', dimB: '950', shaft: 'A' },
+    { letters: ['F'],                     part1: '2957-692-02', part2: '',            dimA: '1270', dimB: '950', shaft: 'D' },
+    { letters: ['R'],                     part1: '2957-662-01', part2: '',            dimA: '1026', dimB: '950', shaft: 'A' },
+    { letters: ['B'],                     part1: '2957-631-01', part2: '',            dimA: '1000', dimB: '950', shaft: 'C' },
+    { letters: ['J','O','A1','T1'],       part1: '2957-611-01', part2: '',            dimA: '1000', dimB: '950', shaft: 'C' },
+    { letters: ['D'],                     part1: '2957-692-01', part2: '',            dimA: '1000', dimB: '950', shaft: 'A' },
+    { letters: ['R1','S'],                part1: '2957-615-01', part2: '2957-616-01', dimA: '1000', dimB: '950', shaft: 'C' }
+  ];
+
+  const _CKS_PARTS_NN5 = [
+    { letters: ['A','E','G','T'],         part1: '2957-624-01', part2: '',            dimA: '900',  dimB: '760', shaft: 'B' },
+    { letters: ['H','K','M','Q'],         part1: '2957-630-02', part2: '',            dimA: '1032', dimB: '950', shaft: 'A' },
+    { letters: ['C','I','L','N','P'],     part1: '2957-630-01', part2: '2957-626-01', dimA: '1026', dimB: '950', shaft: 'A' },
+    { letters: ['F'],                     part1: '2957-692-02', part2: '',            dimA: '1270', dimB: '950', shaft: 'D' },
+    { letters: ['R'],                     part1: '2957-662-01', part2: '',            dimA: '1026', dimB: '950', shaft: 'A' },
+    { letters: ['D'],                     part1: '2957-692-01', part2: '',            dimA: '1000', dimB: '950', shaft: 'A' },
+    { letters: ['S','R1'],                part1: '2957-615-01', part2: '',            dimA: '1000', dimB: '950', shaft: 'C' }
+  ];
+
+  const _CKS_PARTS_NN7_8 = [
+    { letters: ['A','K','M','Q'],         part1: '2957-624-01', part2: '',            dimA: '900',  dimB: '760', shaft: 'B' },
+    { letters: ['D','H','J'],             part1: '2957-630-02', part2: '',            dimA: '1032', dimB: '950', shaft: 'A' },
+    { letters: ['E','G','I','P'],         part1: '2957-630-01', part2: '2957-626-01', dimA: '1026', dimB: '950', shaft: 'A' },
+    { letters: ['L'],                     part1: '2957-692-02', part2: '',            dimA: '1270', dimB: '950', shaft: 'D' },
+    { letters: ['C'],                     part1: '2957-662-01', part2: '',            dimA: '1026', dimB: '950', shaft: 'A' },
+    { letters: ['O'],                     part1: '2957-631-01', part2: '',            dimA: '1000', dimB: '950', shaft: 'C' },
+    { letters: ['F','A1','Q1'],           part1: '2957-611-01', part2: '',            dimA: '1000', dimB: '950', shaft: 'C' },
+    { letters: ['N'],                     part1: '2957-692-01', part2: '',            dimA: '1000', dimB: '950', shaft: 'A' },
+    { letters: ['B','C1'],                part1: '2957-615-01', part2: '2957-616-01', dimA: '1000', dimB: '950', shaft: 'C' }
+  ];
+
+  const _CKS_PARTS_ON1 = [
+    { letters: ['A','L','O','a'],         part1: '2957-624-11', part2: '',            dimA: '900',  dimB: '960',  shaft: 'B' },
+    { letters: ['A','O','R','a'],         part1: '2957-624-11', part2: '',            dimA: '1100', dimB: '960',  shaft: 'B' },
+    { letters: ['E','L','N','T','V'],     part1: '2957-630-12', part2: '',            dimA: '1232', dimB: '1150', shaft: 'A' },
+    { letters: ['F','J','K','M','U','W'], part1: '2957-630-11', part2: '2957-626-11', dimA: '1226', dimB: '1150', shaft: 'A' },
+    { letters: ['P'],                     part1: '2957-692-12', part2: '',            dimA: '1450', dimB: '1150', shaft: 'D' },
+    { letters: ['Q','S'],                 part1: '2957-662-11', part2: '',            dimA: '1226', dimB: '1150', shaft: 'A' },
+    { letters: ['B','D','X','Z','I'],     part1: '2957-631-11', part2: '',            dimA: '1200', dimB: '1150', shaft: 'C' },
+    { letters: ['C','Y'],                 part1: '2957-654-11', part2: '',            dimA: '1226', dimB: '1150', shaft: 'A' }
+  ];
+
+  const _CKS_PARTS_ON2 = [
+    { letters: ['A','L','O','a'],         part1: '2957-624-11', part2: '',            dimA: '900',  dimB: '960',  shaft: 'B' },
+    { letters: ['I','K','Q','S','W'],     part1: '2957-630-12', part2: '',            dimA: '1232', dimB: '1150', shaft: 'A' },
+    { letters: ['F','H','J','R','T','V'], part1: '2957-630-11', part2: '2957-626-11', dimA: '1226', dimB: '1150', shaft: 'A' },
+    { letters: ['M'],                     part1: '2957-692-12', part2: '',            dimA: '1470', dimB: '1150', shaft: 'D' },
+    { letters: ['N','P'],                 part1: '2957-662-11', part2: '',            dimA: '1226', dimB: '1150', shaft: 'A' },
+    { letters: ['B','D','X','Z'],         part1: '2957-631-11', part2: '',            dimA: '1200', dimB: '1150', shaft: 'C' },
+    { letters: ['C','Y'],                 part1: '2957-654-11', part2: '',            dimA: '1226', dimB: '1150', shaft: 'A' },
+    { letters: ['E','U','A1','Z1'],       part1: '2957-611-11', part2: '',            dimA: '1200', dimB: '1150', shaft: 'C' },
+    { letters: ['G'],                     part1: '2957-692-11', part2: '',            dimA: '1200', dimB: '1150', shaft: 'A' }
+  ];
+
+  const ME5_CHECKSHEET_CONFIGS = {
+    NN1: {
+      lineKey: 'NN1', forLabel: 'FOR NN-1', col0Label: 'NN 1',
+      equipNos: ['35','34','33','32','31H','29','28','27','26','25','24','23','22','21H','20','19','18','17','16','15','14','13'],
+      noAmpRows: new Set(['35','14','13']),
+      pulleyCols: _CKS_COLS_29,
+      rowActivePulleys: {
+        '35':  ['A','A1','L','M','O','a'],
+        '34':  ['A','A1','B','C','D','L','M','N','O','P','Q','R','S','X','Y','Z','Z1','a'],
+        '33':  ['A','A1','B','C','E','F','G','Q','R','S','Y','Z','Z1','a'],
+        '32':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+        '31H': ['A','A1','B','C','D','L','M','N','O','P','Q','R','S','X','Y','Z','Z1','a'],
+        '29':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+        '28':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+        '27':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+        '26':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+        '25':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+        '24':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+        '23':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+        '22':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+        '21H': ['A','A1','B','C','D','L','M','N','O','P','Q','R','S','X','Y','Z','Z1','a'],
+        '20':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+        '19':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+        '18':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+        '17':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+        '16':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+        '15':  ['A','A1','E','F','G','Q','R','S','Y','Z','Z1','a'],
+        '14':  ['A','A1','L','M','O','a'],
+        '13':  ['A','A1','L','M','O','a']
+      },
+      partsTable: _CKS_PARTS_NN1_2
+    },
+    NN2: {
+      lineKey: 'NN2', forLabel: 'FOR NN-2', col0Label: 'NN 2',
+      equipNos: ['38','37','36','35','34','33H','31','30','29','28','27','26','25','24','23H','22','21','20','19','18','17','16','15'],
+      noAmpRows: new Set(['38','37','16','15']),
+      pulleyCols: _CKS_COLS_29,
+      rowActivePulleys: {
+        '38':  ['A','A1','L','M','O','a'],
+        '37':  ['A','A1','L','M','O','a'],
+        '36':  ['A','A1','B','C','D','L','M','N','O','P','Q','R','S','X','Y','Z','Z1','a'],
+        '35':  ['A','A1','B','C','E','F','G','Q','R','S','Y','Z','Z1','a'],
+        '34':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+        '33H': ['A','A1','B','C','D','L','M','N','O','P','Q','R','S','X','Y','Z','Z1','a'],
+        '31':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+        '30':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+        '29':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+        '28':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+        '27':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+        '26':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+        '25':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+        '24':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+        '23H': ['A','A1','B','C','D','L','M','N','O','P','Q','R','S','X','Y','Z','Z1','a'],
+        '22':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+        '21':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+        '20':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+        '19':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+        '18':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','T','U','V','W','X','Y','Z','Z1','a'],
+        '17':  ['A','A1','B','C','E','F','G','Q','R','S','Y','Z','Z1','a'],
+        '16':  ['A','A1','L','M','O','a'],
+        '15':  ['A','A1','L','M','O','a']
+      },
+      partsTable: _CKS_PARTS_NN1_2
+    },
+    NN3: {
+      lineKey: 'NN3', forLabel: 'FOR NN-3', col0Label: 'NN 3',
+      equipNos: ['36','35','34','33','32','31H','29','28','27','26','25','24','23','22','21H','20','19','18','17','16','15','14'],
+      noAmpRows: new Set(['36','35','15','14']),
+      pulleyCols: _CKS_COLS_23,
+      rowActivePulleys: {
+        '36':  ['A','A1','E','F','G','T'],
+        '35':  ['A','A1','E','F','G','T'],
+        '34':  ['A','A1','E','F','G','O','P','Q','R1','R','S','T1','T'],
+        '33':  ['A','A1','B','C','D','O','P','Q','R1','R','S','T1','T'],
+        '32':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '31H': ['A','A1','E','F','G','O','P','Q','R1','R','S','T1','T'],
+        '29':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '28':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '27':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '26':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '25':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '24':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '23':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '22':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '21H': ['A','A1','E','F','G','O','P','Q','R1','R','S','T1','T'],
+        '20':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '19':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '18':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '17':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '16':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '15':  ['A','A1','E','F','G','O','P','Q','R1','T'],
+        '14':  ['A','A1','E','F','G','T']
+      },
+      partsTable: _CKS_PARTS_NN3_6
+    },
+    NN4: {
+      lineKey: 'NN4', forLabel: 'FOR NN-4', col0Label: 'NN 4',
+      equipNos: ['35','34','33','32','31','30H','28','27','26','25','24','23','22','21','20H','19','18','17','16','15','14','13'],
+      noAmpRows: new Set(['35','34','13']),
+      pulleyCols: _CKS_COLS_23,
+      rowActivePulleys: {
+        '35':  ['A','A1','E','F','G','T'],
+        '34':  ['A','A1','E','F','G','T'],
+        '33':  ['A','A1','E','F','G','O','P','Q','R1','R','S','T1','T'],
+        '32':  ['A','A1','B','C','D','O','P','Q','R1','R','S','T1','T'],
+        '31':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '30H': ['A','A1','E','F','G','O','P','Q','R1','R','S','T1','T'],
+        '28':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '27':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '26':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '25':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '24':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '23':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '22':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '21':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '20H': ['A','A1','E','F','G','O','P','Q','R1','R','S','T1','T'],
+        '19':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '18':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '17':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '16':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '15':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '14':  ['A','A1','B','C','D','O','P','Q','R1','T'],
+        '13':  ['A','A1','E','F','G','T']
+      },
+      partsTable: _CKS_PARTS_NN4
+    },
+    NN5: {
+      lineKey: 'NN5', forLabel: 'FOR NN-5', col0Label: 'NN 5',
+      equipNos: ['37','36','35','34','33','32H','30','29','28','27','26','25','24','23','22H','21','20','19','18','17','16','15'],
+      noAmpRows: new Set(['37','36','16','15']),
+      pulleyCols: _CKS_COLS_23,
+      rowActivePulleys: {
+        '37':  ['A','A1','E','F','G','T'],
+        '36':  ['A','A1','E','F','G','T'],
+        '35':  ['A','A1','E','F','G','O','P','Q','R1','R','S','T1','T'],
+        '34':  ['A','A1','B','C','D','O','P','Q','R1','R','S','T1','T'],
+        '33':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '32H': ['A','A1','E','F','G','O','P','Q','R1','R','S','T1','T'],
+        '30':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '29':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '28':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '27':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '26':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '25':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '24':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '23':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '22H': ['A','A1','E','F','G','O','P','Q','R1','R','S','T1','T'],
+        '21':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '20':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '19':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '18':  ['A','A1','E','F','G','H','I','J','K','L','M','N','R1','R','S','T1','T'],
+        '17':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '16':  ['A','A1','B','C','D','T'],
+        '15':  ['A','A1','E','F','G','T']
+      },
+      partsTable: _CKS_PARTS_NN5
+    },
+    NN6: {
+      lineKey: 'NN6', forLabel: 'FOR NN-6', col0Label: 'NN 6',
+      equipNos: ['33','32','31','30','29','28H','26','25','24','23','22','21','20','19','18H','17','16','15','14','13','12','11','10'],
+      noAmpRows: new Set(['33','32','11','10']),
+      pulleyCols: _CKS_COLS_23,
+      rowActivePulleys: {
+        '33':  ['A','E','F','G','T'],
+        '32':  ['A','E','F','G','T'],
+        '31':  ['A','A1','E','F','G','O','P','Q','R1','R','S','T1','T'],
+        '30':  ['A','A1','B','C','D','O','P','Q','R1','R','S','T1','T'],
+        '29':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '28H': ['A','A1','E','F','G','O','P','Q','R1','R','S','T1','T'],
+        '26':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '25':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '24':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '23':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '22':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '21':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '20':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '19':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '18H': ['A','A1','E','F','G','O','P','Q','R1','R','S','T1','T'],
+        '17':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '16':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '15':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '14':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '13':  ['A','A1','E','F','G','K','L','M','N','R1','R','S','T1','T'],
+        '12':  ['A','A1','B','C','D','O','P','Q','R1','R','S','T1','T'],
+        '11':  ['A','E','F','G','T'],
+        '10':  ['A','E','F','G','T']
+      },
+      partsTable: _CKS_PARTS_NN3_6
+    },
+    NN7: {
+      lineKey: 'NN7', forLabel: 'FOR NN-7', col0Label: 'NN 7',
+      equipNos: ['8','9','10','11','12','13H','15','16','17','18','19','20','21','22','23H','24','25','26','27','28','29','30','31'],
+      noAmpRows: new Set(['8','9']),
+      pulleyCols: _CKS_COLS_20,
+      rowActivePulleys: {
+        '8':   ['A','K','L','M','Q'],
+        '9':   ['A','K','L','M','Q'],
+        '10':  ['A','A1','B','C','C1','D','E','F','N','O','P','Q1','Q'],
+        '11':  ['A','A1','B','C','C1','D','E','F','N','O','P','Q1','Q'],
+        '12':  ['A','A1','B','C','C1','G','H','I','J','K','L','M','Q1','Q'],
+        '13H': ['A','A1','B','C','C1','D','E','F','K','L','M','Q1','Q'],
+        '15':  ['A','A1','B','C','C1','G','H','I','J','K','L','M','Q1','Q'],
+        '16':  ['A','A1','B','C','C1','G','H','I','J','K','L','M','Q1','Q'],
+        '17':  ['A','A1','B','C','C1','G','H','I','J','K','L','M','Q1','Q'],
+        '18':  ['A','A1','B','C','C1','G','H','I','J','K','L','M','Q1','Q'],
+        '19':  ['A','A1','B','C','C1','G','H','I','J','K','L','M','Q1','Q'],
+        '20':  ['A','A1','B','C','C1','G','H','I','J','K','L','M','Q1','Q'],
+        '21':  ['A','A1','B','C','C1','G','H','I','J','K','L','M','Q1','Q'],
+        '22':  ['A','A1','B','C','C1','G','H','I','J','K','L','M','Q1','Q'],
+        '23H': ['A','A1','B','C','C1','D','E','F','K','L','M','Q1','Q'],
+        '24':  ['A','A1','B','C','C1','G','H','I','J','K','L','M','Q1','Q'],
+        '25':  ['A','A1','B','C','C1','G','H','I','J','K','L','M','Q1','Q'],
+        '26':  ['A','A1','B','C','C1','G','H','I','J','K','L','M','Q1','Q'],
+        '27':  ['A','A1','B','C','C1','G','H','I','J','K','L','M','Q1','Q'],
+        '28':  ['A','A1','B','C','C1','G','H','I','J','K','L','M','Q1','Q'],
+        '29':  ['A','A1','B','C','C1','D','E','F','N','O','P','Q1','Q'],
+        '30':  ['A','K','L','M','Q'],
+        '31':  ['A','K','L','M','Q']
+      },
+      partsTable: _CKS_PARTS_NN7_8
+    },
+    NN8: {
+      lineKey: 'NN8', forLabel: 'FOR NN-8', col0Label: 'NN 8',
+      equipNos: ['7','8','9','10','11','12H','14','15','16','17','18','19','20','21','22H','23','24','25','26','27','28','29','30'],
+      noAmpRows: new Set(['7','8','29','30']),
+      pulleyCols: _CKS_COLS_20,
+      rowActivePulleys: {
+        '7':   ['A','K','L','M','Q'],
+        '8':   ['A','K','L','M','Q'],
+        '9':   ['A','A1','B','C','C1','D','E','F','N','O','P','Q1','Q'],
+        '10':  ['A','A1','B','C','C1','D','E','F','N','O','P','Q1','Q'],
+        '11':  ['A','A1','B','C','C1','G','H','I','J','K','L','M','Q1','Q'],
+        '12H': ['A','A1','B','C','C1','D','E','F','K','L','M','Q1','Q'],
+        '14':  ['A','A1','B','C','C1','G','H','I','J','K','L','M','Q1','Q'],
+        '15':  ['A','A1','B','C','C1','G','H','I','J','K','L','M','Q1','Q'],
+        '16':  ['A','A1','B','C','C1','G','H','I','J','K','L','M','Q1','Q'],
+        '17':  ['A','A1','B','C','C1','G','H','I','J','K','L','M','Q1','Q'],
+        '18':  ['A','A1','B','C','C1','G','H','I','J','K','L','M','Q1','Q'],
+        '19':  ['A','A1','B','C','C1','G','H','I','J','K','L','M','Q1','Q'],
+        '20':  ['A','A1','B','C','C1','G','H','I','J','K','L','M','Q1','Q'],
+        '21':  ['A','A1','B','C','C1','G','H','I','J','K','L','M','Q1','Q'],
+        '22H': ['A','A1','B','C','C1','D','E','F','K','L','M','Q1','Q'],
+        '23':  ['A','A1','B','C','C1','G','H','I','J','K','L','M','Q1','Q'],
+        '24':  ['A','A1','B','C','C1','G','H','I','J','K','L','M','Q1','Q'],
+        '25':  ['A','A1','B','C','C1','G','H','I','J','K','L','M','Q1','Q'],
+        '26':  ['A','A1','B','C','C1','G','H','I','J','K','L','M','Q1','Q'],
+        '27':  ['A','A1','B','C','C1','G','H','I','J','K','L','M','Q1','Q'],
+        '28':  ['A','A1','B','C','C1','D','E','F','N','O','P','Q1','Q'],
+        '29':  ['A','K','L','M','Q'],
+        '30':  ['A','K','L','M','Q']
+      },
+      partsTable: _CKS_PARTS_NN7_8
+    },
+    ON1: {
+      lineKey: 'ON1', forLabel: 'FOR ON-1', col0Label: 'ON 1',
+      equipNos: ['16','17','18','19','20','21H','23H','24','25','26','27','28','29','30H','31','32','33','34H','35','36','37','38','39','40H','41H','42','43'],
+      noAmpRows: new Set(['16','17','42','43']),
+      pulleyCols: _CKS_COLS_29,
+      rowActivePulleys: {
+        '16':  ['A','O','P','R','a'],
+        '17':  ['A','O','P','R','a'],
+        '18':  ['A','A1','B','C','E','F','G','H','I','J','Y','Z','Z1','a'],
+        '19':  ['A','A1','B','C','E','F','G','H','I','J','Y','Z','Z1','a'],
+        '20':  ['A','A1','B','C','D','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','Z1','a'],
+        '21H': ['A','A1','B','C','D','E','F','G','O','P','Q','R','S','X','Y','Z','Z1','a'],
+        '23H': ['A','A1','B','C','D','E','F','G','O','P','Q','R','S','X','Y','Z','Z1','a'],
+        '24':  ['A','A1','B','C','D','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','Z1','a'],
+        '25':  ['A','A1','B','C','D','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','Z1','a'],
+        '26':  ['A','A1','B','C','D','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','Z1','a'],
+        '27':  ['A','A1','B','C','D','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','Z1','a'],
+        '28':  ['A','A1','B','C','D','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','Z1','a'],
+        '29':  ['A','A1','B','C','D','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','Z1','a'],
+        '30H': ['A','A1','B','C','D','E','F','G','O','P','Q','R','S','X','Y','Z','Z1','a'],
+        '31':  ['A','A1','B','C','D','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','Z1','a'],
+        '32':  ['A','A1','B','C','D','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','Z1','a'],
+        '33':  ['A','A1','B','C','D','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','Z1','a'],
+        '34H': ['A','A1','B','C','D','E','F','G','H','I','J','X','Y','Z','Z1','a'],
+        '35':  ['A','A1','B','C','D','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','Z1','a'],
+        '36':  ['A','A1','B','C','D','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','Z1','a'],
+        '37':  ['A','A1','B','C','D','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','Z1','a'],
+        '38':  ['A','A1','B','C','D','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','Z1','a'],
+        '39':  ['A','A1','B','C','D','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','Z1','a'],
+        '40H': ['A','A1','B','C','D','E','F','G','O','P','Q','R','S','X','Y','Z','Z1','a'],
+        '41H': ['A','A1','B','C','D','E','F','G','H','I','J','Z1','a'],
+        '42':  ['A','O','P','R','a'],
+        '43':  ['A','O','P','R','a']
+      },
+      partsTable: _CKS_PARTS_ON1
+    },
+    ON2: {
+      lineKey: 'ON2', forLabel: 'FOR ON-2', col0Label: 'ON 2',
+      equipNos: ['43','42','41','40H','38H','37','36','35','34','33','32','31H','30','29','28','27H','26','25','24','23','22','21','20','19','18'],
+      noAmpRows: new Set(['43','42','19','18']),
+      pulleyCols: _CKS_COLS_29,
+      rowActivePulleys: {
+        '43':  ['A','L','M','O','a'],
+        '42':  ['A','A1','B','C','E','F','G','U','V','W','Y','Z','Z1','a'],
+        '41':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','Q','R','S','T','X','Y','Z','Z1','a'],
+        '40H': ['A','A1','B','C','D','L','M','N','O','P','U','V','W','X','Y','Z','Z1','a'],
+        '38H': ['A','A1','B','C','D','L','M','N','O','P','U','V','W','X','Y','Z','Z1','a'],
+        '37':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','Q','R','S','T','X','Y','Z','Z1','a'],
+        '36':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','Q','R','S','T','X','Y','Z','Z1','a'],
+        '35':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','Q','R','S','T','X','Y','Z','Z1','a'],
+        '34':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','Q','R','S','T','X','Y','Z','Z1','a'],
+        '33':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','Q','R','S','T','X','Y','Z','Z1','a'],
+        '32':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','Q','R','S','T','X','Y','Z','Z1','a'],
+        '31H': ['A','A1','B','C','D','L','M','N','O','P','U','V','W','X','Y','Z','Z1','a'],
+        '30':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','Q','R','S','T','X','Y','Z','Z1','a'],
+        '29':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','Q','R','S','T','X','Y','Z','Z1','a'],
+        '28':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','Q','R','S','T','X','Y','Z','Z1','a'],
+        '27H': ['A','A1','B','C','D','E','F','G','U','V','W','X','Y','Z','Z1','a'],
+        '26':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','Q','R','S','T','X','Y','Z','Z1','a'],
+        '25':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','Q','R','S','T','X','Y','Z','Z1','a'],
+        '24':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','Q','R','S','T','X','Y','Z','Z1','a'],
+        '23':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','Q','R','S','T','X','Y','Z','Z1','a'],
+        '22':  ['A','A1','B','C','D','H','I','J','K','L','M','N','O','P','Q','R','S','T','X','Y','Z','Z1','a'],
+        '21':  ['A','A1','B','C','D','L','M','N','O','P','U','V','W','X','Y','Z','Z1','a'],
+        '20':  ['A','A1','B','C','D','E','F','G','U','V','W','X','Y','Z','Z1','a'],
+        '19':  ['A','L','M','O','a'],
+        '18':  ['A','L','M','O','a']
+      },
+      partsTable: _CKS_PARTS_ON2
+    }
+  };
+
+  function normalizeChecksheetLineKey(lineCode) {
+    const clean = String(lineCode || '').trim().toUpperCase().replace(/\s*-\s*/g, '');
+    const m = clean.match(/^(NN|ON)0*(\d+)$/);
+    return m ? `${m[1]}${m[2]}` : clean;
+  }
+
+  function isConfiguredChecksheetLine(lineCode) {
+    const key = normalizeChecksheetLineKey(lineCode);
+    return Boolean(key && Object.prototype.hasOwnProperty.call(ME5_CHECKSHEET_CONFIGS, key));
+  }
+
+  function getChecksheetConfigForLine(lineOrRec) {
+    const raw = (lineOrRec && typeof lineOrRec === 'object')
+      ? (lineOrRec.lineEquipment || lineOrRec.lineOverride || '')
+      : (lineOrRec || '');
+    const key = normalizeChecksheetLineKey(raw);
+    return ME5_CHECKSHEET_CONFIGS[key] || ME5_CHECKSHEET_CONFIGS.NN1;
+  }
+
+  function resolveUnitChecksheetLine(unitItem, rec = null) {
+    const candidate = (unitItem && unitItem.lineOverride) || (rec && rec.lineEquipment) || '';
+    return normalizeChecksheetLineKey(candidate) || 'NN1';
+  }
 
   function isMe5Sop(r) {
     const sopCode = String((r && (r.sopNo || r.notificationNo)) || '').trim().toUpperCase().replace(/\s*-\s*/g, '-');
@@ -1212,28 +1602,31 @@
   }
 
   function isChecksheetSop(r) {
-    return isMe5MechSop(r) && /^NN\d+/i.test(String((r && r.lineEquipment) || '').trim());
+    return isMe5MechSop(r) && isConfiguredChecksheetLine(r && r.lineEquipment);
   }
 
   function isMe5AmpExemptUnit(uItem, r) {
-    return Boolean(r && isChecksheetSop(r) && uItem && ME5_NO_AMP_ROWS.has(String(uItem.equipNo || '').trim().toUpperCase()));
+    if (!r || !isChecksheetSop(r) || !uItem) return false;
+    const cfg = getChecksheetConfigForLine(resolveUnitChecksheetLine(uItem, r));
+    const noUp = String(uItem.equipNo || '').trim().toUpperCase();
+    return cfg.noAmpRows.has(noUp) || cfg.noAmpRows.has(noUp.replace(/H$/i, ''));
   }
 
   function getNnLinesList() {
-    return Object.keys(EQUIP_DB)
-      .filter(k => /^NN\d+$/i.test(k))
-      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
+    return Object.keys(ME5_CHECKSHEET_CONFIGS);
   }
 
   function getMe5ChecksheetUnitsForLine(lineEquipment) {
-    const normLine = String(lineEquipment || '').trim().toUpperCase().replace(/^NN0+(\d+)$/, 'NN$1');
-    const map = EQUIP_DB[normLine] || {};
-    return ME5_NN_EQUIP_NOS.map(no => {
+    const normLine = normalizeChecksheetLineKey(lineEquipment);
+    const cfg = getChecksheetConfigForLine(normLine);
+    const map = EQUIP_DB[cfg.lineKey] || {};
+    return cfg.equipNos.map(no => {
       const baseNo = no.replace(/H$/i, '');
-      const spec = getUnitTechSpec(normLine, no);
-      const desc = map[no] || map[baseNo] || (spec && spec.itemName) || 'TRANSFER CONVEYOR';
+      const paddedNo = baseNo.length === 1 ? `0${baseNo}` : baseNo;
+      const spec = getUnitTechSpec(cfg.lineKey, no) || getUnitTechSpec(cfg.lineKey, paddedNo);
+      const desc = map[no] || map[baseNo] || map[paddedNo] || (spec && spec.itemName) || 'TRANSFER CONVEYOR';
       const u = blankUnit(no, desc);
-      u.lineOverride = normLine;
+      u.lineOverride = cfg.lineKey;
       u.pulleyTemps = {};
       return u;
     });
@@ -1255,35 +1648,62 @@
     return !isNaN(n) && n > ME5_PULLEY_MAX_TEMP_C;
   }
 
-  function getAllowedPulleysForUnit(unitItem) {
+  function getAllowedPulleysForUnit(unitItem, rec = null) {
+    const cfg = getChecksheetConfigForLine(resolveUnitChecksheetLine(unitItem, rec));
     const noUp = String((unitItem && unitItem.equipNo) || '').trim().toUpperCase();
-    if (ME5_ROW_ACTIVE_PULLEYS[noUp]) return [...ME5_ROW_ACTIVE_PULLEYS[noUp]];
+    if (cfg.rowActivePulleys[noUp]) return [...cfg.rowActivePulleys[noUp]];
     const noWithH = `${noUp}H`;
-    if (ME5_ROW_ACTIVE_PULLEYS[noWithH]) return [...ME5_ROW_ACTIVE_PULLEYS[noWithH]];
-    return [...ME5_PULLEY_COLS];
+    if (cfg.rowActivePulleys[noWithH]) return [...cfg.rowActivePulleys[noWithH]];
+    const noBase = noUp.replace(/H$/i, '');
+    if (cfg.rowActivePulleys[noBase]) return [...cfg.rowActivePulleys[noBase]];
+    return [...cfg.pulleyCols];
   }
 
-  function getPartMatrixRowForPulley(letter) {
+  function getPartMatrixRowsForPulley(letter, lineOrRec = null, equipNo = '') {
     const key = String(letter || '').trim();
-    if (!key) return null;
-    for (let i = 0; i < ME5_PARTS_TABLE.length; i++) {
-      const pr = ME5_PARTS_TABLE[i];
+    if (!key) return [];
+    const cfg = getChecksheetConfigForLine(lineOrRec);
+    const matches = [];
+    for (let i = 0; i < cfg.partsTable.length; i++) {
+      const pr = cfg.partsTable[i];
       if (pr.letters.includes(key)) {
-        return { rowIdx: i, ...pr };
+        matches.push({ rowIdx: i, ...pr });
       }
     }
-    return null;
+    if (matches.length <= 1) return matches;
+    // Disambiguate ON1 dual 2957-624-11 rows (900x960 vs 1100x960 for A,L,O,a vs A,O,R,a) using the conveyor row's active pulley set
+    if (equipNo) {
+      const noUp = String(equipNo).trim().toUpperCase();
+      const rowPulleys = cfg.rowActivePulleys[noUp] || cfg.rowActivePulleys[`${noUp}H`] || null;
+      if (rowPulleys) {
+        const hasR = rowPulleys.includes('R');
+        const hasL = rowPulleys.includes('L');
+        if (hasR && !hasL) {
+          const rMatch = matches.filter(m => m.letters.includes('R'));
+          if (rMatch.length) return rMatch;
+        } else if (hasL && !hasR) {
+          const lMatch = matches.filter(m => m.letters.includes('L'));
+          if (lMatch.length) return lMatch;
+        }
+      }
+    }
+    return matches;
   }
 
-  function extractNgPulleysFromUnit(unitItem) {
+  function getPartMatrixRowForPulley(letter, lineOrRec = null, equipNo = '') {
+    const rows = getPartMatrixRowsForPulley(letter, lineOrRec, equipNo);
+    return rows.length ? rows[0] : null;
+  }
+
+  function extractNgPulleysFromUnit(unitItem, rec = null) {
     if (!unitItem || typeof unitItem !== 'object') return [];
-    const allowed = new Set(getAllowedPulleysForUnit(unitItem));
+    const allowed = new Set(getAllowedPulleysForUnit(unitItem, rec));
     const found = [];
     const addIfAllowed = (k) => {
       const clean = String(k || '').trim();
       if (clean && allowed.has(clean) && !found.includes(clean)) found.push(clean);
     };
-    getOverheatPulleyEntries(unitItem).forEach(e => addIfAllowed(e.key));
+    getOverheatPulleyEntries(unitItem, rec).forEach(e => addIfAllowed(e.key));
     parseMultiList(unitItem.btnReplacePulleys).forEach(addIfAllowed);
     const remStr = `${unitItem.ngRemarks || ''} ${unitItem.reasonDetail || ''}`;
     const parenMatch = remStr.match(/Pulley Temp\s*>\s*45°C\s*\(([^)]+)\)/i);
@@ -1296,19 +1716,23 @@
     return found;
   }
 
-  function buildPulleyReplacementSummary(pulleyLetters) {
+  function buildPulleyReplacementSummary(pulleyLetters, lineOrRec = null, equipNo = '') {
     const list = Array.isArray(pulleyLetters) ? pulleyLetters.filter(Boolean) : [];
     const details = [];
     const partNoSet = new Set();
     list.forEach(l => {
-      const pr = getPartMatrixRowForPulley(l);
-      if (!pr) return;
+      const matchedRows = getPartMatrixRowsForPulley(l, lineOrRec, equipNo);
+      if (!matchedRows.length) return;
+      const pr = matchedRows[0];
       const pNos = [pr.part1, pr.part2].filter(Boolean);
       pNos.forEach(pn => partNoSet.add(pn));
+      const dimAStr = matchedRows.length > 1
+        ? Array.from(new Set(matchedRows.map(m => m.dimA))).join('/')
+        : pr.dimA;
       details.push({
         letter: l,
         partNoStr: pNos.join(' / '),
-        dimA: pr.dimA,
+        dimA: dimAStr,
         dimB: pr.dimB,
         shaft: pr.shaft,
         rowIdx: pr.rowIdx
@@ -1320,13 +1744,18 @@
     };
   }
 
-  function getOverheatPulleyEntries(unitItem) {
+  function getOverheatPulleyEntries(unitItem, rec = null) {
     if (!unitItem || !unitItem.pulleyTemps || typeof unitItem.pulleyTemps !== 'object') return [];
+    const hasExplicitLine = Boolean((unitItem && unitItem.lineOverride) || (rec && rec.lineEquipment));
+    const cfg = hasExplicitLine ? getChecksheetConfigForLine(resolveUnitChecksheetLine(unitItem, rec)) : null;
     const noUp = String(unitItem.equipNo || '').trim().toUpperCase();
-    const allowedArr = ME5_ROW_ACTIVE_PULLEYS[noUp] || ME5_ROW_ACTIVE_PULLEYS[`${noUp}H`] || null;
+    const allowedArr = cfg
+      ? (cfg.rowActivePulleys[noUp] || cfg.rowActivePulleys[`${noUp}H`] || cfg.rowActivePulleys[noUp.replace(/H$/i, '')] || null)
+      : null;
     const allowed = allowedArr ? new Set(allowedArr) : null;
+    const colsToScan = cfg ? cfg.pulleyCols : Object.keys(unitItem.pulleyTemps);
     const out = [];
-    ME5_PULLEY_COLS.forEach(pCol => {
+    colsToScan.forEach(pCol => {
       if (allowed && !allowed.has(pCol)) return;
       const raw = unitItem.pulleyTemps[pCol];
       if (isPulleyTempOverLimit(raw)) {
@@ -1502,7 +1931,7 @@
     const lineCode = (unitItem && unitItem.lineOverride) || lineEquipment || '';
     const spec = getUnitTechSpec(lineCode, unitItem ? unitItem.equipNo : '');
     const noUpper = String((unitItem && unitItem.equipNo) || '').trim().toUpperCase();
-    const ampExempt = Boolean(rec && isChecksheetSop(rec) && ME5_NO_AMP_ROWS.has(noUpper));
+    const ampExempt = Boolean(rec && isMe5AmpExemptUnit(unitItem, rec));
     const peerVals = (preferPeerMatch && rec) ? findPeerChecklistMeasuredValues(rec, lineCode, unitItem ? unitItem.equipNo : '') : null;
 
     // 1. Measured Value (A) — exact match from Checklist peer if available, else Checklist FLA ±10% range
@@ -1550,10 +1979,10 @@
     unitItem.paramCurrent = simCurrent;
     unitItem.paramSpeed = simSpeed;
 
-    // 3. For BHS-ME5 (Mechanical — NN Checksheet), simulate Motor Temp. & active Pulley Temperature Readings (≤ 45°C)
+    // 3. For BHS-ME5 (Mechanical — NN / ON Checksheet), simulate Motor Temp. & active Pulley Temperature Readings (≤ 45°C)
     if (rec && isChecksheetSop(rec)) {
       unitItem.paramTemp = pickRandomTenthsInRange(38.5, 44.5, 41.5, 30.0, 45.0);
-      const activePulleys = ME5_ROW_ACTIVE_PULLEYS[noUpper] || ME5_ROW_ACTIVE_PULLEYS[unitItem.equipNo] || [];
+      const activePulleys = getAllowedPulleysForUnit(unitItem, rec);
       const nextPulleyTemps = {};
       activePulleys.forEach(pKey => {
         nextPulleyTemps[pKey] = pickRandomTenthsInRange(33.5, 42.5, 37.0, 25.0, 44.5);
@@ -1741,6 +2170,9 @@
         for (const k in defaults) { if (u[k] === undefined) u[k] = defaults[k]; }
         if (!u.cat2 || typeof u.cat2 !== 'object') u.cat2 = {};
         if (!u.pulleyTemps || typeof u.pulleyTemps !== 'object') u.pulleyTemps = {};
+        if (!u.lineOverride && r.lineEquipment && isConfiguredChecksheetLine(r.lineEquipment)) {
+          u.lineOverride = normalizeChecksheetLineKey(r.lineEquipment);
+        }
         if (u.cleaningImage) u.showCleaningBox = true;
         if (u.acmIssued === undefined) u.acmIssued = parseMultiList(u.taskPerformed).includes('ACM Issued') || parseMultiList(u.btnTasks).includes('ACM Issued');
         if (u.btnResolved === undefined) u.btnResolved = Boolean(u.condition === 'OK' && checkReq(u.btnTasks));
@@ -4674,8 +5106,9 @@
 
     const eq = resolveEquipmentFromPlanRow(pw.tabId, pw.rawRow);
     nr.lineEquipment = eq.lineEquipment;
-    if (pw.tabId === 'BHS-ME5' && /^NN\d+$/i.test(String(eq.lineEquipment || '').trim()) && !(pw.rawRow && String(pw.rawRow.line || '').includes('-'))) {
-      const me5Units = getMe5ChecksheetUnitsForLine(eq.lineEquipment);
+    if (pw.tabId === 'BHS-ME5' && isConfiguredChecksheetLine(eq.lineEquipment) && !(pw.rawRow && String(pw.rawRow.line || '').includes('-'))) {
+      nr.lineEquipment = normalizeChecksheetLineKey(eq.lineEquipment);
+      const me5Units = getMe5ChecksheetUnitsForLine(nr.lineEquipment);
       me5Units.forEach(uObj => { uObj.cat2 = { mech: true }; });
       nr.cat2 = { mech: true };
       nr.units = me5Units;
@@ -4911,8 +5344,9 @@
     const matchedArpLineKey = (isArpSop && arpEquipMap)
       ? (Object.keys(arpEquipMap).find(k => k.toUpperCase() === currentLine.trim().toUpperCase()) || '')
       : '';
-    const noOptions = isMe5Mech
-      ? [...ME5_NN_EQUIP_NOS]
+    const activeCksCfg = isMe5Mech ? getChecksheetConfigForLine(currentLine) : null;
+    const noOptions = (isMe5Mech && activeCksCfg)
+      ? [...activeCksCfg.equipNos]
       : (matchedArpLineKey
           ? [...arpEquipMap[matchedArpLineKey]]
           : (lineEquipMap ? Object.keys(lineEquipMap).sort() : []));
@@ -5249,10 +5683,10 @@
           <div class="grid g2">
             <label class="f">Title<input type="text" data-field="title" value="${esc(r.title)}"/></label>
             ${isMe5Mech
-              ? `<label class="f">Line/Equipment (NN Tunnel Lines Only)
+              ? `<label class="f">Line/Equipment (Tunnel Checksheet Line: NN1–NN8 / ON1–ON2)
                   <select data-field="lineEquipment">
-                    <option value="">Select NN Line...</option>
-                    ${nnLinesOnly.map(l => `<option value="${esc(l)}" ${currentLine.toUpperCase() === l.toUpperCase() ? 'selected' : ''}>${esc(l)}</option>`).join('')}
+                    <option value="">Select Tunnel Line...</option>
+                    ${nnLinesOnly.map(l => `<option value="${esc(l)}" ${normalizeChecksheetLineKey(currentLine) === l.toUpperCase() ? 'selected' : ''}>${esc(l)}</option>`).join('')}
                   </select>
                 </label>`
               : `<label class="f">Line/Equipment<input type="text" data-field="lineEquipment" value="${esc(r.lineEquipment)}" list="dl-line-equip" autocomplete="off" placeholder="${isArpSop ? 'e.g. MT251 or MT251 CHB01' : 'Type or select...'}"/><datalist id="dl-line-equip">${lineDatalistOptions.map(l => `<option value="${esc(l)}"></option>`).join('')}</datalist></label>`}
@@ -5288,14 +5722,14 @@
           <span style="font-weight:600;color:#475569">${isPatrolSop(r) ? 'Category applies to all No. • All OK conveyors auto-set to Tested OK' : (isChecksheetSop(r) ? 'Synced with Checksheet Tab (Tunnel High Speed Conveyor Inspection)' : (photoRules.hideSection ? 'Reference Image not required when Condition is OK' : 'Reference Image for selected NG / BTN No.'))}</span>
         </div>
         ${isChecksheetSop(r) && checkReq(u.equipNo) ? (() => {
-          const noUp = String(u.equipNo || '').trim().toUpperCase();
-          const actSet = new Set(ME5_ROW_ACTIVE_PULLEYS[noUp] || ME5_ROW_ACTIVE_PULLEYS[u.equipNo] || []);
+          const lineCfg = getChecksheetConfigForLine(r);
+          const actSet = new Set(getAllowedPulleysForUnit(u, r));
           const pTemps = (u.pulleyTemps && typeof u.pulleyTemps === 'object') ? u.pulleyTemps : {};
-          const overEntries = getOverheatPulleyEntries(u);
+          const overEntries = getOverheatPulleyEntries(u, r);
           return `<div class="sec me5-pulley-card" id="sec-me5-pulley">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                <div style="font-size:.75rem;font-weight:800;color:#0369a1;text-transform:uppercase;letter-spacing:.04em">Checksheet Readings — ${esc(r.lineEquipment)} No. ${esc(u.equipNo)} (Motor &amp; Pulley Temp. °C)</div>
+                <div style="font-size:.75rem;font-weight:800;color:#0369a1;text-transform:uppercase;letter-spacing:.04em">Checksheet Readings — ${esc(lineCfg.lineKey)} No. ${esc(u.equipNo)} (Motor &amp; Pulley Temp. °C)</div>
                 <span id="me5-pulley-insp-badge" class="patrol-res-pill stopped" style="${overEntries.length ? '' : 'display:none'}">${overEntries.length ? `⚠ Pulley / Roller Inspection: NG (> 45°C: ${esc(overEntries.map(e => e.key).join(', '))})` : ''}</span>
               </div>
               <label style="display:inline-flex;align-items:center;gap:6px;font-size:.73rem;font-weight:700;color:#0f172a">
@@ -5304,7 +5738,7 @@
               </label>
             </div>
             <div class="me5-pulley-grid">
-              ${ME5_PULLEY_COLS.map(pCol => {
+              ${lineCfg.pulleyCols.map(pCol => {
                 const isAllowed = actSet.has(pCol);
                 if (!isAllowed) {
                   return `<div class="me5-pulley-cell shaded" title="Pulley ${esc(pCol)} not applicable for No. ${esc(u.equipNo)}"><span>${esc(pCol)}</span><input type="text" disabled value="—"/></div>`;
@@ -5750,8 +6184,8 @@
               dl.innerHTML = opts + (r.lineEquipment ? '<option value="OTHERS">OTHERS</option>' : '');
             }
           } else if (isMe5MechSop(r)) {
-            const trimmedLine = String(newVal || '').trim().toUpperCase().replace(/^NN0+(\d+)$/, 'NN$1');
-            const matchedNn = (/^NN\d+$/.test(trimmedLine) && EQUIP_DB[trimmedLine]) ? trimmedLine : '';
+            const trimmedLine = normalizeChecksheetLineKey(newVal);
+            const matchedNn = isConfiguredChecksheetLine(trimmedLine) ? trimmedLine : '';
             if (matchedNn) {
               r.lineEquipment = matchedNn;
               const me5Units = getMe5ChecksheetUnitsForLine(matchedNn);
@@ -6383,7 +6817,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
         if (pOverlay.parentNode !== ROOT) ROOT.appendChild(pOverlay);
         const boxEl = pOverlay.querySelector('#ppm-pulley-temp-box');
 
-        const allowedLetters = getAllowedPulleysForUnit(targetUnit);
+        const allowedLetters = getAllowedPulleysForUnit(targetUnit, r);
         const existingTemps = (targetUnit && targetUnit.pulleyTemps && typeof targetUnit.pulleyTemps === 'object')
           ? { ...targetUnit.pulleyTemps }
           : {};
@@ -6875,9 +7309,10 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
           time: targetUnit?.afterImageTime || ''
         };
 
-        const allowedUnitPulleys = isChecksheetUnit ? getAllowedPulleysForUnit(targetUnit) : [];
+        const cksLineCfg = isChecksheetUnit ? getChecksheetConfigForLine(resolveUnitChecksheetLine(targetUnit, r)) : null;
+        const allowedUnitPulleys = isChecksheetUnit ? getAllowedPulleysForUnit(targetUnit, r) : [];
         const allowedUnitSet = new Set(allowedUnitPulleys);
-        const selectedPartPulleySet = new Set(isChecksheetUnit ? extractNgPulleysFromUnit(targetUnit) : []);
+        const selectedPartPulleySet = new Set(isChecksheetUnit ? extractNgPulleysFromUnit(targetUnit, r) : []);
 
         const refNgItems = targetUnit?.ngItems || '';
         const refNgRemarks = targetUnit?.ngRemarks || (!targetUnit?.btnResolved ? (targetUnit?.reasonDetail || '') : '');
@@ -6962,7 +7397,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
         const syncPartReplacementRemarks = () => {
           if (!isChecksheetUnit || !taEl) return;
           const orderedSel = allowedUnitPulleys.filter(l => selectedPartPulleySet.has(l));
-          const { details } = buildPulleyReplacementSummary(orderedSel);
+          const { details } = buildPulleyReplacementSummary(orderedSel, cksLineCfg ? cksLineCfg.lineKey : r, targetUnit?.equipNo);
           const curTxt = taEl.value.trim();
           if (details.length === 0) {
             if (/^Replaced Pulley\s+[^|—]+$/i.test(curTxt)) {
@@ -6983,9 +7418,14 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
         };
 
         const renderPartMatrixPanel = (autoUpdateRemarks = false) => {
-          if (!isChecksheetUnit || !partMatrixWrapEl) return;
+          if (!isChecksheetUnit || !partMatrixWrapEl || !cksLineCfg) return;
           const orderedSel = allowedUnitPulleys.filter(l => selectedPartPulleySet.has(l));
-          const { details } = buildPulleyReplacementSummary(orderedSel);
+          const { details } = buildPulleyReplacementSummary(orderedSel, cksLineCfg.lineKey, targetUnit?.equipNo);
+
+          const matchedRowIdxSet = new Set();
+          orderedSel.forEach(l => {
+            getPartMatrixRowsForPulley(l, cksLineCfg.lineKey, targetUnit?.equipNo).forEach(m => matchedRowIdxSet.add(m.rowIdx));
+          });
 
           const pillsHtml = details.length > 0
             ? `<div class="btn-part-pills">
@@ -6994,20 +7434,20 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
             : `<div style="font-size:.72rem;color:#92400e;background:#fffbeb;border:1px dashed #f59e0b;border-radius:6px;padding:5px 8px;margin-bottom:8px;font-weight:700">Select the Pulley letter(s) below (or click directly inside the matrix) to highlight its Part No., A, B &amp; Shaft Type.</div>`;
 
           const pulleyChipsHtml = `
-            <div style="font-size:.69rem;font-weight:700;color:#065f46;margin-bottom:4px">Active Checksheet Pulleys for No. ${esc(targetUnit?.equipNo || '—')} (tap to toggle replacement):</div>
+            <div style="font-size:.69rem;font-weight:700;color:#065f46;margin-bottom:4px">Active ${esc(cksLineCfg.lineKey)} Checksheet Pulleys for No. ${esc(targetUnit?.equipNo || '—')} (tap to toggle replacement):</div>
             <div class="btn-pulley-pick-bar">
               ${allowedUnitPulleys.map(l => `<button type="button" class="btn-pulley-chip ${selectedPartPulleySet.has(l) ? 'active' : ''}" data-btn-pchip="${esc(l)}">${esc(l)}</button>`).join('')}
             </div>`;
 
-          const matrixRowsHtml = ME5_PARTS_TABLE.map(pr => {
-            const rowMatched = pr.letters.some(l => selectedPartPulleySet.has(l));
+          const matrixRowsHtml = cksLineCfg.partsTable.map((pr, rIdx) => {
+            const rowMatched = matchedRowIdxSet.has(rIdx);
             const paddedLetters = Array.from({ length: 6 }, (_, i) => pr.letters[i] || '');
             return `<tr class="${rowMatched ? 'pm-row-hl' : ''}">
               ${paddedLetters.map(l => {
                 if (!l) return `<td></td>`;
-                const isPicked = selectedPartPulleySet.has(l);
+                const isPicked = rowMatched && selectedPartPulleySet.has(l);
                 const isAllowed = allowedUnitSet.has(l);
-                return `<td class="b bpm-letter ${isPicked ? 'pm-no-hl' : ''} ${isAllowed ? 'allowed' : 'not-allowed'}" ${isAllowed ? `data-bpm-letter="${esc(l)}" title="Click to toggle Pulley ${esc(l)}"` : `title="Pulley ${esc(l)} not applicable for No. ${esc(targetUnit?.equipNo || '')}"`}>${esc(l)}</td>`;
+                return `<td class="b bpm-letter ${isPicked ? 'pm-no-hl' : ''} ${isAllowed ? 'allowed' : 'not-allowed'}" ${isAllowed ? `data-bpm-letter="${esc(l)}" title="Click to toggle Pulley ${esc(l)}"` : `title="Pulley ${esc(l)} not applicable for ${esc(cksLineCfg.lineKey)} No. ${esc(targetUnit?.equipNo || '')}"`}>${esc(l)}</td>`;
               }).join('')}
               <td class="mono-font ${rowMatched ? 'pm-detail-hl' : ''}">${esc(pr.part1)}</td>
               <td class="mono-font ${rowMatched ? 'pm-detail-hl' : ''}">${esc(pr.part2)}</td>
@@ -7019,7 +7459,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
 
           partMatrixWrapEl.innerHTML = `
             <div class="btn-part-head">
-              <span class="btn-part-title">🔩 Pulley Part Replacement Matrix (Checksheet Reference)</span>
+              <span class="btn-part-title">🔩 Pulley Part Replacement Matrix (${esc(cksLineCfg.forLabel)} Reference)</span>
               <span style="font-size:.68rem;font-weight:800;color:#047857">${orderedSel.length ? `${orderedSel.length} Pulley Selected` : 'Select Pulley No.'}</span>
             </div>
             ${pillsHtml}
@@ -7078,7 +7518,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
             if (isChecksheetUnit && taskName === 'Part Replacement' && partMatrixWrapEl) {
               if (chk.checked) {
                 if (selectedPartPulleySet.size === 0) {
-                  extractNgPulleysFromUnit(targetUnit).forEach(l => selectedPartPulleySet.add(l));
+                  extractNgPulleysFromUnit(targetUnit, r).forEach(l => selectedPartPulleySet.add(l));
                 }
                 partMatrixWrapEl.style.display = '';
                 renderPartMatrixPanel(selectedPartPulleySet.size > 0);
@@ -7192,7 +7632,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
           const orderedReplacePulleys = (isChecksheetUnit && hasPartRep)
             ? allowedUnitPulleys.filter(l => selectedPartPulleySet.has(l))
             : [];
-          const repSummary = buildPulleyReplacementSummary(orderedReplacePulleys);
+          const repSummary = buildPulleyReplacementSummary(orderedReplacePulleys, cksLineCfg ? cksLineCfg.lineKey : r, targetUnit?.equipNo);
           close({
             btnTasks: pickedTasks.join(', '),
             btnReplacePulleys: orderedReplacePulleys.join(', '),
@@ -7526,9 +7966,9 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
               Object.keys(CATS2).forEach(k => { if (uu.cat2[k]) prevCat[k] = true; });
             }
           });
-          const curLn = String(r.lineEquipment || '').trim().toUpperCase().replace(/^NN0+(\d+)$/, 'NN$1');
+          const curLn = normalizeChecksheetLineKey(r.lineEquipment);
           if (cb.checked) {
-            if (curLn && /^NN\d+$/.test(curLn) && EQUIP_DB[curLn]) {
+            if (curLn && isConfiguredChecksheetLine(curLn)) {
               r.lineEquipment = curLn;
               const nextUnits = getMe5ChecksheetUnitsForLine(curLn);
               nextUnits.forEach(nu => { nu.cat2 = { ...prevCat }; });
@@ -9767,7 +10207,7 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
     'CL10','BR11','CL11','BR12','CL12','CH1','CH2','CH3','CH4','CH5','CH6','CH8','CH10','CH12','MF1','MF3','MF5','NR1','SC1','SX1','MS1','FS1','MF2','MF4','MF6','NR2','RC1','SC2','SX2','MS2','FS2','ES26','ES27','ES28','ES29','ES30','ES31','ES32','ES33','ES34','ES35',
     'ES36','ES37','ES38','ES39','ES40','ME2','EB2','ES41','ES42','ES43','ES44','ES45','ES46','ES47','ES48','ES49','ES50','NN3','NN4','NN5','NN6','OA1','OA2','OC1','MM1','MN1','NN1','MM2','EM2','MN2','MN6','NM2','NN2'
   ];
-  const ME5_LINES = ['NN01','NN02','NN03','NN04','NN05','NN06','NF1-01-18','NN7-34-NN7-75'];
+  const ME5_LINES = ['NN01','NN02','NN03','NN04','NN05','NN06','NN07','NN08','ON01','ON02','NF1-01-18','NN7-34-NN7-75'];
   const ME10_DAY_RAW = [
     ['CL2','20'],['CL4','19'],['OC1','11'],['CL3','15'],['CL1','16'],['CL12','19'],['BR2','14'],['SC3A-23-33','11'],['CL11','11'],['CL7','22'],['CL10','8'],['BR4','20'],['BR3','18'],['BR7','22'],['BR1','20'],['BR20','19'],['BR21','21'],['CL8','18'],['BR11','14'],['BR10','18'],['BR12','14'],['CL9','23'],['BR8','18'],['BT3-1-14','14'],['BT3-15~28','14'],['BR14','16'],['BR17','23'],['BR18','21'],['BR23','23'],
     ['BR24','19'],['BT6-1~15','15'],['BT6-16~30','15'],['BM4-1~13','13'],['BM4-14~26','13'],['BR9','16'],['BM3-1~6','12'],['BM3-13~23','11'],['BM4-27~38','12'],['BM3-24-34','11'],['OA1','18'],['MM1',''],['BR15','22'],['MF3','18'],['MM2','18'],['MF2',''],['ES27~28','14'],['ES29~30','14'],['ES31~32','14'],['ES33~34','14'],['ES35~36','14'],['ES37~38','14'],['ES39~40','14'],['ES41~42','14'],['ES43~44','14'],['ES45~46','14'],['ES47~48','14'],['HT-A','12'],['ES49~50','14'],
@@ -11303,8 +11743,27 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
     });
   }
 
-  // ==================== CHECKSHEET TAB (BHS-ME5 TUNNEL HIGH SPEED CONVEYOR) ====================
+  // ==================== CHECKSHEET TAB (BHS-ME5 TUNNEL HIGH SPEED CONVEYOR: NN1-NN8 & ON1-ON2) ====================
+  function createDraftChecksheetForLine(lineCode) {
+    const cfg = getChecksheetConfigForLine(lineCode);
+    const nr = blankRecord();
+    nr.reportNo = getNextReportNo();
+    nr.sopNo = 'BHS-ME5';
+    nr.notificationNo = 'BHS-ME5';
+    nr.maintenanceType = 'Preventive';
+    nr.title = `BHS-ME5: Tunnel High Speed Conveyor Inspection — ${cfg.lineKey}`;
+    nr.lineEquipment = cfg.lineKey;
+    nr.cat2 = { mech: true };
+    const me5Units = getMe5ChecksheetUnitsForLine(cfg.lineKey);
+    me5Units.forEach(uObj => { uObj.cat2 = { mech: true }; });
+    nr.units = me5Units;
+    ensureNonMe3DateTime(nr);
+    syncParentSummary(nr);
+    return nr;
+  }
+
   function renderChecksheet(container) {
+    const allCksLines = getNnLinesList();
     const checksheetRecs = state.records
       .filter(rec => isChecksheetSop(rec))
       .sort((a, b) => Number(b.createdAt) - Number(a.createdAt));
@@ -11313,25 +11772,29 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
       const todaysMe5Plans = getTodaysPlannedWorks(new Date()).filter(pw => {
         const s = String(pw.sopBadge || '').trim().toUpperCase().replace(/\s*-\s*/g, '-');
         const item = String(pw.itemName || '').trim().toUpperCase();
-        return s === 'BHS-ME5' && /^NN\d+$/.test(item.replace(/^NN0+(\d+)$/, 'NN$1'));
+        return s === 'BHS-ME5' && isConfiguredChecksheetLine(item);
       });
       container.innerHTML = `
         <div class="chk-shell">
           <div class="chk-toolbar">
             <div>
               <div style="font-weight:800;font-size:.92rem;color:#0c4a6e">Tunnel High Speed Conveyor Inspection Checksheet</div>
-              <div style="font-size:.74rem;color:#0369a1">Displays submitted &amp; active records for <b>BHS-ME5</b> (Category: <b>Mechanical</b> • Line: <b>NN</b>)</div>
+              <div style="font-size:.74rem;color:#0369a1">Supports <b>NN1–NN8</b> and <b>ON1–ON2</b> reference checksheets for <b>BHS-ME5</b> (Category: <b>Mechanical</b>)</div>
             </div>
-            ${todaysMe5Plans.length > 0 ? `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              <select class="recpick planned-pick has-items" id="cks-start-plan-pick">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              ${todaysMe5Plans.length > 0 ? `<select class="recpick planned-pick has-items" id="cks-start-plan-pick">
                 <option value="">Start from Today's Planned Work (${todaysMe5Plans.length})...</option>
                 ${todaysMe5Plans.map(pw => `<option value="${esc(pw.key)}">${esc(pw.sopBadge)} | ${esc(pw.itemName)} (${esc(pw.timeTag)})</option>`).join('')}
+              </select>` : ''}
+              <select class="recpick" id="cks-quick-create-line" style="font-weight:700;border-color:#0284c7;color:#0369a1;background:#ffffff">
+                <option value="">+ Open / Start Line Checksheet (NN1–NN8, ON1–ON2)...</option>
+                ${allCksLines.map(ln => `<option value="${esc(ln)}">${esc(ME5_CHECKSHEET_CONFIGS[ln].forLabel)} (${esc(ln)})</option>`).join('')}
               </select>
-            </div>` : ''}
+            </div>
           </div>
           <div class="empty-state">
-            No <b>BHS-ME5 (Category: Mechanical — NN Line)</b> Checksheet records found yet.<br/>
-            Go to <b>Memo Details</b>, select <b>SOP No.: BHS-ME5</b>, tick <b>Category: Mechanical</b>, and choose an <b>NN</b> line to generate its checksheet.
+            No <b>BHS-ME5 (Category: Mechanical — NN1–NN8 / ON1–ON2)</b> Checksheet records found yet.<br/>
+            Select a tunnel line from <b>+ Open / Start Line Checksheet</b> above, or create one in <b>Memo Details</b> (SOP: <b>BHS-ME5</b> • Category: <b>Mechanical</b>).
           </div>
         </div>`;
 
@@ -11349,6 +11812,20 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
         state.tab = 'input';
         render();
       });
+
+      container.querySelector('#cks-quick-create-line')?.addEventListener('change', (e) => {
+        const pickedLine = normalizeChecksheetLineKey(e.target.value);
+        if (!isConfiguredChecksheetLine(pickedLine)) return;
+        const nr = createDraftChecksheetForLine(pickedLine);
+        state.records.unshift(nr);
+        state.activeId = nr.createdAt;
+        state.checksheetId = nr.createdAt;
+        state.checklistId = nr.createdAt;
+        state.activeUnitIdx = 0;
+        state.isDirty = true;
+        saveRecords();
+        renderChecksheet(container);
+      });
       return;
     }
 
@@ -11358,18 +11835,28 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
     state.checksheetId = rec.createdAt;
     state.checklistId = rec.createdAt;
     normalizeRecord(rec);
-    (rec.units || []).forEach(syncUnitPulleyTempStatus);
+
+    const lineCfg = getChecksheetConfigForLine(rec);
+    const rawLine = lineCfg.lineKey;
+    const forHeaderLabel = lineCfg.forLabel;
+    const col0HeaderLabel = lineCfg.col0Label;
+
+    (rec.units || []).forEach(u => {
+      if (!u.lineOverride) u.lineOverride = rawLine;
+      syncUnitPulleyTempStatus(u);
+    });
 
     const recOptionsHtml = checksheetRecs.map(x => {
       const tag = x.isDraft ? '[Draft] ' : (x.syncPending ? '[Pending Sync] ' : '');
-      const lineLbl = x.lineEquipment ? ` — ${x.lineEquipment}` : '';
-      return `<option value="${x.createdAt}" ${String(x.createdAt) === String(rec.createdAt) ? 'selected' : ''}>${esc(tag + 'BHS/PPM ' + (x.reportNo || 'N/A') + ' (' + (x.sopNo || 'BHS-ME5') + ')' + lineLbl)}</option>`;
+      const xCfg = getChecksheetConfigForLine(x);
+      return `<option value="${x.createdAt}" ${String(x.createdAt) === String(rec.createdAt) ? 'selected' : ''}>${esc(tag + 'BHS/PPM ' + (x.reportNo || 'N/A') + ' (' + (x.sopNo || 'BHS-ME5') + ') — ' + xCfg.lineKey)}</option>`;
     }).join('');
 
-    const rawLine = String(rec.lineEquipment || 'NN1').trim().toUpperCase().replace(/^NN0+(\d+)$/, 'NN$1');
-    const lineNum = rawLine.replace(/^NN/i, '') || '1';
-    const forHeaderLabel = `FOR NN-${lineNum}`;
-    const col0HeaderLabel = `NN ${lineNum}`;
+    const lineQuickPillsHtml = allCksLines.map(ln => {
+      const existingForLn = checksheetRecs.find(x => normalizeChecksheetLineKey(x.lineEquipment) === ln);
+      const isCur = ln === rawLine;
+      return `<option value="${esc(ln)}" ${isCur ? 'selected' : ''}>${esc(ME5_CHECKSHEET_CONFIGS[ln].forLabel)}${existingForLn ? ' • Active' : ' • + New Draft'}</option>`;
+    }).join('');
 
     const shiftDisplay = (() => {
       const g = String(rec.issuedGroup || '').trim();
@@ -11381,15 +11868,32 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
     (rec.units || []).forEach(u => {
       const k = String(u.equipNo || '').trim().toUpperCase();
       if (k) unitByNo[k] = u;
+      const kBase = k.replace(/H$/i, '');
+      if (kBase && !unitByNo[kBase]) unitByNo[kBase] = u;
     });
 
-    const ensureCksUnit = (no) => {
+    const findUnitForRowNo = (no) => {
       const noUp = String(no || '').trim().toUpperCase();
       if (unitByNo[noUp]) return unitByNo[noUp];
       const baseNo = noUp.replace(/H$/i, '');
+      const paddedNo = baseNo.length === 1 ? `0${baseNo}` : baseNo;
+      return unitByNo[baseNo] || unitByNo[paddedNo] || null;
+    };
+
+    const ensureCksUnit = (no) => {
+      const existing = findUnitForRowNo(no);
+      if (existing) {
+        existing.equipNo = no;
+        existing.lineOverride = rawLine;
+        unitByNo[String(no).toUpperCase()] = existing;
+        return existing;
+      }
+      const noUp = String(no || '').trim().toUpperCase();
+      const baseNo = noUp.replace(/H$/i, '');
+      const paddedNo = baseNo.length === 1 ? `0${baseNo}` : baseNo;
       const map = EQUIP_DB[rawLine] || {};
-      const spec = getUnitTechSpec(rawLine, noUp);
-      const desc = map[noUp] || map[baseNo] || (spec && spec.itemName) || 'TRANSFER CONVEYOR';
+      const spec = getUnitTechSpec(rawLine, noUp) || getUnitTechSpec(rawLine, paddedNo);
+      const desc = map[noUp] || map[baseNo] || map[paddedNo] || (spec && spec.itemName) || 'TRANSFER CONVEYOR';
       const nu = blankUnit(no, desc);
       nu.lineOverride = rawLine;
       nu.cat2 = { ...(rec.cat2 || { mech: true }), mech: true };
@@ -11399,14 +11903,34 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
       return nu;
     };
 
-    const countPulleyNgUnits = () => (rec.units || []).filter(u => getOverheatPulleyEntries(u).length > 0).length;
+    const countPulleyNgUnits = () => (rec.units || []).filter(u => getOverheatPulleyEntries(u, rec).length > 0).length;
 
-    const rowsHtml = ME5_NN_EQUIP_NOS.map(no => {
+    const computeHighlightedMatrixState = () => {
+      const rowToLetters = new Map();
+      (rec.units || []).forEach(uItem => {
+        const uLetters = [];
+        getOverheatPulleyEntries(uItem, rec).forEach(e => { if (!uLetters.includes(e.key)) uLetters.push(e.key); });
+        if (parseMultiList(uItem.btnTasks).includes('Part Replacement')) {
+          parseMultiList(uItem.btnReplacePulleys).forEach(l => { if (!uLetters.includes(l)) uLetters.push(l); });
+        }
+        uLetters.forEach(l => {
+          getPartMatrixRowsForPulley(l, rawLine, uItem.equipNo).forEach(m => {
+            if (!rowToLetters.has(m.rowIdx)) rowToLetters.set(m.rowIdx, new Set());
+            rowToLetters.get(m.rowIdx).add(l);
+          });
+        });
+      });
+      return rowToLetters;
+    };
+
+    const rowsHtml = lineCfg.equipNos.map(no => {
       const noUp = no.toUpperCase();
-      const uItem = unitByNo[noUp] || null;
-      const ampShaded = ME5_NO_AMP_ROWS.has(noUp);
-      const activePulleySet = new Set(ME5_ROW_ACTIVE_PULLEYS[noUp] || ME5_ROW_ACTIVE_PULLEYS[no] || []);
-      const spec = getUnitTechSpec(rawLine, no);
+      const uItem = findUnitForRowNo(no);
+      const ampShaded = lineCfg.noAmpRows.has(noUp) || lineCfg.noAmpRows.has(noUp.replace(/H$/i, ''));
+      const activePulleySet = new Set(lineCfg.rowActivePulleys[noUp] || lineCfg.rowActivePulleys[no] || []);
+      const baseNo = noUp.replace(/H$/i, '');
+      const paddedNo = baseNo.length === 1 ? `0${baseNo}` : baseNo;
+      const spec = getUnitTechSpec(rawLine, no) || getUnitTechSpec(rawLine, paddedNo);
       const curEval = (!ampShaded && uItem) ? evaluateMeasuredCondition('paramCurrent', uItem.paramCurrent, spec) : { status: '', rangeTxt: '' };
       const spdEval = uItem ? evaluateMeasuredCondition('paramSpeed', uItem.paramSpeed, spec) : { status: '', rangeTxt: '' };
 
@@ -11417,13 +11941,13 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
 
       const motorTempTxt = uItem && checkReq(uItem.paramTemp) ? uItem.paramTemp : '';
       const pTemps = (uItem && uItem.pulleyTemps && typeof uItem.pulleyTemps === 'object') ? uItem.pulleyTemps : {};
-      const overPulleys = uItem ? getOverheatPulleyEntries(uItem) : [];
+      const overPulleys = uItem ? getOverheatPulleyEntries(uItem, rec) : [];
 
-      const pulleyCellsHtml = ME5_PULLEY_COLS.map(pCol => {
+      const pulleyCellsHtml = lineCfg.pulleyCols.map(pCol => {
         if (!activePulleySet.has(pCol)) return `<td class="cks-shaded"></td>`;
         const val = pTemps[pCol] !== undefined ? String(pTemps[pCol]) : '';
         const over45 = isPulleyTempOverLimit(val);
-        return `<td class="mono-font cks-inp-td ${over45 ? 'cks-temp-ng' : ''}" title="${esc(`No. ${no} • Pulley ${pCol}${over45 ? ' (> 45°C → PULLEY / ROLLER INSPECTION: NG)' : ' (Max 45°C)'}`)}"><input type="text" class="cks-cell-inp mono-font" inputmode="decimal" maxlength="5" data-cks-pulley="${esc(pCol)}" data-cks-no="${esc(no)}" value="${esc(val)}"/></td>`;
+        return `<td class="mono-font cks-inp-td ${over45 ? 'cks-temp-ng' : ''}" title="${esc(`${rawLine} No. ${no} • Pulley ${pCol}${over45 ? ' (> 45°C → PULLEY / ROLLER INSPECTION: NG)' : ' (Max 45°C)'}`)}"><input type="text" class="cks-cell-inp mono-font" inputmode="decimal" maxlength="5" data-cks-pulley="${esc(pCol)}" data-cks-no="${esc(no)}" value="${esc(val)}"/></td>`;
       }).join('');
 
       const isNgRow = Boolean(uItem && (
@@ -11450,19 +11974,14 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
       </tr>`;
     }).join('');
 
-    const highlightedChecksheetPulleys = new Set();
-    (rec.units || []).forEach(uItem => {
-      getOverheatPulleyEntries(uItem).forEach(e => highlightedChecksheetPulleys.add(e.key));
-      if (parseMultiList(uItem.btnTasks).includes('Part Replacement')) {
-        parseMultiList(uItem.btnReplacePulleys).forEach(l => highlightedChecksheetPulleys.add(l));
-      }
-    });
+    const initMatrixMap = computeHighlightedMatrixState();
 
-    const partsRowsHtml = ME5_PARTS_TABLE.map(pr => {
-      const rowMatched = pr.letters.some(l => highlightedChecksheetPulleys.has(l));
+    const partsRowsHtml = lineCfg.partsTable.map((pr, rIdx) => {
+      const rowLettersSet = initMatrixMap.get(rIdx) || null;
+      const rowMatched = Boolean(rowLettersSet && rowLettersSet.size > 0);
       const paddedLetters = Array.from({ length: 6 }, (_, i) => pr.letters[i] || '');
-      return `<tr class="${rowMatched ? 'cks-part-row-hl' : ''}" data-cks-part-row="${esc(pr.letters.join(','))}">
-        ${paddedLetters.map(l => `<td class="b ${(l && highlightedChecksheetPulleys.has(l)) ? 'cks-part-no-hl' : ''}" ${l ? `data-cks-part-letter="${esc(l)}"` : ''}>${esc(l)}</td>`).join('')}
+      return `<tr class="${rowMatched ? 'cks-part-row-hl' : ''}" data-cks-part-row-idx="${rIdx}">
+        ${paddedLetters.map(l => `<td class="b ${(l && rowLettersSet && rowLettersSet.has(l)) ? 'cks-part-no-hl' : ''}" ${l ? `data-cks-part-letter="${esc(l)}"` : ''}>${esc(l)}</td>`).join('')}
         <td class="mono-font ${rowMatched ? 'cks-part-detail-hl' : ''}" data-cks-part-det="1">${esc(pr.part1)}</td>
         <td class="mono-font ${rowMatched ? 'cks-part-detail-hl' : ''}" data-cks-part-det="1">${esc(pr.part2)}</td>
         <td class="mono-font ${rowMatched ? 'cks-part-detail-hl' : ''}" data-cks-part-det="1">${esc(pr.dimA)}</td>
@@ -11477,7 +11996,9 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
       <div class="doc-toolbar">
         <div class="rec-select">
           <div class="rec-pick-line">
-            <span class="b" style="white-space:nowrap">Checksheet Record:</span>
+            <span class="b" style="white-space:nowrap">Line:</span>
+            <select class="recpick" id="cks-line-quickpick" title="Switch or create NN1–NN8 / ON1–ON2 Checksheet" style="font-weight:800;border-color:#0284c7;color:#0c4a6e;background:#f0f9ff">${lineQuickPillsHtml}</select>
+            <span class="b" style="white-space:nowrap;margin-left:4px">Record:</span>
             <select class="recpick" id="cks-recpick">${recOptionsHtml}</select>
           </div>
           <div class="toolbar-status-box" id="cks-toolbar-status">
@@ -11515,7 +12036,7 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
                 <col style="width:4.4%"/>
                 <col style="width:4.2%"/>
                 <col style="width:4.2%"/>
-                ${ME5_PULLEY_COLS.map(() => `<col style="width:${(79.4 / ME5_PULLEY_COLS.length).toFixed(3)}%"/>`).join('')}
+                ${lineCfg.pulleyCols.map(() => `<col style="width:${(79.4 / lineCfg.pulleyCols.length).toFixed(3)}%"/>`).join('')}
               </colgroup>
               <thead>
                 <tr>
@@ -11524,14 +12045,14 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
                   <th class="cks-th-grp">Speed</th>
                   <th class="cks-th-grp">Motor</th>
                   <th class="cks-th-grp">Chain/</th>
-                  <th colspan="${ME5_PULLEY_COLS.length}" class="cks-th-grp">PULLEY TEMPERATURE READING ( °C )</th>
+                  <th colspan="${lineCfg.pulleyCols.length}" class="cks-th-grp">PULLEY TEMPERATURE READING ( °C )</th>
                 </tr>
                 <tr>
                   <th>Amp.</th>
                   <th>m/min</th>
                   <th>Temp.</th>
                   <th>Belt</th>
-                  ${ME5_PULLEY_COLS.map(p => `<th>${esc(p)}</th>`).join('')}
+                  ${lineCfg.pulleyCols.map(p => `<th>${esc(p)}</th>`).join('')}
                 </tr>
               </thead>
               <tbody>
@@ -11581,7 +12102,7 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
 
             <div class="chk-doc-foot">
               <span>Controlled Copy - This document must not be copied or disseminated in any way. Internal Use Only</span>
-              <span class="mono-font">${esc(rec.sopNo || 'BHS-ME5')} • ${esc(rawLine)} • ${ME5_NN_EQUIP_NOS.length} Tunnel Conveyor Unit(s)</span>
+              <span class="mono-font">${esc(rec.sopNo || 'BHS-ME5')} • ${esc(rawLine)} • ${lineCfg.equipNos.length} Tunnel Conveyor Unit(s)</span>
             </div>
           </div>
         </div>
@@ -11612,10 +12133,12 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
 
     const refreshCksRowAndToolbar = (no) => {
       const noUp = String(no || '').trim().toUpperCase();
-      const uItem = unitByNo[noUp];
+      const uItem = findUnitForRowNo(noUp);
       const rowEl = container.querySelector(`[data-cks-row="${noUp}"]`);
-      const spec = getUnitTechSpec(rawLine, noUp);
-      const ampShaded = ME5_NO_AMP_ROWS.has(noUp);
+      const baseNo = noUp.replace(/H$/i, '');
+      const paddedNo = baseNo.length === 1 ? `0${baseNo}` : baseNo;
+      const spec = getUnitTechSpec(rawLine, noUp) || getUnitTechSpec(rawLine, paddedNo);
+      const ampShaded = lineCfg.noAmpRows.has(noUp) || lineCfg.noAmpRows.has(baseNo);
       const curEval = (!ampShaded && uItem) ? evaluateMeasuredCondition('paramCurrent', uItem.paramCurrent, spec) : { status: '', rangeTxt: '' };
       const spdEval = uItem ? evaluateMeasuredCondition('paramSpeed', uItem.paramSpeed, spec) : { status: '', rangeTxt: '' };
 
@@ -11631,7 +12154,7 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
       }
 
       if (rowEl && uItem) {
-        const hasOver = getOverheatPulleyEntries(uItem).length > 0;
+        const hasOver = getOverheatPulleyEntries(uItem, rec).length > 0;
         const isNg = Boolean(
           hasOver ||
           uItem.condition === 'NG' ||
@@ -11655,28 +12178,45 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
         pNgPill.textContent = ngCnt > 0 ? `⚠ PULLEY / ROLLER INSPECTION: NG (${ngCnt} No. > 45°C)` : '';
       }
 
-      const activeHlSet = new Set();
-      (rec.units || []).forEach(uu => {
-        getOverheatPulleyEntries(uu).forEach(e => activeHlSet.add(e.key));
-        if (parseMultiList(uu.btnTasks).includes('Part Replacement')) {
-          parseMultiList(uu.btnReplacePulleys).forEach(l => activeHlSet.add(l));
-        }
-      });
-      container.querySelectorAll('[data-cks-part-row]').forEach(tr => {
-        const rowLetters = (tr.getAttribute('data-cks-part-row') || '').split(',').filter(Boolean);
-        const matched = rowLetters.some(l => activeHlSet.has(l));
+      const liveMatrixMap = computeHighlightedMatrixState();
+      container.querySelectorAll('[data-cks-part-row-idx]').forEach(tr => {
+        const rIdx = Number(tr.getAttribute('data-cks-part-row-idx'));
+        const rowLettersSet = liveMatrixMap.get(rIdx) || null;
+        const matched = Boolean(rowLettersSet && rowLettersSet.size > 0);
         tr.classList.toggle('cks-part-row-hl', matched);
         tr.querySelectorAll('[data-cks-part-det]').forEach(td => td.classList.toggle('cks-part-detail-hl', matched));
         tr.querySelectorAll('[data-cks-part-letter]').forEach(td => {
           const l = td.getAttribute('data-cks-part-letter');
-          td.classList.toggle('cks-part-no-hl', Boolean(l && activeHlSet.has(l)));
+          td.classList.toggle('cks-part-no-hl', Boolean(l && rowLettersSet && rowLettersSet.has(l)));
         });
       });
     };
 
+    // Quick Line Switcher in Checksheet toolbar (switches to existing record for that line, or creates a fresh draft for that line)
+    container.querySelector('#cks-line-quickpick')?.addEventListener('change', (e) => {
+      const targetLn = normalizeChecksheetLineKey(e.target.value);
+      if (!isConfiguredChecksheetLine(targetLn) || targetLn === rawLine) return;
+      const existingRec = checksheetRecs.find(x => normalizeChecksheetLineKey(x.lineEquipment) === targetLn);
+      if (existingRec) {
+        state.checksheetId = String(existingRec.createdAt);
+        state.checklistId = String(existingRec.createdAt);
+        renderChecksheet(container);
+      } else {
+        const nr = createDraftChecksheetForLine(targetLn);
+        state.records.unshift(nr);
+        state.activeId = nr.createdAt;
+        state.checksheetId = nr.createdAt;
+        state.checklistId = nr.createdAt;
+        state.activeUnitIdx = 0;
+        state.isDirty = true;
+        saveRecords();
+        renderChecksheet(container);
+      }
+    });
+
     // "⚡ Simulation Values" in Checksheet tab — matches Checklist Measured Value (A & m/min) by conveyor No.
     container.querySelector('#cks-sim-values-btn')?.addEventListener('click', () => {
-      ME5_NN_EQUIP_NOS.forEach(no => {
+      lineCfg.equipNos.forEach(no => {
         const uItem = ensureCksUnit(no);
         simulateUnitOptimumValues(uItem, rawLine, rec, true);
       });
