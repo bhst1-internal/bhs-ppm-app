@@ -869,6 +869,28 @@
   #ppm-root .ptm-temp-field{display:flex;align-items:center;gap:5px}
   #ppm-root .ptm-temp-inp{width:84px!important;min-height:30px!important;padding:4px 8px!important;text-align:center;font-size:.82rem!important;font-weight:800;border:1.5px solid #dc2626!important;border-radius:6px!important;background:#ffffff!important;color:#7f1d1d!important;font-family:ui-monospace,monospace}
   #ppm-root .ptm-summary-strip{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 10px;border-radius:7px;background:#fff1f2;border:1px solid #fecdd3;margin-top:6px;margin-bottom:8px;font-size:.73rem;color:#9f1239;font-weight:700}
+  #ppm-root #ppm-modal-box.wide-btn-modal{max-width:600px}
+  #ppm-root .btn-part-matrix-wrap{background:#f0fdf4;border:1.5px solid #34d399;border-radius:9px;padding:10px 11px;margin-top:-2px;margin-bottom:11px;animation:ppmFadeIn .15s ease}
+  #ppm-root .btn-part-head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+  #ppm-root .btn-part-title{font-size:.75rem;font-weight:800;color:#065f46;text-transform:uppercase;letter-spacing:.03em}
+  #ppm-root .btn-part-pills{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+  #ppm-root .btn-part-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:6px;background:#fef08a;border:1.5px solid #ca8a04;color:#422006;font-size:.72rem;font-weight:800;font-family:ui-monospace,monospace}
+  #ppm-root .btn-pulley-pick-bar{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+  #ppm-root .btn-pulley-chip{border:1px solid #cbd5e1;background:#ffffff;color:#0f172a;border-radius:5px;padding:2px 6px;font-size:.69rem;font-weight:800;cursor:pointer;line-height:1.25;transition:all .12s}
+  #ppm-root .btn-pulley-chip:hover{border-color:#059669;background:#ecfdf5}
+  #ppm-root .btn-pulley-chip.active{background:#f59e0b;border-color:#b45309;color:#ffffff;box-shadow:0 1px 3px rgba(180,83,9,.3)}
+  #ppm-root table.btn-parts-matrix{width:100%;border-collapse:collapse;border:1.5px solid #0f172a;background:#ffffff}
+  #ppm-root table.btn-parts-matrix th,#ppm-root table.btn-parts-matrix td{border:1px solid #334155;padding:3px 4px;font-size:.7rem;text-align:center;vertical-align:middle;color:#0f172a;line-height:1.2}
+  #ppm-root table.btn-parts-matrix thead th{background:#cbd5e1;font-weight:800;font-size:.68rem}
+  #ppm-root table.btn-parts-matrix td.bpm-letter{cursor:pointer;user-select:none;transition:background .12s}
+  #ppm-root table.btn-parts-matrix td.bpm-letter.allowed:hover{background:#dcfce7}
+  #ppm-root table.btn-parts-matrix td.bpm-letter.not-allowed{color:#94a3b8;background:#f8fafc;cursor:not-allowed}
+  #ppm-root table.btn-parts-matrix tr.pm-row-hl td{background:#fef9c3!important;color:#422006!important;font-weight:800!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #ppm-root table.btn-parts-matrix tr.pm-row-hl td.pm-detail-hl{background:#fde047!important;color:#713f12!important;font-weight:900!important}
+  #ppm-root table.btn-parts-matrix td.pm-no-hl{background:#f59e0b!important;color:#ffffff!important;font-weight:900!important;box-shadow:inset 0 0 0 1.5px #92400e!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #ppm-root table.cks-parts-tbl tr.cks-part-row-hl td{background:#fef9c3!important;color:#422006!important;font-weight:800!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #ppm-root table.cks-parts-tbl tr.cks-part-row-hl td.cks-part-detail-hl{background:#fde047!important;color:#713f12!important;font-weight:900!important}
+  #ppm-root table.cks-parts-tbl td.cks-part-no-hl{background:#f59e0b!important;color:#ffffff!important;font-weight:900!important;box-shadow:inset 0 0 0 1.5px #92400e!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 
   /* Print Styles */
   @media print{
@@ -1243,6 +1265,63 @@
     return [...ME5_PULLEY_COLS];
   }
 
+  function getPartMatrixRowForPulley(letter) {
+    const key = String(letter || '').trim();
+    if (!key) return null;
+    for (let i = 0; i < ME5_PARTS_TABLE.length; i++) {
+      const pr = ME5_PARTS_TABLE[i];
+      if (pr.letters.includes(key)) {
+        return { rowIdx: i, ...pr };
+      }
+    }
+    return null;
+  }
+
+  function extractNgPulleysFromUnit(unitItem) {
+    if (!unitItem || typeof unitItem !== 'object') return [];
+    const allowed = new Set(getAllowedPulleysForUnit(unitItem));
+    const found = [];
+    const addIfAllowed = (k) => {
+      const clean = String(k || '').trim();
+      if (clean && allowed.has(clean) && !found.includes(clean)) found.push(clean);
+    };
+    getOverheatPulleyEntries(unitItem).forEach(e => addIfAllowed(e.key));
+    parseMultiList(unitItem.btnReplacePulleys).forEach(addIfAllowed);
+    const remStr = `${unitItem.ngRemarks || ''} ${unitItem.reasonDetail || ''}`;
+    const parenMatch = remStr.match(/Pulley Temp\s*>\s*45°C\s*\(([^)]+)\)/i);
+    if (parenMatch && parenMatch[1]) {
+      parenMatch[1].split(',').forEach(seg => {
+        const m = seg.trim().match(/^([A-Za-z]\d?)\s*:/);
+        if (m) addIfAllowed(m[1]);
+      });
+    }
+    return found;
+  }
+
+  function buildPulleyReplacementSummary(pulleyLetters) {
+    const list = Array.isArray(pulleyLetters) ? pulleyLetters.filter(Boolean) : [];
+    const details = [];
+    const partNoSet = new Set();
+    list.forEach(l => {
+      const pr = getPartMatrixRowForPulley(l);
+      if (!pr) return;
+      const pNos = [pr.part1, pr.part2].filter(Boolean);
+      pNos.forEach(pn => partNoSet.add(pn));
+      details.push({
+        letter: l,
+        partNoStr: pNos.join(' / '),
+        dimA: pr.dimA,
+        dimB: pr.dimB,
+        shaft: pr.shaft,
+        rowIdx: pr.rowIdx
+      });
+    });
+    return {
+      details,
+      partNos: Array.from(partNoSet)
+    };
+  }
+
   function getOverheatPulleyEntries(unitItem) {
     if (!unitItem || !unitItem.pulleyTemps || typeof unitItem.pulleyTemps !== 'object') return [];
     const noUp = String(unitItem.equipNo || '').trim().toUpperCase();
@@ -1600,7 +1679,7 @@
       beltConvMethod: '', pulleyRollerMethod: '', tunnelSpiralMethod: '',
       condition: '', reasonDetail: '', acmIssued: false,
       ngCols: '', ngItems: '', ngResultCat: '', ngRemarks: '', ngAcmIssued: false,
-      btnResolved: false, btnTasks: '', btnRemarks: '',
+      btnResolved: false, btnTasks: '', btnRemarks: '', btnReplacePulleys: '', btnPartNos: '',
       resultCat: '', paramSpeed: '', paramTemp: '', paramCurrent: '', paramVoltage: '', resultDetail: '',
       pulleyTemps: {},
       chkDriveUnit: '', chkChainTb: '', chkBeltConv: '', chkPulleyRoller: '', chkTunnelSpiral: ''
@@ -4922,6 +5001,7 @@
                       ${btnTaskPills.length
                         ? btnTaskPills.map(tk => `<span class="btn-rem-tag task-item">✔ ${esc(tk)}</span>`).join('')
                         : `<span style="font-size:.69rem;color:#b91c1c;font-weight:700">No Task Performed selected</span>`}
+                      ${ngU.btnPartNos ? `<span class="btn-part-pill" style="font-size:.66rem;padding:2px 7px">🔩 Part No.: ${esc(ngU.btnPartNos)}${ngU.btnReplacePulleys ? ` (Pulley ${esc(ngU.btnReplacePulleys)})` : ''}</span>` : ''}
                     </div>
                     <label class="f" style="margin-top:auto">Action Taken / Resolution Details
                       <textarea data-btn-rem-detail="${ngIdx}" placeholder="Describe the action taken to resolve the NG issue...">${esc(ngU.btnRemarks || '')}</textarea>
@@ -5906,6 +5986,8 @@
               unitItem.btnResolved = false;
               unitItem.btnTasks = '';
               unitItem.btnRemarks = '';
+              unitItem.btnReplacePulleys = '';
+              unitItem.btnPartNos = '';
               unitItem.ngCols = (ngRes.ngCols || []).join(', ');
               unitItem.ngItems = ngLabelsStr;
               unitItem.ngResultCat = ngRes.resultCat || '';
@@ -5964,6 +6046,8 @@
             target0.condition = 'OK';
             target0.btnResolved = true;
             target0.btnTasks = btnRes.btnTasks;
+            target0.btnReplacePulleys = btnRes.btnReplacePulleys || '';
+            target0.btnPartNos = btnRes.btnPartNos || '';
             target0.btnRemarks = btnRes.remarks;
             target0.acmIssued = Boolean(btnRes.acmIssued);
             target0.resultCat = btnRes.resultCat;
@@ -6020,6 +6104,8 @@
               unitItem.btnResolved = false;
               unitItem.btnTasks = '';
               unitItem.btnRemarks = '';
+              unitItem.btnReplacePulleys = '';
+              unitItem.btnPartNos = '';
               unitItem.resultCat = '';
               if (!isMe3Table) {
                 unitItem.paramCurrent = '';
@@ -6772,10 +6858,14 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
           overlay.innerHTML = `<div id="ppm-modal-box"><div id="ppm-modal-title"></div><div id="ppm-modal-msg"></div><input type="password" id="ppm-modal-input" autocomplete="new-password"/><div id="ppm-modal-actions"></div></div>`;
         }
         if (overlay.parentNode !== ROOT) ROOT.appendChild(overlay);
+        const modalBoxEl = overlay.querySelector('#ppm-modal-box');
         const titleEl = overlay.querySelector('#ppm-modal-title');
         const msgEl = overlay.querySelector('#ppm-modal-msg');
         const inputEl = overlay.querySelector('#ppm-modal-input');
         const actionsEl = overlay.querySelector('#ppm-modal-actions');
+
+        const isChecksheetUnit = Boolean(isChecksheetSop(r) && targetUnit);
+        if (modalBoxEl) modalBoxEl.classList.toggle('wide-btn-modal', isChecksheetUnit);
 
         const initTaskSet = new Set(
           parseMultiList(targetUnit?.btnTasks || (targetUnit?.acmIssued ? 'ACM Issued' : ''))
@@ -6786,6 +6876,10 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
           date: targetUnit?.afterImageDate || '',
           time: targetUnit?.afterImageTime || ''
         };
+
+        const allowedUnitPulleys = isChecksheetUnit ? getAllowedPulleysForUnit(targetUnit) : [];
+        const allowedUnitSet = new Set(allowedUnitPulleys);
+        const selectedPartPulleySet = new Set(isChecksheetUnit ? extractNgPulleysFromUnit(targetUnit) : []);
 
         const refNgItems = targetUnit?.ngItems || '';
         const refNgRemarks = targetUnit?.ngRemarks || (!targetUnit?.btnResolved ? (targetUnit?.reasonDetail || '') : '');
@@ -6810,15 +6904,19 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
           <div class="ng-items-grid" id="btn-tasks-grid">
             ${TASKS_PERFORMED.map(task => {
               const isSel = initTaskSet.has(task);
+              const subHint = (isChecksheetUnit && task === 'Part Replacement')
+                ? ` <span style="font-size:.66rem;color:#047857;font-weight:800">(Auto-displays Checksheet Part No. Matrix)</span>`
+                : '';
               return `<label class="ng-item-chk-lbl ${isSel ? 'checked' : ''}" data-btn-task-lbl="${esc(task)}" style="${isSel ? 'border-color:#059669;background:#ecfdf5' : ''}">
                 <span class="ng-item-chk-left">
                   <input type="checkbox" data-btn-task-chk="${esc(task)}" style="accent-color:#059669" ${isSel ? 'checked' : ''}/>
-                  <span class="ng-item-chk-name">${esc(task)}</span>
+                  <span class="ng-item-chk-name">${esc(task)}${subHint}</span>
                 </span>
               </label>`;
             }).join('')}
           </div>
           <div id="btn-tasks-err" class="ng-modal-err" style="margin-top:-6px;margin-bottom:8px">Please select at least one Task Performed.</div>
+          ${isChecksheetUnit ? `<div id="btn-part-matrix-container" class="btn-part-matrix-wrap" style="${initTaskSet.has('Part Replacement') ? '' : 'display:none'}"></div>` : ''}
 
           <label class="ng-modal-lbl">Result <span style="color:#dc2626">*</span></label>
           <div class="ng-res-grid" id="btn-res-grid">
@@ -6850,6 +6948,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
 
         const tasksGridEl = msgEl.querySelector('#btn-tasks-grid');
         const tasksErrEl = msgEl.querySelector('#btn-tasks-err');
+        const partMatrixWrapEl = msgEl.querySelector('#btn-part-matrix-container');
         const resGridEl = msgEl.querySelector('#btn-res-grid');
         const resErrEl = msgEl.querySelector('#btn-res-err');
         const taEl = msgEl.querySelector('#btn-remarks-textarea');
@@ -6862,13 +6961,132 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
         const afterStatusEl = msgEl.querySelector('#btn-after-status');
         const afterTsEl = msgEl.querySelector('#btn-after-ts');
 
+        const syncPartReplacementRemarks = () => {
+          if (!isChecksheetUnit || !taEl) return;
+          const orderedSel = allowedUnitPulleys.filter(l => selectedPartPulleySet.has(l));
+          const { details } = buildPulleyReplacementSummary(orderedSel);
+          const curTxt = taEl.value.trim();
+          if (details.length === 0) {
+            if (/^Replaced Pulley\s+[^|—]+$/i.test(curTxt)) {
+              taEl.value = '';
+            }
+            return;
+          }
+          const summaryTxt = `Replaced ${details.map(d => `Pulley ${d.letter} (Part No.: ${d.partNoStr}, A: ${d.dimA}, B: ${d.dimB}, Shaft: ${d.shaft})`).join('; ')}`;
+          if (!curTxt) {
+            taEl.value = summaryTxt;
+          } else if (/Replaced Pulley [^|—]+/i.test(curTxt)) {
+            taEl.value = curTxt.replace(/Replaced Pulley [^|—]+/i, summaryTxt);
+          } else {
+            taEl.value = `${summaryTxt} — ${curTxt}`;
+          }
+          taEl.classList.remove('err');
+          remErrEl?.classList.remove('visible');
+        };
+
+        const renderPartMatrixPanel = (autoUpdateRemarks = false) => {
+          if (!isChecksheetUnit || !partMatrixWrapEl) return;
+          const orderedSel = allowedUnitPulleys.filter(l => selectedPartPulleySet.has(l));
+          const { details } = buildPulleyReplacementSummary(orderedSel);
+
+          const pillsHtml = details.length > 0
+            ? `<div class="btn-part-pills">
+                ${details.map(d => `<span class="btn-part-pill">🔧 Pulley ${esc(d.letter)} ➜ Part No.: ${esc(d.partNoStr)} (A:${esc(d.dimA)} • B:${esc(d.dimB)} • Shaft:${esc(d.shaft)})</span>`).join('')}
+              </div>`
+            : `<div style="font-size:.72rem;color:#92400e;background:#fffbeb;border:1px dashed #f59e0b;border-radius:6px;padding:5px 8px;margin-bottom:8px;font-weight:700">Select the Pulley letter(s) below (or click directly inside the matrix) to highlight its Part No., A, B &amp; Shaft Type.</div>`;
+
+          const pulleyChipsHtml = `
+            <div style="font-size:.69rem;font-weight:700;color:#065f46;margin-bottom:4px">Active Checksheet Pulleys for No. ${esc(targetUnit?.equipNo || '—')} (tap to toggle replacement):</div>
+            <div class="btn-pulley-pick-bar">
+              ${allowedUnitPulleys.map(l => `<button type="button" class="btn-pulley-chip ${selectedPartPulleySet.has(l) ? 'active' : ''}" data-btn-pchip="${esc(l)}">${esc(l)}</button>`).join('')}
+            </div>`;
+
+          const matrixRowsHtml = ME5_PARTS_TABLE.map(pr => {
+            const rowMatched = pr.letters.some(l => selectedPartPulleySet.has(l));
+            const paddedLetters = Array.from({ length: 6 }, (_, i) => pr.letters[i] || '');
+            return `<tr class="${rowMatched ? 'pm-row-hl' : ''}">
+              ${paddedLetters.map(l => {
+                if (!l) return `<td></td>`;
+                const isPicked = selectedPartPulleySet.has(l);
+                const isAllowed = allowedUnitSet.has(l);
+                return `<td class="b bpm-letter ${isPicked ? 'pm-no-hl' : ''} ${isAllowed ? 'allowed' : 'not-allowed'}" ${isAllowed ? `data-bpm-letter="${esc(l)}" title="Click to toggle Pulley ${esc(l)}"` : `title="Pulley ${esc(l)} not applicable for No. ${esc(targetUnit?.equipNo || '')}"`}>${esc(l)}</td>`;
+              }).join('')}
+              <td class="mono-font ${rowMatched ? 'pm-detail-hl' : ''}">${esc(pr.part1)}</td>
+              <td class="mono-font ${rowMatched ? 'pm-detail-hl' : ''}">${esc(pr.part2)}</td>
+              <td class="mono-font ${rowMatched ? 'pm-detail-hl' : ''}">${esc(pr.dimA)}</td>
+              <td class="mono-font ${rowMatched ? 'pm-detail-hl' : ''}">${esc(pr.dimB)}</td>
+              <td class="b ${rowMatched ? 'pm-detail-hl' : ''}">${esc(pr.shaft)}</td>
+            </tr>`;
+          }).join('');
+
+          partMatrixWrapEl.innerHTML = `
+            <div class="btn-part-head">
+              <span class="btn-part-title">🔩 Pulley Part Replacement Matrix (Checksheet Reference)</span>
+              <span style="font-size:.68rem;font-weight:800;color:#047857">${orderedSel.length ? `${orderedSel.length} Pulley Selected` : 'Select Pulley No.'}</span>
+            </div>
+            ${pillsHtml}
+            ${pulleyChipsHtml}
+            <div style="overflow-x:auto">
+              <table class="btn-parts-matrix">
+                <colgroup>
+                  <col style="width:5.2%"/><col style="width:5.2%"/><col style="width:5.2%"/><col style="width:5.2%"/><col style="width:5.8%"/><col style="width:5.8%"/>
+                  <col style="width:20.5%"/><col style="width:20.5%"/><col style="width:8.8%"/><col style="width:8.8%"/><col style="width:9%"/>
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th colspan="6">No.</th>
+                    <th colspan="2">Parts No.</th>
+                    <th>A</th>
+                    <th>B</th>
+                    <th>Shaft Type</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${matrixRowsHtml}
+                </tbody>
+              </table>
+            </div>`;
+
+          const toggleLetter = (letter) => {
+            if (!letter || !allowedUnitSet.has(letter)) return;
+            if (selectedPartPulleySet.has(letter)) selectedPartPulleySet.delete(letter);
+            else selectedPartPulleySet.add(letter);
+            renderPartMatrixPanel(true);
+          };
+
+          partMatrixWrapEl.querySelectorAll('[data-btn-pchip]').forEach(chip => {
+            chip.addEventListener('click', () => toggleLetter(chip.getAttribute('data-btn-pchip')));
+          });
+          partMatrixWrapEl.querySelectorAll('[data-bpm-letter]').forEach(td => {
+            td.addEventListener('click', () => toggleLetter(td.getAttribute('data-bpm-letter')));
+          });
+
+          if (autoUpdateRemarks) syncPartReplacementRemarks();
+        };
+
+        if (isChecksheetUnit && initTaskSet.has('Part Replacement')) {
+          renderPartMatrixPanel(!checkReq(targetUnit?.btnRemarks) && selectedPartPulleySet.size > 0);
+        }
+
         msgEl.querySelectorAll('[data-btn-task-chk]').forEach(chk => {
           chk.addEventListener('change', () => {
+            const taskName = chk.getAttribute('data-btn-task-chk');
             const lbl = chk.closest('label');
             if (lbl) {
               lbl.classList.toggle('checked', chk.checked);
               lbl.style.borderColor = chk.checked ? '#059669' : '';
               lbl.style.background = chk.checked ? '#ecfdf5' : '';
+            }
+            if (isChecksheetUnit && taskName === 'Part Replacement' && partMatrixWrapEl) {
+              if (chk.checked) {
+                if (selectedPartPulleySet.size === 0) {
+                  extractNgPulleysFromUnit(targetUnit).forEach(l => selectedPartPulleySet.add(l));
+                }
+                partMatrixWrapEl.style.display = '';
+                renderPartMatrixPanel(selectedPartPulleySet.size > 0);
+              } else {
+                partMatrixWrapEl.style.display = 'none';
+              }
             }
             if (msgEl.querySelector('[data-btn-task-chk]:checked')) {
               tasksGridEl?.classList.remove('err');
@@ -6932,6 +7150,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
 
         actionsEl.innerHTML = '';
         const close = res => {
+          if (modalBoxEl) modalBoxEl.classList.remove('wide-btn-modal');
           overlay.classList.remove('active');
           resolve(res);
         };
@@ -6971,8 +7190,15 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
             afterErrEl?.classList.add('visible');
             return;
           }
+          const hasPartRep = pickedTasks.includes('Part Replacement');
+          const orderedReplacePulleys = (isChecksheetUnit && hasPartRep)
+            ? allowedUnitPulleys.filter(l => selectedPartPulleySet.has(l))
+            : [];
+          const repSummary = buildPulleyReplacementSummary(orderedReplacePulleys);
           close({
             btnTasks: pickedTasks.join(', '),
+            btnReplacePulleys: orderedReplacePulleys.join(', '),
+            btnPartNos: repSummary.partNos.join(', '),
             acmIssued: pickedTasks.includes('ACM Issued'),
             resultCat: selectedResult,
             remarks: textVal,
@@ -7013,6 +7239,8 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
       targetU.condition = 'OK';
       targetU.btnResolved = true;
       targetU.btnTasks = btnRes.btnTasks;
+      targetU.btnReplacePulleys = btnRes.btnReplacePulleys || '';
+      targetU.btnPartNos = btnRes.btnPartNos || '';
       targetU.btnRemarks = btnRes.remarks;
       targetU.acmIssued = Boolean(btnRes.acmIssued);
       targetU.resultCat = btnRes.resultCat;
@@ -7069,6 +7297,8 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
           targetU.btnResolved = false;
           targetU.btnTasks = '';
           targetU.btnRemarks = '';
+          targetU.btnReplacePulleys = '';
+          targetU.btnPartNos = '';
           targetU.ngCols = (ngRes.ngCols || []).join(', ');
           targetU.ngItems = (ngRes.ngCols || []).map(k => UNIT_COL_META[k]?.label || k).join(', ');
           targetU.ngResultCat = ngRes.resultCat || '';
@@ -7156,6 +7386,8 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
           targetU.btnResolved = false;
           targetU.btnTasks = '';
           targetU.btnRemarks = '';
+          targetU.btnReplacePulleys = '';
+          targetU.btnPartNos = '';
           targetU.ngCols = '';
           targetU.ngItems = '';
           targetU.ngResultCat = '';
@@ -11220,15 +11452,24 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
       </tr>`;
     }).join('');
 
+    const highlightedChecksheetPulleys = new Set();
+    (rec.units || []).forEach(uItem => {
+      getOverheatPulleyEntries(uItem).forEach(e => highlightedChecksheetPulleys.add(e.key));
+      if (parseMultiList(uItem.btnTasks).includes('Part Replacement')) {
+        parseMultiList(uItem.btnReplacePulleys).forEach(l => highlightedChecksheetPulleys.add(l));
+      }
+    });
+
     const partsRowsHtml = ME5_PARTS_TABLE.map(pr => {
+      const rowMatched = pr.letters.some(l => highlightedChecksheetPulleys.has(l));
       const paddedLetters = Array.from({ length: 6 }, (_, i) => pr.letters[i] || '');
-      return `<tr>
-        ${paddedLetters.map(l => `<td class="b">${esc(l)}</td>`).join('')}
-        <td class="mono-font">${esc(pr.part1)}</td>
-        <td class="mono-font">${esc(pr.part2)}</td>
-        <td class="mono-font">${esc(pr.dimA)}</td>
-        <td class="mono-font">${esc(pr.dimB)}</td>
-        <td class="b">${esc(pr.shaft)}</td>
+      return `<tr class="${rowMatched ? 'cks-part-row-hl' : ''}" data-cks-part-row="${esc(pr.letters.join(','))}">
+        ${paddedLetters.map(l => `<td class="b ${(l && highlightedChecksheetPulleys.has(l)) ? 'cks-part-no-hl' : ''}" ${l ? `data-cks-part-letter="${esc(l)}"` : ''}>${esc(l)}</td>`).join('')}
+        <td class="mono-font ${rowMatched ? 'cks-part-detail-hl' : ''}" data-cks-part-det="1">${esc(pr.part1)}</td>
+        <td class="mono-font ${rowMatched ? 'cks-part-detail-hl' : ''}" data-cks-part-det="1">${esc(pr.part2)}</td>
+        <td class="mono-font ${rowMatched ? 'cks-part-detail-hl' : ''}" data-cks-part-det="1">${esc(pr.dimA)}</td>
+        <td class="mono-font ${rowMatched ? 'cks-part-detail-hl' : ''}" data-cks-part-det="1">${esc(pr.dimB)}</td>
+        <td class="b ${rowMatched ? 'cks-part-detail-hl' : ''}" data-cks-part-det="1">${esc(pr.shaft)}</td>
       </tr>`;
     }).join('');
 
@@ -11415,6 +11656,24 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
         pNgPill.style.display = ngCnt > 0 ? '' : 'none';
         pNgPill.textContent = ngCnt > 0 ? `⚠ PULLEY / ROLLER INSPECTION: NG (${ngCnt} No. > 45°C)` : '';
       }
+
+      const activeHlSet = new Set();
+      (rec.units || []).forEach(uu => {
+        getOverheatPulleyEntries(uu).forEach(e => activeHlSet.add(e.key));
+        if (parseMultiList(uu.btnTasks).includes('Part Replacement')) {
+          parseMultiList(uu.btnReplacePulleys).forEach(l => activeHlSet.add(l));
+        }
+      });
+      container.querySelectorAll('[data-cks-part-row]').forEach(tr => {
+        const rowLetters = (tr.getAttribute('data-cks-part-row') || '').split(',').filter(Boolean);
+        const matched = rowLetters.some(l => activeHlSet.has(l));
+        tr.classList.toggle('cks-part-row-hl', matched);
+        tr.querySelectorAll('[data-cks-part-det]').forEach(td => td.classList.toggle('cks-part-detail-hl', matched));
+        tr.querySelectorAll('[data-cks-part-letter]').forEach(td => {
+          const l = td.getAttribute('data-cks-part-letter');
+          td.classList.toggle('cks-part-no-hl', Boolean(l && activeHlSet.has(l)));
+        });
+      });
     };
 
     // "⚡ Simulation Values" in Checksheet tab — matches Checklist Measured Value (A & m/min) by conveyor No.
