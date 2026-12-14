@@ -832,15 +832,23 @@
   #ppm-root table.cks-table tbody tr.chk-row-ng td:not(.cks-shaded){background:#fef2f2}
   #ppm-root table.cks-table td.cks-no-cell{font-weight:900;background:#f1f5f9!important;font-size:9px}
   #ppm-root table.cks-table td.cks-shaded{background:#808080!important;color:transparent!important;pointer-events:none;user-select:none}
+  #ppm-root table.cks-table td.cks-inp-td{padding:0!important}
+  #ppm-root input.cks-cell-inp{width:100%;height:20px;min-height:0!important;border:none!important;border-radius:0!important;background:transparent!important;padding:1px 1px!important;margin:0;text-align:center;font-size:8.6px!important;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;color:inherit;outline:none}
+  #ppm-root input.cks-cell-inp:focus{background:rgba(37,99,235,.08)!important;box-shadow:inset 0 0 0 1.5px #2563eb}
+  #ppm-root table.cks-table td.cks-temp-ng{background:#fca5a5!important;color:#7f1d1d!important;font-weight:900!important;box-shadow:inset 0 0 0 1.5px #dc2626!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #ppm-root table.cks-table td.cks-temp-ng input.cks-cell-inp{color:#7f1d1d!important;font-weight:900!important}
   #ppm-root table.cks-parts-tbl{width:470px;max-width:100%;border-collapse:collapse;border:1.5px solid #0f172a;margin-top:4px}
   #ppm-root table.cks-parts-tbl th,#ppm-root table.cks-parts-tbl td{border:1px solid #1e293b;padding:2.5px 5px;font-size:8.8px;text-align:center;vertical-align:middle;color:#0f172a}
   #ppm-root table.cks-parts-tbl thead th{background:#cbd5e1;font-weight:800}
   #ppm-root .me5-pulley-card{margin-top:10px;padding:10px 12px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:9px}
   #ppm-root .me5-pulley-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px;margin-top:8px}
-  #ppm-root .me5-pulley-cell{display:flex;flex-direction:column;gap:2px;align-items:center;background:#ffffff;border:1px solid #cbd5e1;border-radius:6px;padding:4px 3px}
+  #ppm-root .me5-pulley-cell{display:flex;flex-direction:column;gap:2px;align-items:center;background:#ffffff;border:1px solid #cbd5e1;border-radius:6px;padding:4px 3px;transition:all .14s}
   #ppm-root .me5-pulley-cell.shaded{background:#e2e8f0;border-color:#cbd5e1;opacity:.55}
   #ppm-root .me5-pulley-cell span{font-size:.66rem;font-weight:800;color:#0f172a}
   #ppm-root .me5-pulley-cell input{width:100%;min-height:24px!important;padding:2px 3px!important;font-size:.7rem!important;text-align:center;border:1px solid #cbd5e1;border-radius:4px;font-family:ui-monospace,monospace}
+  #ppm-root .me5-pulley-cell.temp-ng{background:#fee2e2!important;border-color:#dc2626!important;box-shadow:0 0 0 1px #dc2626}
+  #ppm-root .me5-pulley-cell.temp-ng span{color:#b91c1c!important}
+  #ppm-root .me5-pulley-cell.temp-ng input{background:#fca5a5!important;border-color:#dc2626!important;color:#7f1d1d!important;font-weight:900!important}
 
   /* Print Styles */
   @media print{
@@ -1191,68 +1199,273 @@
     });
   }
 
-  function simulateUnitOptimumValues(unitItem, lineEquipment, rec = null) {
+  const ME5_PULLEY_MAX_TEMP_C = 45;
+
+  function normalizeLineKey(lineCode) {
+    return String(lineCode || '').trim().toUpperCase().replace(/^([A-Z]+)0+(\d+)$/, '$1$2');
+  }
+
+  function normalizeConveyorNoKey(equipNo) {
+    return String(equipNo || '').trim().toUpperCase().replace(/H$/i, '').replace(/^0+(\d)/, '$1');
+  }
+
+  function isPulleyTempOverLimit(val) {
+    if (val === undefined || val === null || String(val).trim() === '') return false;
+    const n = parseFloat(String(val).trim());
+    return !isNaN(n) && n > ME5_PULLEY_MAX_TEMP_C;
+  }
+
+  function getOverheatPulleyEntries(unitItem) {
+    if (!unitItem || !unitItem.pulleyTemps || typeof unitItem.pulleyTemps !== 'object') return [];
+    const noUp = String(unitItem.equipNo || '').trim().toUpperCase();
+    const allowed = ME5_ROW_ACTIVE_PULLEYS[noUp]
+      ? new Set(ME5_ROW_ACTIVE_PULLEYS[noUp])
+      : null;
+    const out = [];
+    ME5_PULLEY_COLS.forEach(pCol => {
+      if (allowed && !allowed.has(pCol)) return;
+      const raw = unitItem.pulleyTemps[pCol];
+      if (isPulleyTempOverLimit(raw)) {
+        out.push({ key: pCol, val: String(raw).trim() });
+      }
+    });
+    return out;
+  }
+
+  function syncUnitPulleyTempStatus(unitItem) {
+    if (!unitItem || typeof unitItem !== 'object') return false;
+    const overEntries = getOverheatPulleyEntries(unitItem);
+    if (overEntries.length > 0) {
+      if (!unitItem._pulleyTempAutoNg) {
+        unitItem._prevCondBeforePulleyNg = unitItem.condition || '';
+      }
+      unitItem._pulleyTempAutoNg = true;
+      unitItem.pulleyRollerMethod = 'NG';
+      unitItem.chkPulleyRoller = 'NG';
+      unitItem.condition = 'NG';
+      unitItem.btnResolved = false;
+
+      UNIT_LIST_COLUMNS.forEach(col => {
+        if (col.key === 'pulleyRollerMethod') return;
+        if (!checkReq(unitItem[col.key])) {
+          unitItem[col.key] = col.okVal;
+          unitItem[col.chkKey] = col.okVal;
+        }
+      });
+
+      const ngColList = parseMultiList(unitItem.ngCols);
+      if (!ngColList.includes('pulleyRollerMethod')) ngColList.push('pulleyRollerMethod');
+      unitItem.ngCols = ngColList.join(', ');
+
+      const ngItemList = parseMultiList(unitItem.ngItems);
+      if (!ngItemList.includes('Pulley / Roller Inspection')) ngItemList.push('Pulley / Roller Inspection');
+      unitItem.ngItems = ngItemList.join(', ');
+
+      if (unitItem.resultCat === 'testedOK' || !checkReq(unitItem.resultCat)) {
+        unitItem.resultCat = unitItem.ngResultCat || 'normalRun';
+      }
+      const overSummary = `Pulley Temp > 45°C (${overEntries.map(e => `${e.key}: ${e.val}°C`).join(', ')})`;
+      if (!checkReq(unitItem.ngRemarks) || unitItem._pulleyTempAutoRemark) {
+        unitItem.ngRemarks = overSummary;
+        unitItem.reasonDetail = overSummary;
+        unitItem._pulleyTempAutoRemark = true;
+      }
+      return true;
+    }
+
+    if (unitItem._pulleyTempAutoNg) {
+      unitItem._pulleyTempAutoNg = false;
+      const prevCond = unitItem._prevCondBeforePulleyNg || '';
+      delete unitItem._prevCondBeforePulleyNg;
+
+      const remCols = parseMultiList(unitItem.ngCols).filter(k => k !== 'pulleyRollerMethod');
+      const remItems = parseMultiList(unitItem.ngItems).filter(lbl => lbl !== 'Pulley / Roller Inspection');
+      unitItem.ngCols = remCols.join(', ');
+      unitItem.ngItems = remItems.join(', ');
+
+      if (unitItem._pulleyTempAutoRemark) {
+        unitItem.ngRemarks = '';
+        unitItem.reasonDetail = '';
+        unitItem._pulleyTempAutoRemark = false;
+      }
+
+      const hasOtherInspectionVals = UNIT_LIST_COLUMNS.some(col => col.key !== 'pulleyRollerMethod' && checkReq(unitItem[col.key]));
+      if (prevCond === 'OK' || hasOtherInspectionVals) {
+        unitItem.pulleyRollerMethod = 'OK';
+        unitItem.chkPulleyRoller = 'OK';
+      } else {
+        unitItem.pulleyRollerMethod = '';
+        unitItem.chkPulleyRoller = '';
+      }
+
+      const stillHasAnyNgCol = UNIT_LIST_COLUMNS.some(col => String(unitItem[col.key] || '').trim() === col.ngVal);
+      if (!stillHasAnyNgCol) {
+        if (prevCond === 'OK' || hasOtherInspectionVals) {
+          unitItem.condition = 'OK';
+          unitItem.resultCat = 'testedOK';
+        } else {
+          unitItem.condition = '';
+          unitItem.resultCat = '';
+        }
+      }
+    }
+    return false;
+  }
+
+  function findPeerChecklistMeasuredValues(currentRec, lineCode, equipNo) {
+    if (!state || !Array.isArray(state.records)) return null;
+    const targetLine = normalizeLineKey(lineCode);
+    const targetNo = normalizeConveyorNoKey(equipNo);
+    if (!targetLine || !targetNo) return null;
+
+    const candidates = state.records
+      .filter(r => r && (!currentRec || String(r.createdAt) !== String(currentRec.createdAt)) && (isChecklistSop(r) || isChecksheetSop(r)))
+      .sort((a, b) => {
+        const aPin = (String(a.createdAt) === String(state.checklistId) || String(a.createdAt) === String(state.checksheetId)) ? 1 : 0;
+        const bPin = (String(b.createdAt) === String(state.checklistId) || String(b.createdAt) === String(state.checksheetId)) ? 1 : 0;
+        if (aPin !== bPin) return bPin - aPin;
+        if (Boolean(a.isDraft) !== Boolean(b.isDraft)) return a.isDraft ? -1 : 1;
+        return Number(b.createdAt || 0) - Number(a.createdAt || 0);
+      });
+
+    for (const peer of candidates) {
+      const pUnits = Array.isArray(peer.units) ? peer.units : [];
+      for (const pu of pUnits) {
+        const puLine = normalizeLineKey((pu && pu.lineOverride) || peer.lineEquipment || '');
+        const puNo = normalizeConveyorNoKey(pu && pu.equipNo);
+        if (puLine === targetLine && puNo === targetNo) {
+          const hasValidCur = isValidMeasuredDecimal(pu.paramCurrent, 1, 2, 1);
+          const hasValidSpd = isValidMeasuredDecimal(pu.paramSpeed, 2, 3, 1);
+          if (hasValidCur || hasValidSpd) {
+            return {
+              paramCurrent: hasValidCur ? String(pu.paramCurrent).trim() : '',
+              paramSpeed: hasValidSpd ? String(pu.paramSpeed).trim() : ''
+            };
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  function propagateMeasuredAndPulleyToPeers(sourceRec) {
+    if (!sourceRec || !state || !Array.isArray(state.records)) return;
+    const srcUnits = Array.isArray(sourceRec.units) ? sourceRec.units : [];
+    if (!srcUnits.length) return;
+
+    state.records.forEach(peer => {
+      if (!peer || String(peer.createdAt) === String(sourceRec.createdAt)) return;
+      if (!peer.isDraft) return;
+      if (!isChecklistSop(peer) && !isChecksheetSop(peer)) return;
+
+      let touched = false;
+      (peer.units || []).forEach(pu => {
+        const puLine = normalizeLineKey((pu && pu.lineOverride) || peer.lineEquipment || '');
+        const puNo = normalizeConveyorNoKey(pu && pu.equipNo);
+        if (!puLine || !puNo) return;
+
+        const matchU = srcUnits.find(su =>
+          normalizeLineKey((su && su.lineOverride) || sourceRec.lineEquipment || '') === puLine &&
+          normalizeConveyorNoKey(su && su.equipNo) === puNo
+        );
+        if (!matchU) return;
+
+        const peerAmpExempt = isMe5AmpExemptUnit(pu, peer);
+        if (!peerAmpExempt && checkReq(matchU.paramCurrent) && pu.paramCurrent !== matchU.paramCurrent) {
+          pu.paramCurrent = matchU.paramCurrent;
+          touched = true;
+        }
+        if (checkReq(matchU.paramSpeed) && pu.paramSpeed !== matchU.paramSpeed) {
+          pu.paramSpeed = matchU.paramSpeed;
+          touched = true;
+        }
+        if (getOverheatPulleyEntries(matchU).length > 0 && pu.chkPulleyRoller !== 'NG') {
+          pu.pulleyRollerMethod = 'NG';
+          pu.chkPulleyRoller = 'NG';
+          touched = true;
+        }
+      });
+
+      if (touched) syncParentSummary(peer);
+    });
+  }
+
+  function simulateUnitOptimumValues(unitItem, lineEquipment, rec = null, preferPeerMatch = true) {
     const lineCode = (unitItem && unitItem.lineOverride) || lineEquipment || '';
     const spec = getUnitTechSpec(lineCode, unitItem ? unitItem.equipNo : '');
     const noUpper = String((unitItem && unitItem.equipNo) || '').trim().toUpperCase();
     const ampExempt = Boolean(rec && isChecksheetSop(rec) && ME5_NO_AMP_ROWS.has(noUpper));
+    const peerVals = (preferPeerMatch && rec) ? findPeerChecklistMeasuredValues(rec, lineCode, unitItem ? unitItem.equipNo : '') : null;
 
-    // 1. Measured Value (A) — 1 to 2 integer digits + 1 decimal (0.1 – 99.9)
+    // 1. Measured Value (A) — exact match from Checklist peer if available, else Checklist FLA ±10% range
     let simCurrent = '';
     if (!ampExempt) {
-      simCurrent = '1.2';
-      const fla = spec ? parseFloat(String(spec.amp || '').trim()) : NaN;
-      if (!isNaN(fla) && fla > 0 && fla < 100) {
-        simCurrent = pickRandomTenthsInRange(fla * 0.9, fla * 1.1, fla, 0.1, 99.9);
+      if (peerVals && peerVals.paramCurrent) {
+        simCurrent = peerVals.paramCurrent;
       } else {
-        const kw = spec ? parseFloat(String(spec.kw || '').trim()) : NaN;
-        const estFla = (!isNaN(kw) && kw > 0 && kw < 45) ? Math.min(90, Math.max(1.0, kw * 2.1)) : 2.0;
-        simCurrent = pickRandomTenthsInRange(estFla * 0.92, estFla * 1.08, estFla, 0.5, 99.9);
+        simCurrent = '1.2';
+        const fla = spec ? parseFloat(String(spec.amp || '').trim()) : NaN;
+        if (!isNaN(fla) && fla > 0 && fla < 100) {
+          simCurrent = pickRandomTenthsInRange(fla * 0.9, fla * 1.1, fla, 0.1, 99.9);
+        } else {
+          const kw = spec ? parseFloat(String(spec.kw || '').trim()) : NaN;
+          const estFla = (!isNaN(kw) && kw > 0 && kw < 45) ? Math.min(90, Math.max(1.0, kw * 2.1)) : 2.0;
+          simCurrent = pickRandomTenthsInRange(estFla * 0.92, estFla * 1.08, estFla, 0.5, 99.9);
+        }
       }
     }
 
-    // 2. Measured Value (m/min) — 2 to 3 integer digits + 1 decimal (10.0 – 999.9)
+    // 2. Measured Value (m/min) — exact match from Checklist peer if available, else Checklist MIN–MAX range
     let simSpeed = '50.0';
-    const minSpd = spec ? parseFloat(String(spec.minSpeed || '').trim()) : NaN;
-    const maxSpd = spec ? parseFloat(String(spec.maxSpeed || '').trim()) : NaN;
-    const dSpd = spec ? parseFloat(String(spec.designSpeed || '').trim()) : NaN;
-    if (!isNaN(minSpd) && !isNaN(maxSpd) && maxSpd >= 10) {
-      const fallbackSpd = (!isNaN(dSpd) && dSpd >= 10) ? dSpd : ((minSpd + maxSpd) / 2);
-      simSpeed = pickRandomTenthsInRange(minSpd, maxSpd, fallbackSpd, 10.0, 999.9);
+    if (peerVals && peerVals.paramSpeed) {
+      simSpeed = peerVals.paramSpeed;
     } else {
-      const tildeMatch = spec && String(spec.designSpeed || '').match(/^(\d+(?:\.\d+)?)\s*~\s*(\d+(?:\.\d+)?)$/);
-      if (tildeMatch) {
-        const hi = parseFloat(tildeMatch[2]);
-        const targetLo = Math.max(10.0, hi * 0.5);
-        const targetHi = Math.max(targetLo, hi * 0.85);
-        simSpeed = pickRandomTenthsInRange(targetLo, targetHi, Math.max(10.0, hi * 0.65), 10.0, 999.9);
+      const minSpd = spec ? parseFloat(String(spec.minSpeed || '').trim()) : NaN;
+      const maxSpd = spec ? parseFloat(String(spec.maxSpeed || '').trim()) : NaN;
+      const dSpd = spec ? parseFloat(String(spec.designSpeed || '').trim()) : NaN;
+      if (!isNaN(minSpd) && !isNaN(maxSpd) && maxSpd >= 10) {
+        const fallbackSpd = (!isNaN(dSpd) && dSpd >= 10) ? dSpd : ((minSpd + maxSpd) / 2);
+        simSpeed = pickRandomTenthsInRange(minSpd, maxSpd, fallbackSpd, 10.0, 999.9);
       } else {
-        simSpeed = pickRandomTenthsInRange(48.0, 52.0, 50.0, 10.0, 999.9);
+        const tildeMatch = spec && String(spec.designSpeed || '').match(/^(\d+(?:\.\d+)?)\s*~\s*(\d+(?:\.\d+)?)$/);
+        if (tildeMatch) {
+          const hi = parseFloat(tildeMatch[2]);
+          const targetLo = Math.max(10.0, hi * 0.5);
+          const targetHi = Math.max(targetLo, hi * 0.85);
+          simSpeed = pickRandomTenthsInRange(targetLo, targetHi, Math.max(10.0, hi * 0.65), 10.0, 999.9);
+        } else {
+          simSpeed = pickRandomTenthsInRange(48.0, 52.0, 50.0, 10.0, 999.9);
+        }
       }
     }
 
     unitItem.paramCurrent = simCurrent;
     unitItem.paramSpeed = simSpeed;
 
-    // 3. For BHS-ME5 (Mechanical — NN Checksheet), also simulate Motor Temp. & active Pulley Temperature Readings (°C)
+    // 3. For BHS-ME5 (Mechanical — NN Checksheet), simulate Motor Temp. & active Pulley Temperature Readings (≤ 45°C)
     if (rec && isChecksheetSop(rec)) {
-      unitItem.paramTemp = pickRandomTenthsInRange(42.0, 52.0, 46.5, 30.0, 75.0);
+      unitItem.paramTemp = pickRandomTenthsInRange(38.5, 44.5, 41.5, 30.0, 45.0);
       const activePulleys = ME5_ROW_ACTIVE_PULLEYS[noUpper] || ME5_ROW_ACTIVE_PULLEYS[unitItem.equipNo] || [];
       const nextPulleyTemps = {};
       activePulleys.forEach(pKey => {
-        nextPulleyTemps[pKey] = pickRandomTenthsInRange(33.5, 42.5, 37.0, 25.0, 65.0);
+        nextPulleyTemps[pKey] = pickRandomTenthsInRange(33.5, 42.5, 37.0, 25.0, 44.5);
       });
       unitItem.pulleyTemps = nextPulleyTemps;
+      syncUnitPulleyTempStatus(unitItem);
     }
   }
-  function evaluateChecklistMeasuredStatus(uItem, spec) {
+  function evaluateChecklistMeasuredStatus(uItem, spec, rec = null) {
     if (!uItem) return '';
+    const ampExempt = isMe5AmpExemptUnit(uItem, rec);
     const hasCur = checkReq(uItem.paramCurrent);
     const hasSpd = checkReq(uItem.paramSpeed);
     if (!hasCur && !hasSpd) return '';
 
-    const curEval = evaluateMeasuredCondition('paramCurrent', uItem.paramCurrent, spec);
     const spdEval = evaluateMeasuredCondition('paramSpeed', uItem.paramSpeed, spec);
+    if (ampExempt && !hasCur) {
+      return spdEval.status === 'OK' ? 'OK' : 'NG';
+    }
+    const curEval = evaluateMeasuredCondition('paramCurrent', uItem.paramCurrent, spec);
 
     // Both Measured Value (A) and Measured Value (m/min) must be entered and within range for OK
     if (curEval.status === 'OK' && spdEval.status === 'OK') return 'OK';
@@ -1260,6 +1473,10 @@
   }
   function syncUnitChkMirror(unitItem) {
     if (!unitItem || typeof unitItem !== 'object') return;
+    if (getOverheatPulleyEntries(unitItem).length > 0) {
+      unitItem.pulleyRollerMethod = 'NG';
+      unitItem.chkPulleyRoller = 'NG';
+    }
     UNIT_LIST_COLUMNS.forEach(col => {
       const vals = parseMultiList(unitItem[col.key]);
       if (vals.includes(col.ngVal)) unitItem[col.chkKey] = col.ngVal;
@@ -3904,7 +4121,7 @@
 
   function isChecklistSop(r) {
     const sopCode = String((r && (r.sopNo || r.notificationNo)) || '').trim().toUpperCase().replace(/\s*-\s*/g, '-');
-    return sopCode === 'BHS-ME10' || sopCode === 'BHS-ARP-ME10';
+    return sopCode === 'BHS-ME10' || sopCode === 'BHS-ARP-ME10' || isChecksheetSop(r);
   }
 
   function isInitialSopPending(r) {
@@ -4953,12 +5170,16 @@
           const noUp = String(u.equipNo || '').trim().toUpperCase();
           const actSet = new Set(ME5_ROW_ACTIVE_PULLEYS[noUp] || ME5_ROW_ACTIVE_PULLEYS[u.equipNo] || []);
           const pTemps = (u.pulleyTemps && typeof u.pulleyTemps === 'object') ? u.pulleyTemps : {};
+          const overEntries = getOverheatPulleyEntries(u);
           return `<div class="sec me5-pulley-card" id="sec-me5-pulley">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-              <div style="font-size:.75rem;font-weight:800;color:#0369a1;text-transform:uppercase;letter-spacing:.04em">Checksheet Readings — ${esc(r.lineEquipment)} No. ${esc(u.equipNo)} (Motor &amp; Pulley Temp. °C)</div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <div style="font-size:.75rem;font-weight:800;color:#0369a1;text-transform:uppercase;letter-spacing:.04em">Checksheet Readings — ${esc(r.lineEquipment)} No. ${esc(u.equipNo)} (Motor &amp; Pulley Temp. °C)</div>
+                <span id="me5-pulley-insp-badge" class="patrol-res-pill stopped" style="${overEntries.length ? '' : 'display:none'}">${overEntries.length ? `⚠ Pulley / Roller Inspection: NG (> 45°C: ${esc(overEntries.map(e => e.key).join(', '))})` : ''}</span>
+              </div>
               <label style="display:inline-flex;align-items:center;gap:6px;font-size:.73rem;font-weight:700;color:#0f172a">
                 <span>Motor Temp. (°C):</span>
-                <input type="text" inputmode="decimal" maxlength="4" placeholder="00.0" data-me5-motor-temp="1" value="${esc(u.paramTemp || '')}" style="width:72px;min-height:28px;padding:3px 6px;text-align:center;font-weight:700;border:1px solid #7dd3fc;border-radius:6px;background:#ffffff" class="mono-font"/>
+                <input type="text" inputmode="decimal" maxlength="5" placeholder="00.0" data-me5-motor-temp="1" value="${esc(u.paramTemp || '')}" style="width:72px;min-height:28px;padding:3px 6px;text-align:center;font-weight:700;border:1px solid #7dd3fc;border-radius:6px;background:#ffffff" class="mono-font"/>
               </label>
             </div>
             <div class="me5-pulley-grid">
@@ -4967,7 +5188,9 @@
                 if (!isAllowed) {
                   return `<div class="me5-pulley-cell shaded" title="Pulley ${esc(pCol)} not applicable for No. ${esc(u.equipNo)}"><span>${esc(pCol)}</span><input type="text" disabled value="—"/></div>`;
                 }
-                return `<div class="me5-pulley-cell"><span>${esc(pCol)}</span><input type="text" inputmode="decimal" maxlength="4" placeholder="°C" data-me5-pulley="${esc(pCol)}" value="${esc(pTemps[pCol] || '')}"/></div>`;
+                const curPVal = pTemps[pCol] || '';
+                const over45 = isPulleyTempOverLimit(curPVal);
+                return `<div class="me5-pulley-cell ${over45 ? 'temp-ng' : ''}" data-me5-pcell="${esc(pCol)}" title="${esc(`Pulley ${pCol}${over45 ? ' (> 45°C → PULLEY / ROLLER INSPECTION: NG)' : ' (Max 45°C)'}`)}"><span>${esc(pCol)}</span><input type="text" inputmode="decimal" maxlength="5" placeholder="°C" data-me5-pulley="${esc(pCol)}" value="${esc(curPVal)}"/></div>`;
               }).join('')}
             </div>
           </div>`;
@@ -5560,8 +5783,9 @@
       closeUnitRowPopover();
       state.isDirty = true;
       r.units.forEach(unitItem => {
-        simulateUnitOptimumValues(unitItem, r.lineEquipment, r);
+        simulateUnitOptimumValues(unitItem, r.lineEquipment, r, true);
       });
+      propagateMeasuredAndPulleyToPeers(r);
       syncParentSummary(r);
       saveRecords();
       renderInput(container);
@@ -5971,6 +6195,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
             resInp.style.color = ev && ev.status === 'NG' ? '#b91c1c' : (ev && ev.status === 'OK' ? '#065f46' : '');
           }
         }
+        propagateMeasuredAndPulleyToPeers(r);
         syncParentSummary(r);
         saveRecords();
         const resSec = container.querySelector('#sec-result');
@@ -6606,6 +6831,13 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
         state.activeUnitIdx = idx;
         targetU.condition = condVal;
         if (condVal === 'OK') {
+          const activeOverheat = getOverheatPulleyEntries(targetU);
+          if (activeOverheat.length > 0) {
+            await showModal("Pulley Temperature > 45°C (NG)", `Conveyor No. ${targetU.equipNo} has Pulley Temperature reading(s) above 45°C (${activeOverheat.map(e => `${e.key}: ${e.val}°C`).join(', ')}).
+
+PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved via BTN Condition.`, { errorMode: true });
+            return;
+          }
           targetU.btnResolved = false;
           targetU.btnTasks = '';
           targetU.btnRemarks = '';
@@ -6757,7 +6989,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
 
     // BHS-ME5 Checksheet Motor Temp. & Pulley Temperature Reading (°C) inputs
     container.querySelector('[data-me5-motor-temp]')?.addEventListener('input', e => {
-      const cleaned = sanitizeMeasuredDecimal(e.target.value, 2, 1);
+      const cleaned = sanitizeMeasuredDecimal(e.target.value, 3, 1);
       if (e.target.value !== cleaned) e.target.value = cleaned;
       state.isDirty = true;
       u.paramTemp = cleaned;
@@ -6767,13 +6999,53 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
     container.querySelectorAll('[data-me5-pulley]').forEach(pInp => {
       pInp.addEventListener('input', () => {
         const pCol = pInp.getAttribute('data-me5-pulley');
-        const cleaned = sanitizeMeasuredDecimal(pInp.value, 2, 1);
+        const cleaned = sanitizeMeasuredDecimal(pInp.value, 3, 1);
         if (pInp.value !== cleaned) pInp.value = cleaned;
         state.isDirty = true;
         if (!u.pulleyTemps || typeof u.pulleyTemps !== 'object') u.pulleyTemps = {};
         if (cleaned) u.pulleyTemps[pCol] = cleaned;
         else delete u.pulleyTemps[pCol];
+
+        const over45 = isPulleyTempOverLimit(cleaned);
+        const cellWrap = pInp.closest('.me5-pulley-cell');
+        if (cellWrap) {
+          cellWrap.classList.toggle('temp-ng', over45);
+          cellWrap.title = `Pulley ${pCol}${over45 ? ' (> 45°C → PULLEY / ROLLER INSPECTION: NG)' : ' (Max 45°C)'}`;
+        }
+
+        const prevCond = u.condition;
+        syncUnitPulleyTempStatus(u);
+        propagateMeasuredAndPulleyToPeers(r);
+        syncParentSummary(r);
         saveRecords();
+
+        const pulleyColMeta = UNIT_COL_META.pulleyRollerMethod;
+        if (pulleyColMeta) updateRowStatusDisplay(state.activeUnitIdx, pulleyColMeta, u.pulleyRollerMethod);
+        const badgeEl = container.querySelector('#me5-pulley-insp-badge');
+        const overNow = getOverheatPulleyEntries(u);
+        if (badgeEl) {
+          badgeEl.style.display = overNow.length ? '' : 'none';
+          badgeEl.textContent = overNow.length ? `⚠ Pulley / Roller Inspection: NG (> 45°C: ${overNow.map(e => e.key).join(', ')})` : '';
+        }
+        const actRowEl = container.querySelector(`[data-unit-tab="${state.activeUnitIdx}"]`);
+        if (actRowEl) {
+          actRowEl.classList.toggle('cond-ng', u.condition === 'NG');
+          actRowEl.querySelector('.unit-cond-btn.ok')?.classList.toggle('active', u.condition === 'OK');
+          actRowEl.querySelector('.unit-cond-btn.ng')?.classList.toggle('active', u.condition === 'NG');
+        }
+        refreshRowIcon(u, state.activeUnitIdx);
+        refreshToolbarStatus(container, r);
+        const resSec = container.querySelector('#sec-result');
+        if (resSec) resSec.innerHTML = buildPatrolResultSummaryHtml(r);
+        if (prevCond !== u.condition) {
+          const pos = typeof pInp.selectionStart === 'number' ? pInp.selectionStart : cleaned.length;
+          renderInput(container);
+          const refocused = container.querySelector(`[data-me5-pulley="${pCol}"]`);
+          if (refocused) {
+            refocused.focus({ preventScroll: true });
+            try { refocused.setSelectionRange(pos, pos); } catch (_) {}
+          }
+        }
       });
     });
 
@@ -10024,10 +10296,11 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
     }).join('');
 
     const units = rec.units || [];
+    if (isChecksheetSop(rec)) state.checksheetId = rec.createdAt;
     const getUnitMeasStatus = (uItem) => {
       const lineCode = uItem.lineOverride || rec.lineEquipment || '';
       const spec = getUnitTechSpec(lineCode, uItem.equipNo);
-      return evaluateChecklistMeasuredStatus(uItem, spec);
+      return evaluateChecklistMeasuredStatus(uItem, spec, rec);
     };
 
     const filteredUnits = units.map((uItem, idx) => ({ uItem, idx, measStatus: getUnitMeasStatus(uItem) }));
@@ -10088,7 +10361,11 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
           } else if (uItem.btnResolved && uItem.btnTasks) {
             remParts.push(`BTN (${uItem.btnTasks})`);
           }
-          if (uItem.paramTemp) remParts.push(`Temp: ${uItem.paramTemp}°C`);
+          const overPulleys = getOverheatPulleyEntries(uItem);
+          if (overPulleys.length > 0 && !remParts.some(p => p.includes('Pulley Temp > 45°C'))) {
+            remParts.push(`Pulley Temp > 45°C (${overPulleys.map(e => `${e.key}: ${e.val}°C`).join(', ')})`);
+          }
+          if (uItem.paramTemp) remParts.push(`Motor Temp: ${uItem.paramTemp}°C`);
           if (uItem.resultDetail) remParts.push(uItem.resultDetail);
 
           return `<tr class="${isNgRow ? 'chk-row-ng' : ''}">
@@ -10470,7 +10747,9 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
       || checksheetRecs.find(x => String(x.createdAt) === String(state.activeId))
       || checksheetRecs[0];
     state.checksheetId = rec.createdAt;
+    state.checklistId = rec.createdAt;
     normalizeRecord(rec);
+    (rec.units || []).forEach(syncUnitPulleyTempStatus);
 
     const recOptionsHtml = checksheetRecs.map(x => {
       const tag = x.isDraft ? '[Draft] ' : (x.syncPending ? '[Pending Sync] ' : '');
@@ -10495,6 +10774,24 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
       if (k) unitByNo[k] = u;
     });
 
+    const ensureCksUnit = (no) => {
+      const noUp = String(no || '').trim().toUpperCase();
+      if (unitByNo[noUp]) return unitByNo[noUp];
+      const baseNo = noUp.replace(/H$/i, '');
+      const map = EQUIP_DB[rawLine] || {};
+      const spec = getUnitTechSpec(rawLine, noUp);
+      const desc = map[noUp] || map[baseNo] || (spec && spec.itemName) || 'TRANSFER CONVEYOR';
+      const nu = blankUnit(no, desc);
+      nu.lineOverride = rawLine;
+      nu.cat2 = { ...(rec.cat2 || { mech: true }), mech: true };
+      nu.pulleyTemps = {};
+      rec.units.push(nu);
+      unitByNo[noUp] = nu;
+      return nu;
+    };
+
+    const countPulleyNgUnits = () => (rec.units || []).filter(u => getOverheatPulleyEntries(u).length > 0).length;
+
     const rowsHtml = ME5_NN_EQUIP_NOS.map(no => {
       const noUp = no.toUpperCase();
       const uItem = unitByNo[noUp] || null;
@@ -10511,14 +10808,17 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
 
       const motorTempTxt = uItem && checkReq(uItem.paramTemp) ? uItem.paramTemp : '';
       const pTemps = (uItem && uItem.pulleyTemps && typeof uItem.pulleyTemps === 'object') ? uItem.pulleyTemps : {};
+      const overPulleys = uItem ? getOverheatPulleyEntries(uItem) : [];
 
       const pulleyCellsHtml = ME5_PULLEY_COLS.map(pCol => {
         if (!activePulleySet.has(pCol)) return `<td class="cks-shaded"></td>`;
         const val = pTemps[pCol] !== undefined ? String(pTemps[pCol]) : '';
-        return `<td class="mono-font">${esc(val)}</td>`;
+        const over45 = isPulleyTempOverLimit(val);
+        return `<td class="mono-font cks-inp-td ${over45 ? 'cks-temp-ng' : ''}" title="${esc(`No. ${no} • Pulley ${pCol}${over45 ? ' (> 45°C → PULLEY / ROLLER INSPECTION: NG)' : ' (Max 45°C)'}`)}"><input type="text" class="cks-cell-inp mono-font" inputmode="decimal" maxlength="5" data-cks-pulley="${esc(pCol)}" data-cks-no="${esc(no)}" value="${esc(val)}"/></td>`;
       }).join('');
 
       const isNgRow = Boolean(uItem && (
+        overPulleys.length > 0 ||
         uItem.condition === 'NG' ||
         curEval.status === 'NG' ||
         spdEval.status === 'NG' ||
@@ -10529,13 +10829,13 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
         uItem.chkTunnelSpiral === 'NG'
       ));
 
-      return `<tr class="${isNgRow ? 'chk-row-ng' : ''}">
+      return `<tr class="${isNgRow ? 'chk-row-ng' : ''}" data-cks-row="${esc(noUp)}">
         <td class="cks-no-cell mono-font">${esc(no)}</td>
         ${ampShaded
           ? `<td class="cks-shaded"></td>`
-          : `<td class="mono-font b ${curEval.status === 'NG' ? 'chk-spd-warn' : ''}" title="${esc(curEval.rangeTxt || '')}">${esc(uItem ? (uItem.paramCurrent || '') : '')}</td>`}
-        <td class="mono-font b ${spdEval.status === 'NG' ? 'chk-spd-warn' : ''}" title="${esc(spdEval.rangeTxt || '')}">${esc(uItem ? (uItem.paramSpeed || '') : '')}</td>
-        <td class="mono-font">${esc(motorTempTxt)}</td>
+          : `<td class="mono-font b cks-inp-td ${curEval.status === 'NG' ? 'chk-spd-warn' : ''}" data-cks-cur-td="${esc(noUp)}" title="${esc(curEval.rangeTxt || 'Current Amp.')}"><input type="text" class="cks-cell-inp mono-font b" inputmode="decimal" maxlength="4" data-cks-meas="paramCurrent" data-cks-no="${esc(no)}" value="${esc(uItem ? (uItem.paramCurrent || '') : '')}"/></td>`}
+        <td class="mono-font b cks-inp-td ${spdEval.status === 'NG' ? 'chk-spd-warn' : ''}" data-cks-spd-td="${esc(noUp)}" title="${esc(spdEval.rangeTxt || 'Speed m/min')}"><input type="text" class="cks-cell-inp mono-font b" inputmode="decimal" maxlength="5" data-cks-meas="paramSpeed" data-cks-no="${esc(no)}" value="${esc(uItem ? (uItem.paramSpeed || '') : '')}"/></td>
+        <td class="mono-font cks-inp-td" title="Motor Temp. (°C)"><input type="text" class="cks-cell-inp mono-font" inputmode="decimal" maxlength="5" data-cks-mtemp="1" data-cks-no="${esc(no)}" value="${esc(motorTempTxt)}"/></td>
         <td>${chainHtml}</td>
         ${pulleyCellsHtml}
       </tr>`;
@@ -10553,6 +10853,8 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
       </tr>`;
     }).join('');
 
+    const initPulleyNgCnt = countPulleyNgUnits();
+
     container.innerHTML = `
       <div class="doc-toolbar">
         <div class="rec-select">
@@ -10560,14 +10862,16 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
             <span class="b" style="white-space:nowrap">Checksheet Record:</span>
             <select class="recpick" id="cks-recpick">${recOptionsHtml}</select>
           </div>
-          <div class="toolbar-status-box">
+          <div class="toolbar-status-box" id="cks-toolbar-status">
             <span style="font-weight:700;color:#475569">Status:</span>
-            ${renderStatusChipHtml(rec, true)}
+            <span id="cks-status-chip-slot">${renderStatusChipHtml(rec, true)}</span>
             ${rec.isDraft ? `<span class="status-chip chip-open" style="border:1px dashed #94a3b8">Draft</span>` : ''}
             ${!rec.isDraft && rec.syncPending ? `<span class="chip-sync">Pending Cloud Sync</span>` : ''}
+            <span id="cks-pulley-ng-pill" class="patrol-res-pill stopped" style="${initPulleyNgCnt > 0 ? '' : 'display:none'}">${initPulleyNgCnt > 0 ? `⚠ PULLEY / ROLLER INSPECTION: NG (${initPulleyNgCnt} No. > 45°C)` : ''}</span>
           </div>
         </div>
         <div class="btn-row">
+          <button type="button" class="unit-sim-btn" id="cks-sim-values-btn" title="Auto-fill Current & Speed (exact match with Checklist Measured Value range), Motor Temp. & Pulley Temp. (≤ 45°C)">⚡ Simulation Values</button>
           <button type="button" class="btn btn-ghost" id="cks-edit-btn">← Edit this record</button>
           <button type="button" class="btn btn-ghost" id="cks-jpeg-btn">Save as JPEG</button>
           <button type="button" class="btn btn-primary" id="cks-print-btn">Print / Save as PDF</button>
@@ -10688,8 +10992,128 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
     window._ppmScaleChecksheetView = scaleChecksheetView;
     requestAnimationFrame(scaleChecksheetView);
 
+    const refreshCksRowAndToolbar = (no) => {
+      const noUp = String(no || '').trim().toUpperCase();
+      const uItem = unitByNo[noUp];
+      const rowEl = container.querySelector(`[data-cks-row="${noUp}"]`);
+      const spec = getUnitTechSpec(rawLine, noUp);
+      const ampShaded = ME5_NO_AMP_ROWS.has(noUp);
+      const curEval = (!ampShaded && uItem) ? evaluateMeasuredCondition('paramCurrent', uItem.paramCurrent, spec) : { status: '', rangeTxt: '' };
+      const spdEval = uItem ? evaluateMeasuredCondition('paramSpeed', uItem.paramSpeed, spec) : { status: '', rangeTxt: '' };
+
+      const curTd = container.querySelector(`[data-cks-cur-td="${noUp}"]`);
+      if (curTd) {
+        curTd.classList.toggle('chk-spd-warn', curEval.status === 'NG');
+        curTd.title = curEval.rangeTxt || 'Current Amp.';
+      }
+      const spdTd = container.querySelector(`[data-cks-spd-td="${noUp}"]`);
+      if (spdTd) {
+        spdTd.classList.toggle('chk-spd-warn', spdEval.status === 'NG');
+        spdTd.title = spdEval.rangeTxt || 'Speed m/min';
+      }
+
+      if (rowEl && uItem) {
+        const hasOver = getOverheatPulleyEntries(uItem).length > 0;
+        const isNg = Boolean(
+          hasOver ||
+          uItem.condition === 'NG' ||
+          curEval.status === 'NG' ||
+          spdEval.status === 'NG' ||
+          uItem.chkDriveUnit === 'NG' ||
+          uItem.chkChainTb === 'Not Done' ||
+          uItem.chkBeltConv === 'NG' ||
+          uItem.chkPulleyRoller === 'NG' ||
+          uItem.chkTunnelSpiral === 'NG'
+        );
+        rowEl.classList.toggle('chk-row-ng', isNg);
+      }
+
+      const chipSlot = container.querySelector('#cks-status-chip-slot');
+      if (chipSlot) chipSlot.innerHTML = renderStatusChipHtml(rec, true);
+      const pNgPill = container.querySelector('#cks-pulley-ng-pill');
+      const ngCnt = countPulleyNgUnits();
+      if (pNgPill) {
+        pNgPill.style.display = ngCnt > 0 ? '' : 'none';
+        pNgPill.textContent = ngCnt > 0 ? `⚠ PULLEY / ROLLER INSPECTION: NG (${ngCnt} No. > 45°C)` : '';
+      }
+    };
+
+    // "⚡ Simulation Values" in Checksheet tab — matches Checklist Measured Value (A & m/min) by conveyor No.
+    container.querySelector('#cks-sim-values-btn')?.addEventListener('click', () => {
+      ME5_NN_EQUIP_NOS.forEach(no => {
+        const uItem = ensureCksUnit(no);
+        simulateUnitOptimumValues(uItem, rawLine, rec, true);
+      });
+      propagateMeasuredAndPulleyToPeers(rec);
+      syncParentSummary(rec);
+      if (String(state.activeId) === String(rec.createdAt)) state.isDirty = true;
+      saveRecords();
+      renderChecksheet(container);
+    });
+
+    // Direct manual edits in Checksheet tab (Current Amp. & Speed m/min synced with Checklist)
+    container.querySelectorAll('[data-cks-meas]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const no = inp.getAttribute('data-cks-no');
+        const fieldKey = inp.getAttribute('data-cks-meas');
+        const maxInt = fieldKey === 'paramCurrent' ? 2 : 3;
+        const cleaned = sanitizeMeasuredDecimal(inp.value, maxInt, 1);
+        if (inp.value !== cleaned) inp.value = cleaned;
+        const uItem = ensureCksUnit(no);
+        uItem[fieldKey] = cleaned;
+        propagateMeasuredAndPulleyToPeers(rec);
+        syncParentSummary(rec);
+        if (String(state.activeId) === String(rec.createdAt)) state.isDirty = true;
+        saveRecords();
+        refreshCksRowAndToolbar(no);
+      });
+    });
+
+    // Direct manual edits for Motor Temp. (°C)
+    container.querySelectorAll('[data-cks-mtemp]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const no = inp.getAttribute('data-cks-no');
+        const cleaned = sanitizeMeasuredDecimal(inp.value, 3, 1);
+        if (inp.value !== cleaned) inp.value = cleaned;
+        const uItem = ensureCksUnit(no);
+        uItem.paramTemp = cleaned;
+        syncParentSummary(rec);
+        if (String(state.activeId) === String(rec.createdAt)) state.isDirty = true;
+        saveRecords();
+      });
+    });
+
+    // Direct manual edits for PULLEY TEMPERATURE READING (°C) — > 45°C turns red & sets PULLEY / ROLLER INSPECTION = NG
+    container.querySelectorAll('[data-cks-pulley]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const no = inp.getAttribute('data-cks-no');
+        const pCol = inp.getAttribute('data-cks-pulley');
+        const cleaned = sanitizeMeasuredDecimal(inp.value, 3, 1);
+        if (inp.value !== cleaned) inp.value = cleaned;
+        const uItem = ensureCksUnit(no);
+        if (!uItem.pulleyTemps || typeof uItem.pulleyTemps !== 'object') uItem.pulleyTemps = {};
+        if (cleaned) uItem.pulleyTemps[pCol] = cleaned;
+        else delete uItem.pulleyTemps[pCol];
+
+        const over45 = isPulleyTempOverLimit(cleaned);
+        const tdEl = inp.closest('td');
+        if (tdEl) {
+          tdEl.classList.toggle('cks-temp-ng', over45);
+          tdEl.title = `No. ${no} • Pulley ${pCol}${over45 ? ' (> 45°C → PULLEY / ROLLER INSPECTION: NG)' : ' (Max 45°C)'}`;
+        }
+
+        syncUnitPulleyTempStatus(uItem);
+        propagateMeasuredAndPulleyToPeers(rec);
+        syncParentSummary(rec);
+        if (String(state.activeId) === String(rec.createdAt)) state.isDirty = true;
+        saveRecords();
+        refreshCksRowAndToolbar(no);
+      });
+    });
+
     container.querySelector('#cks-recpick')?.addEventListener('change', (e) => {
       state.checksheetId = String(e.target.value);
+      state.checklistId = String(e.target.value);
       renderChecksheet(container);
     });
 
@@ -10737,7 +11161,17 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
           scale: 2,
           useCORS: true,
           backgroundColor: '#ffffff',
-          windowWidth: 1240
+          windowWidth: 1240,
+          onclone: (clonedDoc) => {
+            const clonedSheet = clonedDoc.getElementById('ppm-checksheet-sheet');
+            if (!clonedSheet) return;
+            clonedSheet.querySelectorAll('input.cks-cell-inp').forEach(cInp => {
+              const span = clonedDoc.createElement('span');
+              span.textContent = cInp.value || '';
+              span.className = cInp.className.replace('cks-cell-inp', '').trim();
+              cInp.replaceWith(span);
+            });
+          }
         });
         const link = document.createElement('a');
         link.download = `Checksheet_${rawLine}_${(rec.reportNo || 'Draft').replace(/[^a-zA-Z0-9_-]/g, '_')}.jpg`;
