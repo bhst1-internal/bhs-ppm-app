@@ -198,24 +198,25 @@
   #ppm-root .unit-sim-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:7px;border:1px solid #10b981;background:linear-gradient(135deg,#ecfdf5 0%,#d1fae5 100%);color:#065f46;font-size:.73rem;font-weight:800;cursor:pointer;transition:all .15s;box-shadow:0 1px 2px rgba(5,150,105,.12)}
   #ppm-root .unit-sim-btn:hover{background:linear-gradient(135deg,#d1fae5 0%,#a7f3d0 100%);border-color:#059669;color:#064e3b;transform:translateY(-1px)}
   #ppm-root .unit-sim-btn:active{transform:translateY(0)}
-  #ppm-root .unit-list-box{background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;overflow-x:auto;overflow-y:hidden}
-  #ppm-root .unit-list-header{display:grid;grid-template-columns:minmax(90px,1.05fr) 98px 112px repeat(5,minmax(108px,1.15fr)) 88px 24px;min-width:1040px;align-items:center;gap:6px;padding:6px 8px;background:#e2e8f0;border-bottom:1px solid #cbd5e1;font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:#1e293b}
-  #ppm-root .unit-hdr-lbl{font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:#1e293b;text-align:center;line-height:1.2;padding:2px 3px}
-  #ppm-root .unit-hdr-btn{border:none;background:transparent;color:#1e293b;font-family:inherit;font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;padding:3px 5px;border-radius:5px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:0;width:100%;text-align:center;transition:background .12s,color .12s}
+  #ppm-root .unit-list-box{background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;max-height:336px;overflow:auto;-webkit-overflow-scrolling:touch;position:relative}
+  #ppm-root .unit-list-inner{display:flex;flex-direction:column;width:100%;min-width:1040px}
+  #ppm-root .unit-list-header{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:minmax(90px,1.05fr) 98px 112px repeat(5,minmax(108px,1.15fr)) 88px 24px;width:100%;min-width:0;align-items:center;gap:6px;padding:6px 15px;background:#e2e8f0;border-bottom:1px solid #cbd5e1;font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:#1e293b}
+  #ppm-root .unit-hdr-lbl{font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:#1e293b;text-align:center;line-height:1.2;padding:2px 2px;min-width:0}
+  #ppm-root .unit-hdr-btn{border:none;background:transparent;color:#1e293b;font-family:inherit;font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;padding:3px 4px;border-radius:5px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:0;width:100%;text-align:center;transition:background .12s,color .12s}
   #ppm-root .unit-hdr-btn:hover{background:#cbd5e1;color:#0f172a}
   #ppm-root .unit-hdr-btn.center{justify-content:center;width:100%}
   #ppm-root .unit-hdr-btn span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:normal;line-height:1.2}
   #ppm-root .unit-hdr-btn .uh-caret{font-size:.55rem;opacity:.75;flex-shrink:0}
-  #ppm-root .unit-pills{display:flex;flex-direction:column;gap:5px;max-height:290px;min-width:1040px;overflow-y:auto;padding:6px;background:#ffffff}
-  #ppm-root .unit-pill{display:grid;grid-template-columns:minmax(90px,1.05fr) 98px 112px repeat(5,minmax(108px,1.15fr)) 88px 24px;align-items:center;gap:6px;width:100%;padding:6px 8px;border-radius:7px;border:1px solid #e2e8f0;background:#f8fafc;color:var(--ink);font-size:.74rem;font-weight:700;cursor:pointer;transition:all .15s;text-align:left}
+  #ppm-root .unit-pills{display:flex;flex-direction:column;gap:5px;width:100%;min-width:0;padding:6px;background:#ffffff}
+  #ppm-root .unit-pill{display:grid;grid-template-columns:minmax(90px,1.05fr) 98px 112px repeat(5,minmax(108px,1.15fr)) 88px 24px;align-items:center;gap:6px;width:100%;min-width:0;padding:6px 8px;border-radius:7px;border:1px solid #e2e8f0;background:#f8fafc;color:var(--ink);font-size:.74rem;font-weight:700;cursor:pointer;transition:all .15s;text-align:left}
   /* BHS-ME3 & BHS-ARP - ME3 Equipment No. List (Exact index.html Format) */
-  #ppm-root .unit-list-box.me3-style{overflow:hidden}
-  #ppm-root .unit-list-box.me3-style .unit-list-header{grid-template-columns:minmax(96px,1.15fr) minmax(125px,1.4fr) minmax(140px,1.55fr) 92px 24px;min-width:0;font-size:.67rem;font-weight:400;letter-spacing:.04em}
-  #ppm-root .unit-list-box.me3-style .unit-hdr-btn{font-size:.67rem;font-weight:400;letter-spacing:.04em;justify-content:flex-start;width:auto;text-align:left}
+  #ppm-root .unit-list-box.me3-style .unit-list-inner{min-width:0}
+  #ppm-root .unit-list-box.me3-style .unit-list-header{grid-template-columns:minmax(96px,1.15fr) minmax(125px,1.4fr) minmax(140px,1.55fr) 92px 24px;min-width:0;padding:6px 15px;font-size:.67rem;font-weight:400;letter-spacing:.04em}
+  #ppm-root .unit-list-box.me3-style .unit-hdr-btn{font-size:.67rem;font-weight:400;letter-spacing:.04em;justify-content:flex-start;width:100%;text-align:left}
   #ppm-root .unit-list-box.me3-style .unit-hdr-btn.center{justify-content:center;width:100%}
   #ppm-root .unit-list-box.me3-style .unit-hdr-btn span:first-child{white-space:nowrap}
-  #ppm-root .unit-list-box.me3-style .unit-pills{min-width:0}
-  #ppm-root .unit-list-box.me3-style .unit-pill{grid-template-columns:minmax(96px,1.15fr) minmax(125px,1.4fr) minmax(140px,1.55fr) 92px 24px}
+  #ppm-root .unit-list-box.me3-style .unit-pills{min-width:0;padding:6px}
+  #ppm-root .unit-list-box.me3-style .unit-pill{grid-template-columns:minmax(96px,1.15fr) minmax(125px,1.4fr) minmax(140px,1.55fr) 92px 24px;min-width:0;padding:6px 8px}
   #ppm-root .unit-list-box.me3-style .unit-pill:not(.cond-ok):not(.cond-ng):hover{background:#f1f5f9;border-color:#cbd5e1}
   #ppm-root .unit-list-box.me3-style .unit-pill.cond-ok{background:#ecfdf5;border-color:#6ee7b7}
   #ppm-root .unit-list-box.me3-style .unit-pill.cond-ok:hover{background:#d1fae5;border-color:#34d399}
@@ -378,13 +379,14 @@
   #ppm-root .ref-img-btn:disabled,#ppm-root .ref-img-btn[disabled]{opacity:.45;cursor:not-allowed;filter:grayscale(35%);box-shadow:none}
 
   /* Custom Modals & Lightbox */
-  #ppm-root #ppm-modal-overlay{position:fixed;inset:0;background:rgba(17,24,39,.7);z-index:99999;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s ease;backdrop-filter:blur(2px)}
-  #ppm-root #ppm-modal-overlay.active{opacity:1;pointer-events:auto}
-  #ppm-root #ppm-modal-box{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px 22px;width:92%;max-width:480px;max-height:90vh;overflow-y:auto;box-shadow:0 12px 32px rgba(0,0,0,.18)}
-  #ppm-root #ppm-modal-title{font-size:1rem;font-weight:800;color:var(--ink);margin-bottom:8px}
-  #ppm-root #ppm-modal-msg{font-size:.85rem;color:var(--ink-light);margin-bottom:16px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+  #ppm-root #ppm-modal-overlay,#ppm-root #ppm-cond-modal-overlay{position:fixed;inset:0;background:rgba(17,24,39,.7);z-index:99999;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s ease;backdrop-filter:blur(2px)}
+  #ppm-root #ppm-cond-modal-overlay{z-index:99997}
+  #ppm-root #ppm-modal-overlay.active,#ppm-root #ppm-cond-modal-overlay.active{opacity:1;pointer-events:auto}
+  #ppm-root #ppm-modal-box,#ppm-root #ppm-cond-modal-box{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px 22px;width:92%;max-width:480px;max-height:90vh;overflow-y:auto;-webkit-overflow-scrolling:touch;box-shadow:0 12px 32px rgba(0,0,0,.18)}
+  #ppm-root #ppm-modal-title,#ppm-root #ppm-cond-modal-title{font-size:1rem;font-weight:800;color:var(--ink);margin-bottom:8px}
+  #ppm-root #ppm-modal-msg,#ppm-root #ppm-cond-modal-msg{font-size:.85rem;color:var(--ink-light);margin-bottom:16px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
   #ppm-root #ppm-modal-input{width:100%;padding:8px 11px;border:1px solid var(--line);border-radius:8px;margin-bottom:16px;font-size:.875rem;color:var(--ink);background:var(--input-bg);display:none}
-  #ppm-root #ppm-modal-actions{display:flex;justify-content:flex-end;gap:8px}
+  #ppm-root #ppm-modal-actions,#ppm-root #ppm-cond-modal-actions{display:flex;justify-content:flex-end;gap:8px}
   #ppm-root #ppm-lightbox-overlay{position:fixed;inset:0;background:rgba(15,23,42,.82);z-index:99998;display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;pointer-events:none;transition:opacity .2s ease}
   #ppm-root #ppm-lightbox-overlay.active{opacity:1;pointer-events:auto}
   #ppm-root #ppm-lightbox-card{background:var(--paper);border-radius:12px;max-width:92vw;max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
@@ -706,10 +708,16 @@
     #ppm-root select.recpick.planned-pick,#ppm-root .form-shell select.recpick.planned-pick{width:100%;max-width:100%;min-width:0;flex:0 0 auto;text-overflow:ellipsis}
     #ppm-root .planned-work-banner{flex:1 1 auto;width:100%;max-width:100%}
     #ppm-root .unit-bar-wrap{padding:8px 8px;min-width:0;max-width:100%}
-    #ppm-root .unit-list-header,#ppm-root .unit-pill{grid-template-columns:72px 86px 96px repeat(5,minmax(102px,1fr)) 74px 20px;min-width:940px;gap:4px;padding:6px 5px}
-    #ppm-root .unit-list-box.me3-style .unit-list-header,#ppm-root .unit-list-box.me3-style .unit-pill{grid-template-columns:56px minmax(0,1fr) minmax(0,1fr) 72px 20px;min-width:0;gap:4px;padding:6px 5px}
-    #ppm-root .unit-list-header,#ppm-root .unit-hdr-btn{font-size:.6rem;letter-spacing:.02em}
-    #ppm-root .unit-hdr-btn{padding:2px 3px}
+    #ppm-root .unit-list-inner{min-width:960px}
+    #ppm-root .unit-list-header{grid-template-columns:78px 86px 96px repeat(5,minmax(102px,1fr)) 84px 20px;min-width:0;gap:4px;padding:6px 11px}
+    #ppm-root .unit-pills{min-width:0;padding:5px}
+    #ppm-root .unit-pill{grid-template-columns:78px 86px 96px repeat(5,minmax(102px,1fr)) 84px 20px;min-width:0;gap:4px;padding:6px 5px}
+    #ppm-root .unit-list-box.me3-style .unit-list-inner{min-width:460px}
+    #ppm-root .unit-list-box.me3-style .unit-list-header{grid-template-columns:72px minmax(118px,1fr) minmax(118px,1fr) 84px 20px;min-width:0;gap:4px;padding:6px 11px}
+    #ppm-root .unit-list-box.me3-style .unit-pills{min-width:0;padding:5px}
+    #ppm-root .unit-list-box.me3-style .unit-pill{grid-template-columns:72px minmax(118px,1fr) minmax(118px,1fr) 84px 20px;min-width:0;gap:4px;padding:6px 5px}
+    #ppm-root .unit-list-header,#ppm-root .unit-hdr-lbl,#ppm-root .unit-hdr-btn{font-size:.6rem;letter-spacing:.015em}
+    #ppm-root .unit-hdr-btn{padding:2px 2px;gap:2px}
     #ppm-root .unit-row-dd-btn{padding:4px 5px;font-size:.68rem}
     #ppm-root .unit-cond-btn{padding:4px 1px;font-size:.64rem}
     #ppm-root .active-unit-banner{flex-direction:column;align-items:flex-start;gap:4px}
@@ -869,7 +877,7 @@
   #ppm-root .ptm-temp-field{display:flex;align-items:center;gap:5px}
   #ppm-root .ptm-temp-inp{width:84px!important;min-height:30px!important;padding:4px 8px!important;text-align:center;font-size:.82rem!important;font-weight:800;border:1.5px solid #dc2626!important;border-radius:6px!important;background:#ffffff!important;color:#7f1d1d!important;font-family:ui-monospace,monospace}
   #ppm-root .ptm-summary-strip{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 10px;border-radius:7px;background:#fff1f2;border:1px solid #fecdd3;margin-top:6px;margin-bottom:8px;font-size:.73rem;color:#9f1239;font-weight:700}
-  #ppm-root #ppm-modal-box.wide-btn-modal{max-width:600px}
+  #ppm-root #ppm-modal-box.wide-btn-modal,#ppm-root #ppm-cond-modal-box.wide-btn-modal{max-width:600px}
   #ppm-root .btn-part-matrix-wrap{background:#f0fdf4;border:1.5px solid #34d399;border-radius:9px;padding:10px 11px;margin-top:-2px;margin-bottom:11px;animation:ppmFadeIn .15s ease}
   #ppm-root .btn-part-head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:6px}
   #ppm-root .btn-part-title{font-size:.75rem;font-weight:800;color:#065f46;text-transform:uppercase;letter-spacing:.03em}
@@ -895,7 +903,7 @@
     @page{size:A4 portrait;margin:8mm 9mm}
     body,html{margin:0;padding:0;background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
     #ppm-root{background:#fff!important;min-height:0!important}
-    #ppm-root .topbar,#ppm-root .doc-toolbar,.chk-toolbar,.plan-hero,.plan-subtabs,.plan-kpi-grid,.plan-filter-bar,.pm-det-toolbar,.pm-no-export,#ppm-plan-popover,#ppm-modal-overlay,#ppm-lightbox-overlay,#ppm-comp-fs-overlay,#ppm-update-banner,#ppm-exit-overlay,#ppm-exit-toast{display:none!important}
+    #ppm-root .topbar,#ppm-root .doc-toolbar,.chk-toolbar,.plan-hero,.plan-subtabs,.plan-kpi-grid,.plan-filter-bar,.pm-det-toolbar,.pm-no-export,#ppm-plan-popover,#ppm-modal-overlay,#ppm-cond-modal-overlay,#ppm-pulley-temp-overlay,#ppm-lightbox-overlay,#ppm-comp-fs-overlay,#ppm-update-banner,#ppm-exit-overlay,#ppm-exit-toast{display:none!important}
     #ppm-root .plan-shell,#ppm-root .chk-shell{border:none!important;box-shadow:none!important;padding:0!important;background:#fff!important}
     #ppm-root .plan-sheet-scroll,#ppm-root .pm-det-scroll,#ppm-root .chk-scroll{border:none!important;overflow:visible!important;max-height:none!important;padding:0!important;background:transparent!important;border-radius:0!important}
     #ppm-root .chk-scale-wrap{width:100%!important;height:auto!important;margin:0!important}
@@ -2643,6 +2651,16 @@
     return `<span class="status-tip-wrap ${tipDown ? 'tip-down' : ''}" tabindex="0"><span class="status-chip ${cls}">${lbl} ⓘ</span><div class="status-tip-box"><div class="status-tip-title">Pending Items</div>${listHtml}</div></span>`;
   }
 
+  function isInteractiveModalOpen() {
+    const m1 = document.getElementById('ppm-cond-modal-overlay');
+    if (m1 && m1.classList.contains('active')) return true;
+    const m2 = document.getElementById('ppm-pulley-temp-overlay');
+    if (m2 && m2.classList.contains('active')) return true;
+    const m3 = document.getElementById('ppm-modal-overlay');
+    if (m3 && m3.classList.contains('active')) return true;
+    return false;
+  }
+
   // Custom Modal Dialog (Safely replaces alert/confirm/prompt)
   function showModal(title, msg, opts = {}) {
     const type = typeof opts === 'string' ? opts : (opts.type || 'alert');
@@ -2872,10 +2890,14 @@
     const localPendingMap = new Map(state.records.filter(r => !r.isDraft && r.syncPending).map(r => [String(r.createdAt), r]));
     const cloudMap = new Map(validData.map(g => [String(g.createdAt), g]));
 
+    const activeModalBusy = isInteractiveModalOpen();
     const mergedCloud = validData.map(cloudRec => {
       const idKey = String(cloudRec.createdAt);
       if (localPendingMap.has(idKey)) return localPendingMap.get(idKey);
       const localMatch = state.records.find(r => String(r.createdAt) === idKey);
+      if (localMatch && state.tab === 'input' && String(state.activeId) === idKey && (state.isDirty || activeModalBusy)) {
+        return localMatch;
+      }
       if (localMatch) {
         if (!cloudRec.interval && localMatch.interval) cloudRec.interval = localMatch.interval;
         if (!cloudRec.sopNo && localMatch.sopNo) cloudRec.sopNo = localMatch.sopNo;
@@ -2924,7 +2946,7 @@
         return;
       }
     }
-    if ((state.tab === 'input' && state.isDirty) || state.tab === 'planning' || (state.tab === 'timerecord' && document.activeElement && document.activeElement.id === 'ppm-tor-search')) {
+    if ((state.tab === 'input' && (state.isDirty || activeModalBusy)) || activeModalBusy || state.tab === 'planning' || (state.tab === 'timerecord' && document.activeElement && document.activeElement.id === 'ppm-tor-search')) {
       updateNetworkBadge();
     } else if (!isBackground || state.tab === 'document' || (state.tab === 'input' && !getActive())) {
       render();
@@ -4800,13 +4822,11 @@
   // ==================== CAMERA WATERMARKING ====================
   function optimizeCameraImage(file, watermark = {}, maxDim = 1280, quality = 0.78) {
     return new Promise((resolve, reject) => {
-      if (!file || !file.type || !file.type.startsWith('image/')) return reject(new Error('Invalid image'));
-      const reader = new FileReader();
-      reader.onerror = () => reject(new Error('Read error'));
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onerror = () => reject(new Error('Decode error'));
-        img.onload = () => {
+      if (!file || (file.type && !file.type.startsWith('image/') && file.type !== 'application/octet-stream')) {
+        return reject(new Error('Invalid image'));
+      }
+      const renderFromImg = (img, cleanupUrl = '') => {
+        try {
           let w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
           if (w > maxDim || h > maxDim) {
             if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
@@ -4851,11 +4871,42 @@
             ctx.fillText(String(watermark.tag).toUpperCase(), w - pad, row1Y);
           }
           ctx.shadowBlur = 0;
-          resolve(canvas.toDataURL('image/jpeg', quality));
-        };
-        img.src = ev.target.result;
+          const outDataUrl = canvas.toDataURL('image/jpeg', quality);
+          canvas.width = 1; canvas.height = 1;
+          if (cleanupUrl) { try { URL.revokeObjectURL(cleanupUrl); } catch (_) {} }
+          resolve(outDataUrl);
+        } catch (err) {
+          if (cleanupUrl) { try { URL.revokeObjectURL(cleanupUrl); } catch (_) {} }
+          reject(err);
+        }
       };
-      reader.readAsDataURL(file);
+
+      const loadViaFileReader = () => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Read error'));
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Decode error'));
+          img.onload = () => renderFromImg(img, '');
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      };
+
+      if (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+        try {
+          const blobUrl = URL.createObjectURL(file);
+          const img = new Image();
+          img.onerror = () => {
+            try { URL.revokeObjectURL(blobUrl); } catch (_) {}
+            loadViaFileReader();
+          };
+          img.onload = () => renderFromImg(img, blobUrl);
+          img.src = blobUrl;
+          return;
+        } catch (_) {}
+      }
+      loadViaFileReader();
     });
   }
 
@@ -5902,6 +5953,9 @@
       : (isArpSop && arpEquipMap
           ? Array.from(new Set([...Object.keys(arpEquipMap).sort(), ...Object.keys(EQUIP_DB).sort()]))
           : Object.keys(EQUIP_DB).sort());
+    const prevUnitListBox = container.querySelector('.unit-list-box');
+    const prevListScrollLeft = prevUnitListBox ? prevUnitListBox.scrollLeft : 0;
+    const prevListScrollTop = prevUnitListBox ? prevUnitListBox.scrollTop : 0;
     const cleaningVisible = Boolean(u.showCleaningBox || u.cleaningImage);
 
     const photoRules = getMe3PhotoRules(r, state.activeUnitIdx);
@@ -6250,20 +6304,22 @@
             </div>
             <datalist id="dl-equip-no">${noOptions.map(n => `<option value="${esc(n)}">${esc(lineEquipMap && lineEquipMap[n] ? `${n} — ${lineEquipMap[n]}` : n)}</option>`).join('')}${currentLine ? '<option value="OTHERS">OTHERS</option>' : ''}</datalist>
             <div class="unit-list-box ${isMe3Table ? 'me3-style' : ''}">
-              <div class="unit-list-header">
-                <div>No.</div>
-                ${isMe3Table ? `
-                <button type="button" class="unit-hdr-btn" data-unit-hdr-dd="inspectionMethod" title="Click to pre-select Inspection Method for all No."><span>Inspection Method</span><span class="uh-caret">▾</span></button>
-                <button type="button" class="unit-hdr-btn" data-unit-hdr-dd="taskPerformed" title="Click to pre-select Task Performed for all No."><span>Task Performed</span><span class="uh-caret">▾</span></button>
-                <button type="button" class="unit-hdr-btn center" data-unit-hdr-cond="1" title="Click to select Condition (OK / NG) for all No."><span>Condition</span><span class="uh-caret">▾</span></button>
-                ` : `
-                ${UNIT_MEASURED_COLUMNS.map(mc => `<div class="unit-hdr-lbl" title="${esc(mc.label)} (${esc(mc.formatHint)})">${esc(mc.label)}</div>`).join('')}
-                ${UNIT_LIST_COLUMNS.map(col => `<div class="unit-hdr-lbl" title="${esc(col.label)}">${esc(col.label)}</div>`).join('')}
-                <button type="button" class="unit-hdr-btn center" data-unit-hdr-cond="1" title="Click to select Condition (OK / NG) or Clear All for all No."><span>Condition</span><span class="uh-caret">▾</span></button>
-                `}
-                <div></div>
+              <div class="unit-list-inner">
+                <div class="unit-list-header">
+                  <div style="padding-left:2px;text-align:left">No.</div>
+                  ${isMe3Table ? `
+                  <button type="button" class="unit-hdr-btn" data-unit-hdr-dd="inspectionMethod" title="Click to pre-select Inspection Method for all No."><span>Inspection Method</span><span class="uh-caret">▾</span></button>
+                  <button type="button" class="unit-hdr-btn" data-unit-hdr-dd="taskPerformed" title="Click to pre-select Task Performed for all No."><span>Task Performed</span><span class="uh-caret">▾</span></button>
+                  <button type="button" class="unit-hdr-btn center" data-unit-hdr-cond="1" title="Click to select Condition (OK / NG) for all No."><span>Condition</span><span class="uh-caret">▾</span></button>
+                  ` : `
+                  ${UNIT_MEASURED_COLUMNS.map(mc => `<div class="unit-hdr-lbl" title="${esc(mc.label)} (${esc(mc.formatHint)})">${esc(mc.label)}</div>`).join('')}
+                  ${UNIT_LIST_COLUMNS.map(col => `<div class="unit-hdr-lbl" title="${esc(col.label)}">${esc(col.label)}</div>`).join('')}
+                  <button type="button" class="unit-hdr-btn center" data-unit-hdr-cond="1" title="Click to select Condition (OK / NG) or Clear All for all No."><span>Condition</span><span class="uh-caret">▾</span></button>
+                  `}
+                  <div></div>
+                </div>
+                <div class="unit-pills">${unitPillsHtml}</div>
               </div>
-              <div class="unit-pills">${unitPillsHtml}</div>
             </div>
           </div>
         </div>
@@ -6374,12 +6430,21 @@
     refreshToolbarStatus(container, r);
     updateInputHighlights(container, r, u);
 
-    const pillsBox = container.querySelector('.unit-pills');
-    const actPillEl = pillsBox?.querySelector('.unit-pill.active');
-    if (pillsBox && actPillEl) {
-      const topRel = actPillEl.offsetTop - pillsBox.offsetTop;
-      if (topRel < pillsBox.scrollTop || topRel + actPillEl.offsetHeight > pillsBox.scrollTop + pillsBox.clientHeight) {
-        pillsBox.scrollTop = Math.max(0, topRel - 8);
+    const unitListBox = container.querySelector('.unit-list-box');
+    const hdrEl = unitListBox?.querySelector('.unit-list-header');
+    const actPillEl = unitListBox?.querySelector('.unit-pill.active');
+    if (unitListBox) {
+      if (prevListScrollLeft > 0) unitListBox.scrollLeft = prevListScrollLeft;
+      if (prevListScrollTop > 0) unitListBox.scrollTop = prevListScrollTop;
+      if (actPillEl) {
+        const hdrH = hdrEl ? hdrEl.offsetHeight : 0;
+        const pillTop = actPillEl.offsetTop;
+        const pillBottom = pillTop + actPillEl.offsetHeight;
+        const visTop = unitListBox.scrollTop + hdrH;
+        const visBottom = unitListBox.scrollTop + unitListBox.clientHeight;
+        if (pillTop < visTop || pillBottom > visBottom) {
+          unitListBox.scrollTop = Math.max(0, pillTop - hdrH - 8);
+        }
       }
     }
 
@@ -6951,6 +7016,7 @@
                 ? parseMultiList(u.ngCols)
                 : UNIT_LIST_COLUMNS.filter(col => String(u[col.key] || '').trim() === col.ngVal).map(col => col.key)
             );
+            const recIdSnap = r.createdAt;
             const ngRes = await openNgRemarksModal(
               u,
               `All ${r.units.length} Units (${r.lineEquipment || 'Equipment'})`,
@@ -6962,10 +7028,12 @@
               true
             );
             if (!ngRes) return;
+            const { liveRec } = resolveLiveRecordAndUnit(recIdSnap, 0, '');
+            state.activeId = liveRec.createdAt;
             state.isDirty = true;
             const ngSet = new Set(ngRes.ngCols || []);
             const ngLabelsStr = (ngRes.ngCols || []).map(k => UNIT_COL_META[k]?.label || k).join(', ');
-            r.units.forEach(unitItem => {
+            liveRec.units.forEach(unitItem => {
               unitItem.condition = 'NG';
               unitItem.btnResolved = false;
               unitItem.btnTasks = '';
@@ -7003,9 +7071,9 @@
                 });
               }
             });
-            syncDateTimeFromFirstBefore(r);
-            syncParentSummary(r);
-            saveRecords();
+            syncDateTimeFromFirstBefore(liveRec);
+            syncParentSummary(liveRec);
+            await saveRecords();
             renderInput(container);
             return;
           }
@@ -7519,20 +7587,38 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
       });
     };
 
+    const getOrCreateCondModalOverlay = () => {
+      let overlay = document.getElementById('ppm-cond-modal-overlay');
+      if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.id = 'ppm-cond-modal-overlay';
+        overlay.innerHTML = `<div id="ppm-cond-modal-box"><div id="ppm-cond-modal-title"></div><div id="ppm-cond-modal-msg"></div><div id="ppm-cond-modal-actions"></div></div>`;
+        overlay.addEventListener('click', ev => ev.stopPropagation());
+      }
+      if (overlay.parentNode !== ROOT) ROOT.appendChild(overlay);
+      return overlay;
+    };
+
+    const resolveLiveRecordAndUnit = (recId, unitIdx, expectedEquipNo = '') => {
+      const liveRec = state.records.find(x => String(x.createdAt) === String(recId)) || getActive() || r;
+      if (!liveRec || !Array.isArray(liveRec.units)) return { liveRec: r, liveUnit: r.units[unitIdx], liveIdx: unitIdx };
+      let resolvedIdx = unitIdx;
+      if (expectedEquipNo && (!liveRec.units[resolvedIdx] || String(liveRec.units[resolvedIdx].equipNo || '') !== String(expectedEquipNo))) {
+        const foundIdx = liveRec.units.findIndex(uItem => String(uItem.equipNo || '') === String(expectedEquipNo));
+        if (foundIdx !== -1) resolvedIdx = foundIdx;
+      }
+      return { liveRec, liveUnit: liveRec.units[resolvedIdx], liveIdx: resolvedIdx };
+    };
+
     // Pop-up modal when user selects "NG" in Condition (Mandatory "Before" photo for non-ME3 SOPs, button labeled "Confirm NG ✘")
     const openNgRemarksModal = (targetUnit, unitLabel, initialRemarks = '', initialAcm = false, initialResult = '', showResultSelect = false, initialNgCols = [], isBulkMode = false) => {
       return new Promise(resolve => {
-        let overlay = document.getElementById('ppm-modal-overlay');
-        if (!overlay) {
-          overlay = document.createElement('div');
-          overlay.id = 'ppm-modal-overlay';
-          overlay.innerHTML = `<div id="ppm-modal-box"><div id="ppm-modal-title"></div><div id="ppm-modal-msg"></div><input type="password" id="ppm-modal-input" autocomplete="new-password"/><div id="ppm-modal-actions"></div></div>`;
-        }
-        if (overlay.parentNode !== ROOT) ROOT.appendChild(overlay);
-        const titleEl = overlay.querySelector('#ppm-modal-title');
-        const msgEl = overlay.querySelector('#ppm-modal-msg');
-        const inputEl = overlay.querySelector('#ppm-modal-input');
-        const actionsEl = overlay.querySelector('#ppm-modal-actions');
+        const overlay = getOrCreateCondModalOverlay();
+        const modalBoxEl = overlay.querySelector('#ppm-cond-modal-box');
+        if (modalBoxEl) modalBoxEl.classList.remove('wide-btn-modal');
+        const titleEl = overlay.querySelector('#ppm-cond-modal-title');
+        const msgEl = overlay.querySelector('#ppm-cond-modal-msg');
+        const actionsEl = overlay.querySelector('#ppm-cond-modal-actions');
 
         let capturedBefore = {
           dataUrl: targetUnit?.beforeImage || '',
@@ -7606,7 +7692,6 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
           </div>`;
 
         titleEl.textContent = isMe3Table ? 'NG Condition — Remarks Required' : 'NG Condition';
-        inputEl.style.display = 'none';
         msgEl.style.whiteSpace = 'normal';
         msgEl.innerHTML = `
           <div class="ng-modal-unit-tag">⚠ ${esc(unitLabel)}</div>
@@ -7706,7 +7791,11 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
             }
             beforeErrEl?.classList.remove('visible');
           } catch (err) {
-            await showModal("Camera Error", "Unable to process captured photo.", { errorMode: true });
+            if (beforeErrEl) {
+              beforeErrEl.textContent = 'Unable to process captured photo. Please try taking the picture again.';
+              beforeErrEl.classList.add('visible');
+            }
+            if (beforeBoxEl) beforeBoxEl.style.borderColor = '#dc2626';
           } finally {
             beforeBtnEl.textContent = capturedBefore.dataUrl ? '📷 Retake "Before"' : '📷 Take "Before" Picture';
             beforeBtnEl.disabled = false;
@@ -7776,6 +7865,11 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
         cancelBtn.textContent = 'Cancel';
         cancelBtn.onclick = () => close(null);
 
+        const scrollModalToTarget = (el) => {
+          if (!el) return;
+          try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
+        };
+
         const saveBtn = document.createElement('button');
         saveBtn.type = 'button';
         saveBtn.className = 'btn btn-solid-danger';
@@ -7785,6 +7879,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
           if (!isMe3Table && pickedNgCols.length === 0) {
             itemsGridEl?.classList.add('err');
             itemsErrEl?.classList.add('visible');
+            scrollModalToTarget(itemsGridEl || itemsErrEl);
             return;
           }
           if (enablePulleyPopup && pickedNgCols.includes('pulleyRollerMethod') && (!pendingPulleyNgMap || Object.keys(pendingPulleyNgMap).length === 0)) {
@@ -7792,22 +7887,33 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
             if (!pickedMap) return;
             applyPulleyMapToModalUi(pickedMap);
           }
-          if (showResultSelect && !selectedResult) {
-            resGridEl?.classList.add('err');
-            resErrEl?.classList.add('visible');
+          if (!isMe3Table && !capturedBefore.dataUrl) {
+            if (beforeBoxEl) beforeBoxEl.style.borderColor = '#dc2626';
+            if (beforeErrEl) {
+              beforeErrEl.textContent = 'Please take a "Before" picture before confirming NG.';
+              beforeErrEl.classList.add('visible');
+            }
+            scrollModalToTarget(beforeBoxEl || beforeErrEl);
             return;
           }
-          const textVal = taEl.value.trim();
+          if (showResultSelect && !selectedResult) {
+            selectedResult = 'followUp';
+          }
+          let textVal = taEl.value.trim();
+          const pickedLabels = pickedNgCols.map(k => UNIT_COL_META[k]?.label || k).filter(Boolean);
+          if (!textVal && !isMe3Table && pickedLabels.length > 0) {
+            textVal = `${pickedLabels.join(', ')} — NG`;
+            taEl.value = textVal;
+          } else if (textVal && textVal.split(/\s+/).filter(Boolean).length < 2 && pickedLabels.length > 0) {
+            textVal = `${pickedLabels[0]}: ${textVal}`;
+            taEl.value = textVal;
+          }
           const wordCount = textVal.split(/\s+/).filter(Boolean).length;
           if (!textVal || wordCount < 2) {
             taEl.classList.add('err');
             errEl.classList.add('visible');
+            scrollModalToTarget(taEl);
             taEl.focus();
-            return;
-          }
-          if (!isMe3Table && !capturedBefore.dataUrl) {
-            if (beforeBoxEl) beforeBoxEl.style.borderColor = '#dc2626';
-            beforeErrEl?.classList.add('visible');
             return;
           }
           close({
@@ -7823,30 +7929,26 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
         actionsEl.appendChild(cancelBtn);
         actionsEl.appendChild(saveBtn);
 
+        if (modalBoxEl) modalBoxEl.scrollTop = 0;
         void overlay.offsetWidth;
         overlay.classList.add('active');
-        setTimeout(() => {
-          taEl.focus();
-          taEl.setSelectionRange(taEl.value.length, taEl.value.length);
-        }, 50);
+        if (window.innerWidth > 768 && isMe3Table) {
+          setTimeout(() => {
+            taEl.focus();
+            taEl.setSelectionRange(taEl.value.length, taEl.value.length);
+          }, 50);
+        }
       });
     };
 
     // Pop-up modal when user resolves an NG "No." by clicking "OK" in Condition (BTN Condition — non-ME3 SOPs)
     const openBtnConditionModal = (targetUnit, unitLabel) => {
       return new Promise(resolve => {
-        let overlay = document.getElementById('ppm-modal-overlay');
-        if (!overlay) {
-          overlay = document.createElement('div');
-          overlay.id = 'ppm-modal-overlay';
-          overlay.innerHTML = `<div id="ppm-modal-box"><div id="ppm-modal-title"></div><div id="ppm-modal-msg"></div><input type="password" id="ppm-modal-input" autocomplete="new-password"/><div id="ppm-modal-actions"></div></div>`;
-        }
-        if (overlay.parentNode !== ROOT) ROOT.appendChild(overlay);
-        const modalBoxEl = overlay.querySelector('#ppm-modal-box');
-        const titleEl = overlay.querySelector('#ppm-modal-title');
-        const msgEl = overlay.querySelector('#ppm-modal-msg');
-        const inputEl = overlay.querySelector('#ppm-modal-input');
-        const actionsEl = overlay.querySelector('#ppm-modal-actions');
+        const overlay = getOrCreateCondModalOverlay();
+        const modalBoxEl = overlay.querySelector('#ppm-cond-modal-box');
+        const titleEl = overlay.querySelector('#ppm-cond-modal-title');
+        const msgEl = overlay.querySelector('#ppm-cond-modal-msg');
+        const actionsEl = overlay.querySelector('#ppm-cond-modal-actions');
 
         const isChecksheetUnit = Boolean(isChecksheetSop(r) && targetUnit);
         if (modalBoxEl) modalBoxEl.classList.toggle('wide-btn-modal', isChecksheetUnit);
@@ -7880,7 +7982,6 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
           </div>` : '';
 
         titleEl.textContent = 'BTN Condition';
-        inputEl.style.display = 'none';
         msgEl.style.whiteSpace = 'normal';
         msgEl.innerHTML = `
           <div class="ng-modal-unit-tag" style="background:#ecfdf5;border-color:#6ee7b7;color:#065f46">✔ ${esc(unitLabel)}</div>
@@ -8131,7 +8232,11 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
             }
             afterErrEl?.classList.remove('visible');
           } catch (err) {
-            await showModal("Camera Error", "Unable to process captured photo.", { errorMode: true });
+            if (afterErrEl) {
+              afterErrEl.textContent = 'Unable to process captured photo. Please try taking the picture again.';
+              afterErrEl.classList.add('visible');
+            }
+            if (afterBoxEl) afterBoxEl.style.borderColor = '#dc2626';
           } finally {
             afterBtnEl.textContent = capturedAfter.dataUrl ? 'Retake "After"' : 'Take "After"';
             afterBtnEl.disabled = false;
@@ -8156,28 +8261,41 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
         confirmBtn.className = 'btn btn-primary';
         confirmBtn.style.background = 'var(--ok)';
         confirmBtn.textContent = 'Confirm BTN ✔';
+        const scrollBtnModalTo = (el) => {
+          if (!el) return;
+          try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
+        };
+
         confirmBtn.onclick = () => {
           const pickedTasks = Array.from(msgEl.querySelectorAll('[data-btn-task-chk]:checked')).map(c => c.getAttribute('data-btn-task-chk'));
           if (pickedTasks.length === 0) {
             tasksGridEl?.classList.add('err');
             tasksErrEl?.classList.add('visible');
-            return;
-          }
-          if (!selectedResult) {
-            resGridEl?.classList.add('err');
-            resErrEl?.classList.add('visible');
-            return;
-          }
-          const textVal = taEl.value.trim();
-          if (!textVal || textVal.split(/\s+/).filter(Boolean).length < 2) {
-            taEl.classList.add('err');
-            remErrEl?.classList.add('visible');
-            taEl.focus();
+            scrollBtnModalTo(tasksGridEl || tasksErrEl);
             return;
           }
           if (!capturedAfter.dataUrl) {
             if (afterBoxEl) afterBoxEl.style.borderColor = '#dc2626';
             afterErrEl?.classList.add('visible');
+            scrollBtnModalTo(afterBoxEl || afterErrEl);
+            return;
+          }
+          if (!selectedResult) {
+            selectedResult = 'testedOK';
+          }
+          let textVal = taEl.value.trim();
+          if (!textVal && pickedTasks.length > 0) {
+            textVal = `${pickedTasks.join(', ')} completed`;
+            taEl.value = textVal;
+          } else if (textVal && textVal.split(/\s+/).filter(Boolean).length < 2 && pickedTasks.length > 0) {
+            textVal = `${pickedTasks[0]}: ${textVal}`;
+            taEl.value = textVal;
+          }
+          if (!textVal || textVal.split(/\s+/).filter(Boolean).length < 2) {
+            taEl.classList.add('err');
+            remErrEl?.classList.add('visible');
+            scrollBtnModalTo(taEl);
+            taEl.focus();
             return;
           }
           const hasPartRep = pickedTasks.includes('Part Replacement');
@@ -8219,34 +8337,39 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
         }
         targetU.ngAcmIssued = Boolean(targetU.acmIssued);
       }
+      const recIdSnap = r.createdAt;
+      const equipNoSnap = targetU.equipNo;
       const unitTitle = [r.lineEquipment, targetU.equipNo].filter(Boolean).join(' - ') || `Unit ${idx + 1}`;
       const unitFullLabel = targetU.conveyorItem ? `${unitTitle} (${targetU.conveyorItem})` : unitTitle;
       const btnRes = await openBtnConditionModal(targetU, unitFullLabel);
       if (!btnRes) return;
 
+      const { liveRec, liveUnit, liveIdx } = resolveLiveRecordAndUnit(recIdSnap, idx, equipNoSnap);
+      if (!liveUnit) return;
+      state.activeId = liveRec.createdAt;
       state.isDirty = true;
-      state.activeUnitIdx = idx;
-      targetU.condition = 'OK';
-      targetU.btnResolved = true;
-      targetU.btnTasks = btnRes.btnTasks;
-      targetU.btnReplacePulleys = btnRes.btnReplacePulleys || '';
-      targetU.btnPartNos = btnRes.btnPartNos || '';
-      targetU.btnRemarks = btnRes.remarks;
-      targetU.acmIssued = Boolean(btnRes.acmIssued);
-      targetU.resultCat = btnRes.resultCat;
+      state.activeUnitIdx = liveIdx;
+      liveUnit.condition = 'OK';
+      liveUnit.btnResolved = true;
+      liveUnit.btnTasks = btnRes.btnTasks;
+      liveUnit.btnReplacePulleys = btnRes.btnReplacePulleys || '';
+      liveUnit.btnPartNos = btnRes.btnPartNos || '';
+      liveUnit.btnRemarks = btnRes.remarks;
+      liveUnit.acmIssued = Boolean(btnRes.acmIssued);
+      liveUnit.resultCat = btnRes.resultCat;
       if (btnRes.afterPhoto && btnRes.afterPhoto.dataUrl) {
-        targetU.afterImage = btnRes.afterPhoto.dataUrl;
-        targetU.afterImageDate = btnRes.afterPhoto.date;
-        targetU.afterImageTime = btnRes.afterPhoto.time;
+        liveUnit.afterImage = btnRes.afterPhoto.dataUrl;
+        liveUnit.afterImageDate = btnRes.afterPhoto.date;
+        liveUnit.afterImageTime = btnRes.afterPhoto.time;
       }
-      targetU._pulleyTempAutoNg = false;
+      liveUnit._pulleyTempAutoNg = false;
       UNIT_LIST_COLUMNS.forEach(col => {
-        targetU[col.key] = col.okVal;
-        targetU[col.chkKey] = col.okVal;
+        liveUnit[col.key] = col.okVal;
+        liveUnit[col.chkKey] = col.okVal;
       });
 
-      syncParentSummary(r);
-      saveRecords();
+      syncParentSummary(liveRec);
+      await saveRecords();
       renderInput(container);
     };
 
@@ -8264,6 +8387,8 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
         const unitFullLabel = targetU.conveyorItem ? `${unitTitle} (${targetU.conveyorItem})` : unitTitle;
 
         if (condVal === 'NG') {
+          const recIdSnap = r.createdAt;
+          const equipNoSnap = targetU.equipNo;
           const initialAcm = Boolean(targetU.ngAcmIssued || targetU.acmIssued || parseMultiList(targetU.taskPerformed).includes('ACM Issued'));
           const initialNgCols = isMe3Table ? [] : (
             parseMultiList(targetU.ngCols).length
@@ -8281,77 +8406,80 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
           );
           if (!ngRes) return;
 
+          const { liveRec, liveUnit, liveIdx } = resolveLiveRecordAndUnit(recIdSnap, idx, equipNoSnap);
+          if (!liveUnit) return;
+          state.activeId = liveRec.createdAt;
           state.isDirty = true;
-          state.activeUnitIdx = idx;
-          targetU.condition = 'NG';
-          targetU.btnResolved = false;
-          targetU.btnTasks = '';
-          targetU.btnRemarks = '';
-          targetU.btnReplacePulleys = '';
-          targetU.btnPartNos = '';
-          targetU.ngCols = (ngRes.ngCols || []).join(', ');
-          targetU.ngItems = (ngRes.ngCols || []).map(k => UNIT_COL_META[k]?.label || k).join(', ');
-          targetU.ngResultCat = ngRes.resultCat || '';
-          targetU.ngRemarks = ngRes.remarks;
-          targetU.ngAcmIssued = Boolean(ngRes.acmIssued);
-          if (ngRes.resultCat) targetU.resultCat = ngRes.resultCat;
-          else if (targetU.resultCat === 'testedOK') targetU.resultCat = '';
-          targetU.reasonDetail = ngRes.remarks;
-          targetU.acmIssued = Boolean(ngRes.acmIssued);
+          state.activeUnitIdx = liveIdx;
+          liveUnit.condition = 'NG';
+          liveUnit.btnResolved = false;
+          liveUnit.btnTasks = '';
+          liveUnit.btnRemarks = '';
+          liveUnit.btnReplacePulleys = '';
+          liveUnit.btnPartNos = '';
+          liveUnit.ngCols = (ngRes.ngCols || []).join(', ');
+          liveUnit.ngItems = (ngRes.ngCols || []).map(k => UNIT_COL_META[k]?.label || k).join(', ');
+          liveUnit.ngResultCat = ngRes.resultCat || '';
+          liveUnit.ngRemarks = ngRes.remarks;
+          liveUnit.ngAcmIssued = Boolean(ngRes.acmIssued);
+          if (ngRes.resultCat) liveUnit.resultCat = ngRes.resultCat;
+          else if (liveUnit.resultCat === 'testedOK') liveUnit.resultCat = '';
+          liveUnit.reasonDetail = ngRes.remarks;
+          liveUnit.acmIssued = Boolean(ngRes.acmIssued);
           if (!isMe3Table && ngRes.beforePhoto && ngRes.beforePhoto.dataUrl) {
-            targetU.beforeImage = ngRes.beforePhoto.dataUrl;
-            targetU.beforeImageDate = ngRes.beforePhoto.date;
-            targetU.beforeImageTime = ngRes.beforePhoto.time;
-            syncDateTimeFromFirstBefore(r);
+            liveUnit.beforeImage = ngRes.beforePhoto.dataUrl;
+            liveUnit.beforeImageDate = ngRes.beforePhoto.date;
+            liveUnit.beforeImageTime = ngRes.beforePhoto.time;
+            syncDateTimeFromFirstBefore(liveRec);
           }
 
           if (isMe3Table) {
-            const nextTasks = parseMultiList(targetU.taskPerformed);
+            const nextTasks = parseMultiList(liveUnit.taskPerformed);
             if (ngRes.acmIssued && !nextTasks.includes('ACM Issued')) {
               nextTasks.push('ACM Issued');
             } else if (!ngRes.acmIssued && nextTasks.includes('ACM Issued')) {
               nextTasks.splice(nextTasks.indexOf('ACM Issued'), 1);
             }
-            targetU.taskPerformed = nextTasks.join(', ');
+            liveUnit.taskPerformed = nextTasks.join(', ');
           } else {
             const ngSet = new Set(ngRes.ngCols || []);
             UNIT_LIST_COLUMNS.forEach(col => {
               if (ngSet.has(col.key)) {
-                targetU[col.key] = col.ngVal;
-                targetU[col.chkKey] = col.ngVal;
-              } else if (targetU[col.key] === col.ngVal || !checkReq(targetU[col.key])) {
-                targetU[col.key] = col.okVal;
-                targetU[col.chkKey] = col.okVal;
+                liveUnit[col.key] = col.ngVal;
+                liveUnit[col.chkKey] = col.ngVal;
+              } else if (liveUnit[col.key] === col.ngVal || !checkReq(liveUnit[col.key])) {
+                liveUnit[col.key] = col.okVal;
+                liveUnit[col.chkKey] = col.okVal;
               }
             });
-            if (isChecksheetSop(r)) {
-              if (!targetU.pulleyTemps || typeof targetU.pulleyTemps !== 'object') targetU.pulleyTemps = {};
+            if (isChecksheetSop(liveRec)) {
+              if (!liveUnit.pulleyTemps || typeof liveUnit.pulleyTemps !== 'object') liveUnit.pulleyTemps = {};
               if (ngSet.has('pulleyRollerMethod') && ngRes.pulleyNgTemps && typeof ngRes.pulleyNgTemps === 'object') {
                 // Reset any previously > 45°C pulley that was deselected back to normal simulated range
-                Object.keys(targetU.pulleyTemps).forEach(k => {
-                  if (isPulleyTempOverLimit(targetU.pulleyTemps[k]) && !Object.prototype.hasOwnProperty.call(ngRes.pulleyNgTemps, k)) {
-                    targetU.pulleyTemps[k] = '38.5';
+                Object.keys(liveUnit.pulleyTemps).forEach(k => {
+                  if (isPulleyTempOverLimit(liveUnit.pulleyTemps[k]) && !Object.prototype.hasOwnProperty.call(ngRes.pulleyNgTemps, k)) {
+                    liveUnit.pulleyTemps[k] = '38.5';
                   }
                 });
                 Object.entries(ngRes.pulleyNgTemps).forEach(([pKey, tVal]) => {
-                  targetU.pulleyTemps[pKey] = String(tVal).trim();
+                  liveUnit.pulleyTemps[pKey] = String(tVal).trim();
                 });
-                targetU._pulleyTempAutoNg = true;
-                targetU._pulleyTempAutoRemark = false;
+                liveUnit._pulleyTempAutoNg = true;
+                liveUnit._pulleyTempAutoRemark = false;
               } else if (!ngSet.has('pulleyRollerMethod')) {
-                Object.keys(targetU.pulleyTemps).forEach(k => {
-                  if (isPulleyTempOverLimit(targetU.pulleyTemps[k])) {
-                    targetU.pulleyTemps[k] = '38.5';
+                Object.keys(liveUnit.pulleyTemps).forEach(k => {
+                  if (isPulleyTempOverLimit(liveUnit.pulleyTemps[k])) {
+                    liveUnit.pulleyTemps[k] = '38.5';
                   }
                 });
-                targetU._pulleyTempAutoNg = false;
+                liveUnit._pulleyTempAutoNg = false;
               }
             }
           }
 
-          propagateMeasuredAndPulleyToPeers(r);
-          syncParentSummary(r);
-          saveRecords();
+          propagateMeasuredAndPulleyToPeers(liveRec);
+          syncParentSummary(liveRec);
+          await saveRecords();
           renderInput(container);
           return;
         }
@@ -13230,6 +13358,10 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
 
   function runBackgroundRefresh() {
     if (!navigator.onLine || document.visibilityState === 'hidden') return;
+    if (isInteractiveModalOpen() || (state.tab === 'input' && state.isDirty)) {
+      updateNetworkBadge();
+      return;
+    }
     if (getPendingCount() > 0 && !state.isSyncing) {
       syncOfflineQueue(false, true);
     } else {
@@ -13241,13 +13373,13 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
     state.isOnline = true;
     state.offlineEntryNotified = false;
     updateNetworkBadge();
-    syncOfflineQueue(false, true);
+    if (!isInteractiveModalOpen()) syncOfflineQueue(false, true);
   });
 
   window.addEventListener('offline', () => {
     state.isOnline = false;
     updateNetworkBadge();
-    notifyOfflineEntry(false);
+    if (!isInteractiveModalOpen()) notifyOfflineEntry(false);
   });
 
   // 90-second automatic background refresh
@@ -13520,6 +13652,16 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
       return;
     }
 
+    const pulleyModal = document.getElementById('ppm-pulley-temp-overlay');
+    if (pulleyModal && pulleyModal.classList.contains('active')) {
+      return;
+    }
+
+    const condModal = document.getElementById('ppm-cond-modal-overlay');
+    if (condModal && condModal.classList.contains('active')) {
+      return;
+    }
+
     const activeModal = document.getElementById('ppm-modal-overlay');
     if (activeModal && activeModal.classList.contains('active')) {
       return;
@@ -13580,7 +13722,7 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
 <script>
 (function initAppUpdater() {
   // Bump APP_VERSION to match version.json and CACHE_NAME in sw.js on every release
-  const APP_VERSION = '1.0.8';
+  const APP_VERSION = '1.0.9';
   let waitingWorker = null;
   let swRegistration = null;
   let reloading = false;
