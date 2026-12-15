@@ -6472,7 +6472,7 @@
           <div class="unit-bar-wrap">
             <div class="unit-bar-head">
               <div class="unit-bar-title">Equipment No. List <strong class="unit-bar-count">(${r.units.length} Unit${r.units.length === 1 ? '' : 's'})</strong></div>
-              ${!isMe3Table ? `<button type="button" class="unit-sim-btn" id="ppm-sim-values-btn" title="Auto-fill Measured Value (A) and Measured Value (m/min) within optimum range (OK)">⚡ Simulation Values</button>` : ''}
+              ${!isMe3Table ? `<button type="button" class="unit-sim-btn" id="ppm-sim-values-btn" title="Auto-fill Measured Value (A) and Measured Value (m/min) within optimum range (OK)">⚡ Optimum Values</button>` : ''}
             </div>
             <datalist id="dl-equip-no">${noOptions.map(n => `<option value="${esc(n)}">${esc(lineEquipMap && lineEquipMap[n] ? `${n} — ${lineEquipMap[n]}` : n)}</option>`).join('')}${currentLine ? '<option value="OTHERS">OTHERS</option>' : ''}</datalist>
             <div class="unit-list-box ${isMe3Table ? 'me3-style' : ''}">
@@ -7128,7 +7128,7 @@
         : `${colMeta.label}: ${txt}`;
     };
 
-    // "Simulation Values" Button: Auto-fill Measured Value (A) & Measured Value (m/min) within optimum OK range
+    // "Optimum Values" Button: Auto-fill Measured Value (A) & Measured Value (m/min) within optimum OK range
     container.querySelector('#ppm-sim-values-btn')?.addEventListener('click', () => {
       closeUnitRowPopover();
       state.isDirty = true;
