@@ -2124,7 +2124,7 @@
 
   function blankRecord() {
     return {
-      createdAt: Date.now(), isDraft: true, syncPending: false, status: '',
+      createdAt: Date.now(), updatedAt: 0, isDraft: true, syncPending: false, status: '',
       sopNo: '', notificationNo: '', workOrderNo: '', maintenanceType: '', interval: '', reportNo: '',
       happeningDate: '', timeOfHappening: '', issuedBy: '', issuedGroup: '',
       recordTimeImage: '', recordTimeImageDate: '', recordTimeImageTime: '',
@@ -2307,6 +2307,8 @@
   function normalizeRecord(r) {
     if (!r || typeof r !== 'object') return blankRecord();
     const u0Meta = (Array.isArray(r.units) && r.units[0] && r.units[0]._meta && typeof r.units[0]._meta === 'object') ? r.units[0]._meta : {};
+    const parsedUpd = Math.max(Number(r.updatedAt || 0) || 0, Number(u0Meta.updatedAt || 0) || 0);
+    r.updatedAt = parsedUpd > 0 ? parsedUpd : 0;
     if (r.sopNo === undefined || r.sopNo === '') r.sopNo = r.notificationNo || u0Meta.sopNo || '';
     if (r.interval === undefined || r.interval === '') r.interval = u0Meta.interval || '';
     if (r.recordTimeImage === undefined) r.recordTimeImage = '';
@@ -2471,6 +2473,7 @@
     first._meta = {
       sopNo: r.sopNo || '',
       interval: r.interval || '',
+      updatedAt: Number(r.updatedAt || 0) || 0,
       plannedWorkRef: r.plannedWorkRef || null,
       hasRecordTimePhoto: Boolean(r.recordTimeImage),
       recordTimeImage: String(r.recordTimeImage || '').startsWith('http') ? r.recordTimeImage : '',
@@ -2542,6 +2545,7 @@
     activeId: null,
     activeUnitIdx: 0,
     cleanActiveRecord: null,
+    recentSubmits: {},
     isDirty: false,
     loaded: false,
     showErrors: false,
@@ -2717,6 +2721,118 @@
     });
   }
 
+  const DRIVE_IMG_CACHE = {};
+  const POST_SUBMIT_GRACE_MS = 60000;
+  let _postSubmitVerifyTimers = [];
+
+  function extractDriveFileId(url) {
+    if (!url || typeof url !== 'string') return '';
+    const m1 = url.match(/[?&]id=([a-zA-Z0-9_-]+)/); if (m1) return m1[1];
+    const m2 = url.match(/\/d\/([a-zA-Z0-9_-]+)/); return m2 ? m2[1] : '';
+  }
+
+  function resolveDisplayImageSrc(url) {
+    if (!url || typeof url !== 'string') return '';
+    if (url.startsWith('data:image/')) return url;
+    const fid = extractDriveFileId(url);
+    if (fid && DRIVE_IMG_CACHE[fid]) return DRIVE_IMG_CACHE[fid];
+    return url;
+  }
+
+  function cacheLocalBase64ForDriveUrl(driveUrl, localDataUrl) {
+    if (!driveUrl || !localDataUrl) return;
+    if (!String(localDataUrl).startsWith('data:image/')) return;
+    const fid = extractDriveFileId(driveUrl);
+    if (fid) DRIVE_IMG_CACHE[fid] = localDataUrl;
+  }
+
+  function fetchDriveImageAsDataUrl(url) {
+    return new Promise((resolve) => {
+      if (!url) return resolve('');
+      if (String(url).startsWith('data:image/')) return resolve(url);
+      const fileId = extractDriveFileId(url);
+      if (!fileId) return resolve('');
+      if (DRIVE_IMG_CACHE[fileId]) return resolve(DRIVE_IMG_CACHE[fileId]);
+      if (!navigator.onLine) return resolve('');
+      const cbName = 'ppmImgCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+      const reqUrl = `${WEB_APP_URL}?action=image&id=${encodeURIComponent(fileId)}&callback=${cbName}&t=${Date.now()}`;
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = setTimeout(() => { if (controller) controller.abort(); }, 20000);
+
+      fetch(reqUrl, {
+        method: 'GET',
+        mode: 'cors',
+        credentials: 'omit',
+        redirect: 'follow',
+        cache: 'no-store',
+        signal: controller ? controller.signal : undefined
+      })
+        .then(res => {
+          clearTimeout(timer);
+          if (!res.ok) throw new Error('HTTP_' + res.status);
+          return res.text();
+        })
+        .then(text => {
+          const res = parseCloudPayload(text, cbName);
+          if (res && res.ok && res.dataUrl) { DRIVE_IMG_CACHE[fileId] = res.dataUrl; resolve(res.dataUrl); }
+          else resolve('');
+        })
+        .catch(() => {
+          clearTimeout(timer);
+          resolve('');
+        });
+    });
+  }
+
+  function attachDriveImageFallbacks(rootEl, onLoadedCb = null) {
+    if (!rootEl) return;
+    rootEl.querySelectorAll('img[data-drive-src]').forEach(imgEl => {
+      if (imgEl.dataset.driveBound === '1') return;
+      imgEl.dataset.driveBound = '1';
+      const rawSrc = imgEl.getAttribute('data-drive-src') || imgEl.getAttribute('src') || '';
+      if (!rawSrc || rawSrc.startsWith('data:image/')) return;
+      const cached = resolveDisplayImageSrc(rawSrc);
+      if (cached && cached !== rawSrc && imgEl.src !== cached) {
+        imgEl.src = cached;
+        if (typeof onLoadedCb === 'function') onLoadedCb();
+        return;
+      }
+      const tryProxyFetch = async () => {
+        if (imgEl.dataset.driveProxied === '1') return;
+        imgEl.dataset.driveProxied = '1';
+        const dataUrl = await fetchDriveImageAsDataUrl(rawSrc);
+        if (dataUrl) {
+          imgEl.src = dataUrl;
+          if (typeof onLoadedCb === 'function') onLoadedCb();
+        }
+      };
+      imgEl.addEventListener('error', tryProxyFetch);
+      // Proactively proxy Google Drive /view HTML links that cannot render directly in <img>
+      if (/\/file\/d\/[^/]+\/view/i.test(rawSrc)) {
+        tryProxyFetch();
+      }
+    });
+  }
+
+  function registerRecentSubmit(rec) {
+    if (!rec || !rec.createdAt) return;
+    const idKey = String(rec.createdAt);
+    const updTs = Number(rec.updatedAt || 0) || Date.now();
+    rec.updatedAt = updTs;
+    state.recentSubmits[idKey] = {
+      updatedAt: updTs,
+      expiresAt: Date.now() + POST_SUBMIT_GRACE_MS
+    };
+  }
+
+  function schedulePostSubmitCloudVerify() {
+    _postSubmitVerifyTimers.forEach(t => clearTimeout(t));
+    _postSubmitVerifyTimers = [
+      setTimeout(() => fetchCloudRecords(true), 6500),
+      setTimeout(() => fetchCloudRecords(true), 16000)
+    ];
+  }
+
   function openImageLightbox(title, imgSrc) {
     if (!imgSrc) return;
     let lb = document.getElementById('ppm-lightbox-overlay');
@@ -2730,6 +2846,7 @@
     if (lb.parentNode !== ROOT) ROOT.appendChild(lb);
     lb.querySelector('#ppm-lightbox-title').textContent = title;
     const lbImg = lb.querySelector('#ppm-lightbox-img');
+    const initialSrc = resolveDisplayImageSrc(imgSrc);
     lbImg.onerror = async () => {
       lbImg.onerror = null;
       if (imgSrc && !String(imgSrc).startsWith('data:image/')) {
@@ -2737,7 +2854,12 @@
         if (proxyData) lbImg.src = proxyData;
       }
     };
-    lbImg.src = imgSrc;
+    lbImg.src = initialSrc;
+    if (/\/file\/d\/[^/]+\/view/i.test(initialSrc)) {
+      fetchDriveImageAsDataUrl(imgSrc).then(proxyData => {
+        if (proxyData) lbImg.src = proxyData;
+      });
+    }
     lb.classList.add('active');
   }
 
@@ -2890,6 +3012,7 @@
     const localPendingMap = new Map(state.records.filter(r => !r.isDraft && r.syncPending).map(r => [String(r.createdAt), r]));
     const cloudMap = new Map(validData.map(g => [String(g.createdAt), g]));
 
+    const nowTs = Date.now();
     const activeModalBusy = isInteractiveModalOpen();
     const mergedCloud = validData.map(cloudRec => {
       const idKey = String(cloudRec.createdAt);
@@ -2899,6 +3022,34 @@
         return localMatch;
       }
       if (localMatch) {
+        const localUpd = Number(localMatch.updatedAt || 0);
+        const cloudUpd = Number(cloudRec.updatedAt || 0);
+        const recentSub = state.recentSubmits[idKey];
+        const inGraceWindow = Boolean(recentSub && nowTs < recentSub.expiresAt);
+        if (recentSub && nowTs >= recentSub.expiresAt) {
+          delete state.recentSubmits[idKey];
+        }
+        const localHasNewerBtn = Array.isArray(localMatch.units) && Array.isArray(cloudRec.units) &&
+          localMatch.units.some((lu, idx) => {
+            const cu = cloudRec.units[idx];
+            return Boolean(lu && lu.condition === 'OK' && lu.btnResolved) &&
+              !(cu && cu.condition === 'OK' && cu.btnResolved);
+          });
+        if (!localMatch.isDraft && (
+            (inGraceWindow && (cloudUpd < localUpd || localHasNewerBtn)) ||
+            (localUpd > 0 && cloudUpd > 0 && localUpd > cloudUpd)
+          )) {
+          return localMatch;
+        }
+        if (recentSub && cloudUpd >= localUpd && !localHasNewerBtn) {
+          delete state.recentSubmits[idKey];
+        }
+
+        cacheLocalBase64ForDriveUrl(cloudRec.recordTimeImage, localMatch.recordTimeImage);
+        cacheLocalBase64ForDriveUrl(cloudRec.beforeImage, localMatch.beforeImage);
+        cacheLocalBase64ForDriveUrl(cloudRec.cleaningImage, localMatch.cleaningImage);
+        cacheLocalBase64ForDriveUrl(cloudRec.afterImage, localMatch.afterImage);
+
         if (!cloudRec.interval && localMatch.interval) cloudRec.interval = localMatch.interval;
         if (!cloudRec.sopNo && localMatch.sopNo) cloudRec.sopNo = localMatch.sopNo;
         if (!cloudRec.plannedWorkRef && localMatch.plannedWorkRef) cloudRec.plannedWorkRef = localMatch.plannedWorkRef;
@@ -2913,9 +3064,18 @@
           cloudRec.units.forEach((cu, idx) => {
             const lu = localMatch.units[idx];
             if (lu) {
+              cacheLocalBase64ForDriveUrl(cu.beforeImage, lu.beforeImage);
+              cacheLocalBase64ForDriveUrl(cu.cleaningImage, lu.cleaningImage);
+              cacheLocalBase64ForDriveUrl(cu.afterImage, lu.afterImage);
               if (!cu.beforeImage && lu.beforeImage) cu.beforeImage = lu.beforeImage;
               if (!cu.cleaningImage && lu.cleaningImage) cu.cleaningImage = lu.cleaningImage;
               if (!cu.afterImage && lu.afterImage) cu.afterImage = lu.afterImage;
+              if (!cu.beforeImageDate && lu.beforeImageDate) cu.beforeImageDate = lu.beforeImageDate;
+              if (!cu.beforeImageTime && lu.beforeImageTime) cu.beforeImageTime = lu.beforeImageTime;
+              if (!cu.cleaningImageDate && lu.cleaningImageDate) cu.cleaningImageDate = lu.cleaningImageDate;
+              if (!cu.cleaningImageTime && lu.cleaningImageTime) cu.cleaningImageTime = lu.cleaningImageTime;
+              if (!cu.afterImageDate && lu.afterImageDate) cu.afterImageDate = lu.afterImageDate;
+              if (!cu.afterImageTime && lu.afterImageTime) cu.afterImageTime = lu.afterImageTime;
             }
           });
         }
@@ -2923,7 +3083,17 @@
       return cloudRec;
     });
 
-    const localOnlyPending = Array.from(localPendingMap.values()).filter(r => !cloudMap.has(String(r.createdAt)));
+    const localOnlyRecent = state.records.filter(r => {
+      if (r.isDraft || r.syncPending) return false;
+      const idKey = String(r.createdAt);
+      if (cloudMap.has(idKey)) return false;
+      const recentSub = state.recentSubmits[idKey];
+      return Boolean(recentSub && nowTs < recentSub.expiresAt);
+    });
+    const localOnlyPending = [
+      ...Array.from(localPendingMap.values()).filter(r => !cloudMap.has(String(r.createdAt))),
+      ...localOnlyRecent
+    ];
     state.records = [...drafts, ...localOnlyPending, ...mergedCloud].sort((a, b) => Number(b.createdAt) - Number(a.createdAt));
     saveRecords();
     state.loaded = true;
@@ -3035,6 +3205,8 @@
         await saveDeleteQueue();
       }
       for (const rec of pendingRecords) {
+        if (!rec.updatedAt) rec.updatedAt = Date.now();
+        registerRecentSubmit(rec);
         syncParentSummary(rec);
         await postPayloadWithTimeout(buildRecordCloudPayload(rec), 25000);
         rec.syncPending = false;
@@ -3047,7 +3219,7 @@
         syncedCount++;
       }
       if (syncedCount > 0) await saveRecords();
-      setTimeout(() => fetchCloudRecords(true), 1200);
+      schedulePostSubmitCloudVerify();
       if (notifyOnComplete && syncedCount > 0) {
         const html = `<div class="modal-offline-banner synced">☁️ Offline Records Synced!</div><div>Uploaded <b>${syncedCount}</b> queued item(s) to Google Sheets &amp; Drive.</div>`;
         await showModal("Cloud Sync Complete", html, "offline-synced");
@@ -4943,7 +5115,7 @@
       </div>
       <div class="ref-img-stage" data-ref-stage="${slot}" title="${hasImg ? 'Tap to enlarge photo' : 'Tap to open camera'}">
         ${hasImg
-          ? `<img class="ref-img-preview" src="${esc(imgData)}" alt="${label} Reference"/>`
+          ? `<img class="ref-img-preview" src="${esc(resolveDisplayImageSrc(imgData))}" data-drive-src="${esc(imgData)}" alt="${label} Reference"/>`
           : `<div class="ref-img-empty">
                <div class="ref-cam-circle">
                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
@@ -6427,6 +6599,7 @@
       </div>
     `;
 
+    attachDriveImageFallbacks(container);
     refreshToolbarStatus(container, r);
     updateInputHighlights(container, r, u);
 
@@ -7678,7 +7851,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
             <div id="ng-before-box" style="border:1.5px solid ${capturedBefore.dataUrl ? '#f59e0b' : '#cbd5e1'};border-radius:9px;padding:9px 11px;background:${capturedBefore.dataUrl ? '#fffbeb' : '#f8fafc'};display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
               <div style="display:flex;align-items:center;gap:10px;min-width:0">
                 <div id="ng-before-thumb" style="width:54px;height:54px;border-radius:7px;background:#0f172a;overflow:hidden;display:${capturedBefore.dataUrl ? 'flex' : 'none'};align-items:center;justify-content:center;flex-shrink:0;cursor:pointer" title="Tap to preview">
-                  ${capturedBefore.dataUrl ? `<img src="${esc(capturedBefore.dataUrl)}" alt="Before" style="width:100%;height:100%;object-fit:cover"/>` : ''}
+                  ${capturedBefore.dataUrl ? `<img src="${esc(resolveDisplayImageSrc(capturedBefore.dataUrl))}" data-drive-src="${esc(capturedBefore.dataUrl)}" alt="Before" style="width:100%;height:100%;object-fit:cover"/>` : ''}
                 </div>
                 <div style="min-width:0">
                   <div id="ng-before-status" style="font-size:.78rem;font-weight:800;color:${capturedBefore.dataUrl ? '#b45309' : '#334155'}">${capturedBefore.dataUrl ? 'Before Picture Captured ✔' : 'Take "Before" picture (Mandatory)'}</div>
@@ -7709,6 +7882,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
           </label>
           ${beforePhotoHtml}`;
 
+        attachDriveImageFallbacks(msgEl);
         const itemsGridEl = msgEl.querySelector('#ng-items-grid');
         const itemsErrEl = msgEl.querySelector('#ng-items-err');
         const resGridEl = msgEl.querySelector('#ng-res-grid');
@@ -8019,7 +8193,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
             <div id="btn-after-box" style="border:1.5px solid ${capturedAfter.dataUrl ? '#059669' : '#cbd5e1'};border-radius:9px;padding:9px 11px;background:${capturedAfter.dataUrl ? '#ecfdf5' : '#f8fafc'};display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
               <div style="display:flex;align-items:center;gap:10px;min-width:0">
                 <div id="btn-after-thumb" style="width:54px;height:54px;border-radius:7px;background:#0f172a;overflow:hidden;display:${capturedAfter.dataUrl ? 'flex' : 'none'};align-items:center;justify-content:center;flex-shrink:0;cursor:pointer" title="Tap to preview">
-                  ${capturedAfter.dataUrl ? `<img src="${esc(capturedAfter.dataUrl)}" alt="After" style="width:100%;height:100%;object-fit:cover"/>` : ''}
+                  ${capturedAfter.dataUrl ? `<img src="${esc(resolveDisplayImageSrc(capturedAfter.dataUrl))}" data-drive-src="${esc(capturedAfter.dataUrl)}" alt="After" style="width:100%;height:100%;object-fit:cover"/>` : ''}
                 </div>
                 <div style="min-width:0">
                   <div id="btn-after-status" style="font-size:.78rem;font-weight:800;color:${capturedAfter.dataUrl ? '#047857' : '#334155'}">${capturedAfter.dataUrl ? 'After Image Captured ✔' : 'Take After Image (Mandatory)'}</div>
@@ -8032,6 +8206,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
             <div id="btn-after-err" class="ng-modal-err">Please capture an After Image before confirming BTN.</div>
           </div>`;
 
+        attachDriveImageFallbacks(msgEl);
         const tasksGridEl = msgEl.querySelector('#btn-tasks-grid');
         const tasksErrEl = msgEl.querySelector('#btn-tasks-err');
         const partMatrixWrapEl = msgEl.querySelector('#btn-part-matrix-container');
@@ -9164,6 +9339,8 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
       r.isDraft = false;
       r.syncPending = true;
       r.updatedAt = Date.now();
+      registerRecentSubmit(r);
+      syncParentSummary(r);
       syncPlannedWorkCompletion(r);
       if (isChecklistSop(r)) state.checklistId = r.createdAt;
       if (isChecksheetSop(r)) state.checksheetId = r.createdAt;
@@ -9185,8 +9362,9 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
         const submitPayload = buildRecordCloudPayload(r);
         await postPayloadWithTimeout(submitPayload, 25000);
         r.syncPending = false;
+        registerRecentSubmit(r);
         await saveRecords();
-        setTimeout(() => fetchCloudRecords(true), 1200);
+        schedulePostSubmitCloudVerify();
         await showModal("Success", "Record and images sent to Google Sheets & Drive!\nMoving to Memo View.", "alert");
         state.tab = 'document';
         render();
@@ -9202,49 +9380,6 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
   }
 
   // ==================== MEMO VIEW TAB ====================
-  const DRIVE_IMG_CACHE = {};
-  function extractDriveFileId(url) {
-    if (!url || typeof url !== 'string') return '';
-    const m1 = url.match(/[?&]id=([a-zA-Z0-9_-]+)/); if (m1) return m1[1];
-    const m2 = url.match(/\/d\/([a-zA-Z0-9_-]+)/); return m2 ? m2[1] : '';
-  }
-
-  function fetchDriveImageAsDataUrl(url) {
-    return new Promise((resolve) => {
-      if (!url) return resolve('');
-      if (String(url).startsWith('data:image/')) return resolve(url);
-      const fileId = extractDriveFileId(url);
-      if (!fileId || !navigator.onLine) return resolve('');
-      if (DRIVE_IMG_CACHE[fileId]) return resolve(DRIVE_IMG_CACHE[fileId]);
-      const cbName = 'ppmImgCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
-      const reqUrl = `${WEB_APP_URL}?action=image&id=${encodeURIComponent(fileId)}&callback=${cbName}&t=${Date.now()}`;
-      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const timer = setTimeout(() => { if (controller) controller.abort(); }, 20000);
-
-      fetch(reqUrl, {
-        method: 'GET',
-        mode: 'cors',
-        credentials: 'omit',
-        redirect: 'follow',
-        cache: 'no-store',
-        signal: controller ? controller.signal : undefined
-      })
-        .then(res => {
-          clearTimeout(timer);
-          if (!res.ok) throw new Error('HTTP_' + res.status);
-          return res.text();
-        })
-        .then(text => {
-          const res = parseCloudPayload(text, cbName);
-          if (res && res.ok && res.dataUrl) { DRIVE_IMG_CACHE[fileId] = res.dataUrl; resolve(res.dataUrl); }
-          else resolve('');
-        })
-        .catch(() => {
-          clearTimeout(timer);
-          resolve('');
-        });
-    });
-  }
 
   function renderDocument(container) {
     let r = getActive();
@@ -9278,10 +9413,11 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
 
     const buildDocPhotoBox = (uidx, slot, title, tagCls, imgSrc, imgDate, imgTime, emptyMsg, stageH) => {
       const ts = [imgDate, imgTime].filter(Boolean).join(' ');
+      const dispSrc = resolveDisplayImageSrc(imgSrc);
       return `<div class="ppm-photo-box">
         <div class="ppm-photo-head"><span class="ppm-photo-tag ${tagCls}">${title}</span><span class="ppm-photo-ts">${esc(ts) || '—'}</span></div>
         <div class="ppm-photo-stage" style="height:${stageH}px">
-          ${imgSrc ? `<img src="${esc(imgSrc)}" alt="${esc(title)}" data-doc-uidx="${uidx}" data-doc-slot="${slot}" title="Click to enlarge"/>` : `<div class="ppm-photo-empty">${esc(emptyMsg)}</div>`}
+          ${imgSrc ? `<img src="${esc(dispSrc)}" data-drive-src="${esc(imgSrc)}" alt="${esc(title)}" data-doc-uidx="${uidx}" data-doc-slot="${slot}" title="Click to enlarge"/>` : `<div class="ppm-photo-empty">${esc(emptyMsg)}</div>`}
         </div>
       </div>`;
     };
@@ -9433,7 +9569,7 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
               <span class="ppm-photo-ts">${esc(tsStr) || '—'}</span>
             </div>
             <div class="ppm-photo-stage" style="height:${stageH}px">
-              ${imgSrc ? `<img src="${esc(imgSrc)}" alt="${esc(badgeTxt)}" data-doc-uidx="${uidx}" data-doc-slot="${slot}" title="Click to enlarge"/>` : `<div class="ppm-photo-empty">${esc(emptyMsg)}</div>`}
+              ${imgSrc ? `<img src="${esc(resolveDisplayImageSrc(imgSrc))}" data-drive-src="${esc(imgSrc)}" alt="${esc(badgeTxt)}" data-doc-uidx="${uidx}" data-doc-slot="${slot}" title="Click to enlarge"/>` : `<div class="ppm-photo-empty">${esc(emptyMsg)}</div>`}
             </div>
           </div>`;
 
@@ -9615,6 +9751,7 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
     window._ppmScaleMemoView = scaleMemoView;
     requestAnimationFrame(scaleMemoView);
     container.querySelectorAll('#ppm-doc-page img').forEach(imgEl => imgEl.addEventListener('load', scaleMemoView));
+    attachDriveImageFallbacks(container, scaleMemoView);
 
     container.querySelectorAll('[data-doc-slot]').forEach(imgEl => {
       imgEl.addEventListener('click', () => {
@@ -13722,7 +13859,7 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
 <script>
 (function initAppUpdater() {
   // Bump APP_VERSION to match version.json and CACHE_NAME in sw.js on every release
-  const APP_VERSION = '1.0.8';
+  const APP_VERSION = '1.0.10';
   let waitingWorker = null;
   let swRegistration = null;
   let reloading = false;
