@@ -2134,6 +2134,168 @@
     };
   }
 
+  function resolveDefaultConveyorItem(lineCode, equipNo) {
+    const ln = String(lineCode || '').trim();
+    const no = String(equipNo || '').trim();
+    if (!ln || !no) return '';
+    const map = EQUIP_DB[ln] || EQUIP_DB[ln.toUpperCase()] || null;
+    if (map) {
+      if (map[no]) return map[no];
+      const noUp = no.toUpperCase();
+      if (map[noUp]) return map[noUp];
+      const baseNo = noUp.replace(/H$/i, '');
+      const paddedNo = baseNo.length === 1 ? `0${baseNo}` : baseNo;
+      if (map[baseNo]) return map[baseNo];
+      if (map[paddedNo]) return map[paddedNo];
+    }
+    const spec = getUnitTechSpec(ln, no);
+    if (spec && spec.itemName) return spec.itemName;
+    return '';
+  }
+
+  function expandCollapsedMultiUnits(r) {
+    if (!r || typeof r !== 'object') return false;
+    const rawEmpty = !Array.isArray(r.units) || r.units.length === 0;
+    const singleCollapsed = Array.isArray(r.units) && r.units.length === 1 &&
+      String((r.units[0] && r.units[0].equipNo) || '').includes(',');
+    if (!rawEmpty && !singleCollapsed) return false;
+
+    const src = (!rawEmpty && r.units[0] && typeof r.units[0] === 'object') ? r.units[0] : r;
+    const rawEquipStr = checkReq(src.equipNo) ? String(src.equipNo) : String(r.equipNo || '');
+    if (!rawEquipStr.includes(',')) return false;
+
+    const equipNos = parseMultiList(rawEquipStr);
+    if (equipNos.length <= 1) return false;
+
+    const lineCode = String(r.lineEquipment || '').trim();
+    const conveyorList = parseMultiList(checkReq(src.conveyorItem) ? src.conveyorItem : r.conveyorItem);
+    const speedList = parseMultiList(checkReq(src.paramSpeed) ? src.paramSpeed : r.paramSpeed);
+    const currentList = parseMultiList(checkReq(src.paramCurrent) ? src.paramCurrent : r.paramCurrent);
+    const singleTemp = !String(src.paramTemp || r.paramTemp || '').includes(',') ? String(src.paramTemp || r.paramTemp || '').trim() : '';
+    const singleVolt = !String(src.paramVoltage || r.paramVoltage || '').includes(',') ? String(src.paramVoltage || r.paramVoltage || '').trim() : '';
+    const sharedCat = {};
+    if (r.cat2 && typeof r.cat2 === 'object') Object.keys(r.cat2).forEach(k => { if (r.cat2[k]) sharedCat[k] = true; });
+    if (src.cat2 && typeof src.cat2 === 'object') Object.keys(src.cat2).forEach(k => { if (src.cat2[k]) sharedCat[k] = true; });
+
+    const rawReason = String((checkReq(src.reasonDetail) ? src.reasonDetail : r.reasonDetail) || '').trim();
+    const remarkByNo = new Map();
+    if (rawReason) {
+      const tagRegex = /\[([^\]]+)\]\s*([\s\S]*?)(?=;\s*\[|$)/g;
+      let m;
+      while ((m = tagRegex.exec(rawReason)) !== null) {
+        const kNo = String(m[1] || '').trim();
+        const kBody = String(m[2] || '').trim().replace(/;$/, '').trim();
+        if (kNo && kBody) remarkByNo.set(kNo.toUpperCase(), kBody);
+      }
+    }
+
+    const me3Mode = isMe3TableSop(r);
+    const isCompletedStatus = String(r.status || '').trim().toLowerCase() === 'completed';
+    const hasProgress = isCompletedStatus ||
+      src.condition === 'OK' || src.condition === 'NG' ||
+      src.resultCat === 'testedOK' || r.resultCat === 'testedOK' ||
+      parseMultiList(src.inspectionMethod || r.inspectionMethod).length > 0 ||
+      parseMultiList(src.taskPerformed || r.taskPerformed).length > 0;
+
+    const expanded = equipNos.map((no, idx) => {
+      const resolvedConv = resolveDefaultConveyorItem(lineCode, no) ||
+        (conveyorList.length === equipNos.length ? conveyorList[idx] : (conveyorList.length === 1 ? conveyorList[0] : ''));
+      const nu = blankUnit(no, resolvedConv);
+      if (lineCode) nu.lineOverride = lineCode;
+      nu.cat2 = { ...sharedCat };
+      if (idx === 0 && src._meta && typeof src._meta === 'object') {
+        nu._meta = { ...src._meta };
+      }
+
+      if (speedList.length === equipNos.length) nu.paramSpeed = speedList[idx];
+      else if (speedList.length === 1) nu.paramSpeed = speedList[0];
+      if (singleTemp) nu.paramTemp = singleTemp;
+      if (singleVolt) nu.paramVoltage = singleVolt;
+      if (checkReq(src.resultDetail || r.resultDetail)) nu.resultDetail = String(src.resultDetail || r.resultDetail).trim();
+
+      const taggedRem = remarkByNo.get(no.toUpperCase()) || '';
+      if (taggedRem) {
+        nu.reasonDetail = taggedRem;
+        if (/BTN Action/i.test(taggedRem)) {
+          nu.condition = 'OK';
+          nu.btnResolved = true;
+          nu.btnRemarks = taggedRem;
+          nu.resultCat = 'testedOK';
+        } else {
+          nu.condition = 'NG';
+          nu.ngRemarks = taggedRem;
+          const fallbackRes = (checkReq(src.resultCat) && src.resultCat !== 'testedOK') ? src.resultCat : 'followUp';
+          nu.resultCat = fallbackRes;
+          nu.ngResultCat = fallbackRes;
+        }
+      } else if (hasProgress) {
+        nu.condition = (src.condition === 'NG' && remarkByNo.size === 0) ? 'NG' : 'OK';
+        if (nu.condition === 'OK') nu.resultCat = 'testedOK';
+        else if (checkReq(src.resultCat)) nu.resultCat = src.resultCat;
+        if (remarkByNo.size === 0 && rawReason && idx === 0) {
+          nu.reasonDetail = rawReason;
+          if (nu.condition === 'NG') nu.ngRemarks = rawReason;
+        }
+      }
+
+      if (me3Mode) {
+        nu.inspectionMethod = String(src.inspectionMethod || r.inspectionMethod || '').trim();
+        nu.taskPerformed = String(src.taskPerformed || r.taskPerformed || '').trim();
+      } else {
+        UNIT_LIST_COLUMNS.forEach(col => {
+          const colVals = parseMultiList(src[col.key] || r[col.key]);
+          if (nu.condition === 'NG' && colVals.includes(col.ngVal) && !colVals.includes(col.okVal)) {
+            nu[col.key] = col.ngVal;
+          } else if (colVals.includes(col.okVal)) {
+            nu[col.key] = col.okVal;
+          } else if (colVals.length > 0) {
+            nu[col.key] = colVals[0];
+          } else if (isCompletedStatus && nu.condition === 'OK') {
+            nu[col.key] = col.okVal;
+          }
+        });
+      }
+      return nu;
+    });
+
+    const nonExempt = expanded.filter(u => !isMe5AmpExemptUnit(u, r));
+    if (currentList.length === expanded.length) {
+      expanded.forEach((u, i) => { u.paramCurrent = currentList[i]; });
+    } else if (currentList.length > 0 && currentList.length === nonExempt.length) {
+      nonExempt.forEach((u, i) => { u.paramCurrent = currentList[i]; });
+    } else if (currentList.length === 1) {
+      nonExempt.forEach(u => { u.paramCurrent = currentList[0]; });
+    }
+
+    const srcBefore = src.beforeImage || r.beforeImage || '';
+    const srcClean = src.cleaningImage || r.cleaningImage || '';
+    const srcAfter = src.afterImage || r.afterImage || '';
+    if (srcBefore || srcClean || srcAfter) {
+      const imgTarget = (!me3Mode && expanded.find(u => u.condition === 'NG' || u.btnResolved)) || expanded[0];
+      if (imgTarget) {
+        if (srcBefore) {
+          imgTarget.beforeImage = srcBefore;
+          imgTarget.beforeImageDate = src.beforeImageDate || r.beforeImageDate || '';
+          imgTarget.beforeImageTime = src.beforeImageTime || r.beforeImageTime || '';
+        }
+        if (srcClean) {
+          imgTarget.cleaningImage = srcClean;
+          imgTarget.cleaningImageDate = src.cleaningImageDate || r.cleaningImageDate || '';
+          imgTarget.cleaningImageTime = src.cleaningImageTime || r.cleaningImageTime || '';
+          imgTarget.showCleaningBox = true;
+        }
+        if (srcAfter) {
+          imgTarget.afterImage = srcAfter;
+          imgTarget.afterImageDate = src.afterImageDate || r.afterImageDate || '';
+          imgTarget.afterImageTime = src.afterImageTime || r.afterImageTime || '';
+        }
+      }
+    }
+
+    r.units = expanded;
+    return true;
+  }
+
   function normalizeRecord(r) {
     if (!r || typeof r !== 'object') return blankRecord();
     const u0Meta = (Array.isArray(r.units) && r.units[0] && r.units[0]._meta && typeof r.units[0]._meta === 'object') ? r.units[0]._meta : {};
@@ -2149,6 +2311,7 @@
     if (!r.plannedWorkRef || typeof r.plannedWorkRef !== 'object' || (!r.plannedWorkRef.key && !r.plannedWorkRef.activityName)) {
       r.plannedWorkRef = null;
     }
+    expandCollapsedMultiUnits(r);
     if (!Array.isArray(r.units) || r.units.length === 0) {
       r.units = [{
         equipNo: r.equipNo || '', conveyorItem: r.conveyorItem || '',
@@ -2163,41 +2326,52 @@
         resultCat: r.resultCat || '', paramSpeed: r.paramSpeed || '', paramTemp: r.paramTemp || '',
         paramCurrent: r.paramCurrent || '', paramVoltage: r.paramVoltage || '', resultDetail: r.resultDetail || ''
       }];
-    } else {
-      const defaults = blankUnit();
-      for (let i = 0; i < r.units.length; i++) {
-        const u = r.units[i];
-        if (!u || typeof u !== 'object') { r.units[i] = blankUnit(); continue; }
-        for (const k in defaults) { if (u[k] === undefined) u[k] = defaults[k]; }
-        if (!u.cat2 || typeof u.cat2 !== 'object') u.cat2 = {};
-        if (!u.pulleyTemps || typeof u.pulleyTemps !== 'object') u.pulleyTemps = {};
-        if (!u.lineOverride && r.lineEquipment && isConfiguredChecksheetLine(r.lineEquipment)) {
-          u.lineOverride = normalizeChecksheetLineKey(r.lineEquipment);
-        }
-        if (u.cleaningImage) u.showCleaningBox = true;
-        if (u.acmIssued === undefined) u.acmIssued = parseMultiList(u.taskPerformed).includes('ACM Issued') || parseMultiList(u.btnTasks).includes('ACM Issued');
-        if (u.btnResolved === undefined) u.btnResolved = Boolean(u.condition === 'OK' && checkReq(u.btnTasks));
-        UNIT_LIST_COLUMNS.forEach(col => {
-          if (!checkReq(u[col.key]) && checkReq(u[col.chkKey])) u[col.key] = u[col.chkKey];
-        });
-        if (getOverheatPulleyEntries(u).length > 0 && !u.btnResolved) {
-          syncUnitPulleyTempStatus(u);
-        }
-        syncUnitChkMirror(u);
-        if (u.condition === 'NG') {
-          if (!checkReq(u.ngRemarks) && checkReq(u.reasonDetail)) u.ngRemarks = u.reasonDetail;
-          if (!checkReq(u.ngItems)) {
-            const derivedCols = UNIT_LIST_COLUMNS.filter(col => String(u[col.key] || '').trim() === col.ngVal);
-            if (derivedCols.length) {
-              u.ngCols = derivedCols.map(c => c.key).join(', ');
-              u.ngItems = derivedCols.map(c => c.label).join(', ');
-            }
+    }
+    const defaults = blankUnit();
+    for (let i = 0; i < r.units.length; i++) {
+      const u = r.units[i];
+      if (!u || typeof u !== 'object') { r.units[i] = blankUnit(); continue; }
+      const rawAcmUndef = u.acmIssued === undefined;
+      const rawBtnUndef = u.btnResolved === undefined;
+      for (const k in defaults) { if (u[k] === undefined) u[k] = defaults[k]; }
+      if (!u.cat2 || typeof u.cat2 !== 'object') u.cat2 = {};
+      if (Object.keys(u.cat2).length === 0 && r.cat2 && typeof r.cat2 === 'object') {
+        Object.keys(r.cat2).forEach(k => { if (r.cat2[k]) u.cat2[k] = true; });
+      }
+      if (!u.pulleyTemps || typeof u.pulleyTemps !== 'object') u.pulleyTemps = {};
+      if (!u.lineOverride && r.lineEquipment && isConfiguredChecksheetLine(r.lineEquipment)) {
+        u.lineOverride = normalizeChecksheetLineKey(r.lineEquipment);
+      }
+      if (!checkReq(u.conveyorItem) && checkReq(u.equipNo)) {
+        const defConv = resolveDefaultConveyorItem(u.lineOverride || r.lineEquipment, u.equipNo);
+        if (defConv) u.conveyorItem = defConv;
+      }
+      if (u.cleaningImage) u.showCleaningBox = true;
+      if (rawAcmUndef) u.acmIssued = parseMultiList(u.taskPerformed).includes('ACM Issued') || parseMultiList(u.btnTasks).includes('ACM Issued');
+      if (rawBtnUndef) u.btnResolved = Boolean(u.condition === 'OK' && checkReq(u.btnTasks));
+      if (u.condition === 'OK' && !u.btnResolved && !checkReq(u.resultCat)) {
+        u.resultCat = 'testedOK';
+      }
+      UNIT_LIST_COLUMNS.forEach(col => {
+        if (!checkReq(u[col.key]) && checkReq(u[col.chkKey])) u[col.key] = u[col.chkKey];
+      });
+      if (getOverheatPulleyEntries(u).length > 0 && !u.btnResolved) {
+        syncUnitPulleyTempStatus(u);
+      }
+      syncUnitChkMirror(u);
+      if (u.condition === 'NG') {
+        if (!checkReq(u.ngRemarks) && checkReq(u.reasonDetail)) u.ngRemarks = u.reasonDetail;
+        if (!checkReq(u.ngItems)) {
+          const derivedCols = UNIT_LIST_COLUMNS.filter(col => String(u[col.key] || '').trim() === col.ngVal);
+          if (derivedCols.length) {
+            u.ngCols = derivedCols.map(c => c.key).join(', ');
+            u.ngItems = derivedCols.map(c => c.label).join(', ');
           }
-          if (!checkReq(u.ngResultCat) && checkReq(u.resultCat) && u.resultCat !== 'testedOK') u.ngResultCat = u.resultCat;
-        } else if (u.condition === 'OK' && u.btnResolved) {
-          if (!checkReq(u.btnRemarks) && checkReq(u.reasonDetail)) {
-            u.btnRemarks = u.reasonDetail;
-          }
+        }
+        if (!checkReq(u.ngResultCat) && checkReq(u.resultCat) && u.resultCat !== 'testedOK') u.ngResultCat = u.resultCat;
+      } else if (u.condition === 'OK' && u.btnResolved) {
+        if (!checkReq(u.btnRemarks) && checkReq(u.reasonDetail)) {
+          u.btnRemarks = u.reasonDetail;
         }
       }
     }
@@ -2678,10 +2852,14 @@
     const cleanTime = iso => (!iso || typeof iso !== 'string' || !iso.includes('T')) ? iso : new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
     const delSet = new Set((state.deleteQueue || []).map(d => String(d.createdAt)));
 
+    const collapsedCloudIds = new Set();
     let validData = [];
     googleData.forEach(g => {
       if (!g || !g.createdAt || String(g.createdAt).trim() === '') return;
       if (delSet.has(String(g.createdAt))) return;
+      const rawCloudCollapsed = !Array.isArray(g.units) || g.units.length === 0 ||
+        (g.units.length === 1 && String((g.units[0] && g.units[0].equipNo) || g.equipNo || '').includes(','));
+      if (rawCloudCollapsed) collapsedCloudIds.add(String(g.createdAt));
       g.happeningDate = normalizeDateStr(g.happeningDate);
       g.timeOfHappening = cleanTime(g.timeOfHappening);
       g.sopNo = g.sopNo || g.notificationNo || '';
@@ -2705,7 +2883,11 @@
         if (!cloudRec.recordTimeImage && localMatch.recordTimeImage) cloudRec.recordTimeImage = localMatch.recordTimeImage;
         if (!cloudRec.recordTimeImageDate && localMatch.recordTimeImageDate) cloudRec.recordTimeImageDate = localMatch.recordTimeImageDate;
         if (!cloudRec.recordTimeImageTime && localMatch.recordTimeImageTime) cloudRec.recordTimeImageTime = localMatch.recordTimeImageTime;
-        if (Array.isArray(localMatch.units)) {
+        if (collapsedCloudIds.has(idKey) && Array.isArray(localMatch.units) && localMatch.units.length > 1 &&
+            !String((localMatch.units[0] && localMatch.units[0].equipNo) || '').includes(',')) {
+          cloudRec.units = JSON.parse(JSON.stringify(localMatch.units));
+          normalizeRecord(cloudRec);
+        } else if (Array.isArray(localMatch.units)) {
           cloudRec.units.forEach((cu, idx) => {
             const lu = localMatch.units[idx];
             if (lu) {
@@ -2939,11 +3121,85 @@
     return '—';
   }
 
+  function compactUnitsForCloud(r) {
+    const units = Array.isArray(r.units) ? r.units : [];
+    const parentLine = String(r.lineEquipment || '').trim();
+    const parentCatKeys = Object.keys(r.cat2 || {}).filter(k => r.cat2[k]).sort().join(',');
+
+    return units.map((u, idx) => {
+      const cu = { equipNo: String(u.equipNo || '').trim() };
+      const uLine = String(u.lineOverride || '').trim();
+      const effLine = uLine || parentLine;
+      if (uLine && uLine !== parentLine) cu.lineOverride = uLine;
+
+      const uConv = String(u.conveyorItem || '').trim();
+      const defConv = resolveDefaultConveyorItem(effLine, cu.equipNo);
+      if (uConv && uConv !== defConv) cu.conveyorItem = uConv;
+
+      const activeCat = {};
+      const uCatKeysArr = [];
+      if (u.cat2 && typeof u.cat2 === 'object') {
+        Object.keys(u.cat2).sort().forEach(k => {
+          if (u.cat2[k]) {
+            activeCat[k] = true;
+            uCatKeysArr.push(k);
+          }
+        });
+      }
+      if (uCatKeysArr.length > 0 && (idx === 0 || uCatKeysArr.join(',') !== parentCatKeys)) {
+        cu.cat2 = activeCat;
+      }
+
+      [
+        'beforeImage', 'beforeImageDate', 'beforeImageTime',
+        'cleaningImage', 'cleaningImageDate', 'cleaningImageTime',
+        'afterImage', 'afterImageDate', 'afterImageTime',
+        'inspectionMethod', 'taskPerformed',
+        'beltConvMethod', 'pulleyRollerMethod', 'tunnelSpiralMethod',
+        'condition', 'reasonDetail',
+        'ngCols', 'ngItems', 'ngResultCat', 'ngRemarks',
+        'btnTasks', 'btnRemarks', 'btnReplacePulleys', 'btnPartNos',
+        'paramSpeed', 'paramTemp', 'paramCurrent', 'paramVoltage', 'resultDetail'
+      ].forEach(k => {
+        if (checkReq(u[k])) cu[k] = u[k];
+      });
+
+      if (u.showCleaningBox && !checkReq(u.cleaningImage)) cu.showCleaningBox = true;
+      if (u.acmIssued) cu.acmIssued = true;
+      if (u.ngAcmIssued) cu.ngAcmIssued = true;
+      if (u.btnResolved) cu.btnResolved = true;
+
+      if (checkReq(u.resultCat) && !(u.condition === 'OK' && !u.btnResolved && u.resultCat === 'testedOK')) {
+        cu.resultCat = u.resultCat;
+      }
+
+      UNIT_LIST_COLUMNS.forEach(col => {
+        if (!checkReq(u[col.key]) && checkReq(u[col.chkKey])) {
+          cu[col.chkKey] = u[col.chkKey];
+        }
+      });
+
+      if (u.pulleyTemps && typeof u.pulleyTemps === 'object') {
+        const cleanPt = {};
+        Object.keys(u.pulleyTemps).forEach(pk => {
+          if (checkReq(u.pulleyTemps[pk])) cleanPt[pk] = String(u.pulleyTemps[pk]).trim();
+        });
+        if (Object.keys(cleanPt).length > 0) cu.pulleyTemps = cleanPt;
+      }
+
+      if (idx === 0 && u._meta && typeof u._meta === 'object') {
+        cu._meta = u._meta;
+      }
+      return cu;
+    });
+  }
+
   function buildRecordCloudPayload(r) {
     syncParentSummary(r);
     const useParentBeforeCarrier = !isMe3TableSop(r) && Boolean(r.recordTimeImage) && !(r.units || []).some(u => Boolean(u.beforeImage));
     return {
       ...r,
+      units: compactUnitsForCloud(r),
       sopNo: r.sopNo || '',
       notificationNo: r.sopNo || r.notificationNo || '',
       interval: r.interval || '',
