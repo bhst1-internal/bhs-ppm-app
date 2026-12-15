@@ -6472,7 +6472,7 @@
           <div class="unit-bar-wrap">
             <div class="unit-bar-head">
               <div class="unit-bar-title">Equipment No. List <strong class="unit-bar-count">(${r.units.length} Unit${r.units.length === 1 ? '' : 's'})</strong></div>
-              ${!isMe3Table ? `<button type="button" class="unit-sim-btn" id="ppm-sim-values-btn" title="Auto-fill Measured Value (A) and Measured Value (m/min) within optimum range (OK)">⚡ Optimum Values</button>` : ''}
+              ${!isMe3Table ? `<button type="button" class="unit-sim-btn" id="ppm-sim-values-btn" title="Auto-fill Measured Value (A) & Measured Value (m/min) within optimum range and set Condition columns to OK for all No.">⚡ Optimum Values</button>` : ''}
             </div>
             <datalist id="dl-equip-no">${noOptions.map(n => `<option value="${esc(n)}">${esc(lineEquipMap && lineEquipMap[n] ? `${n} — ${lineEquipMap[n]}` : n)}</option>`).join('')}${currentLine ? '<option value="OTHERS">OTHERS</option>' : ''}</datalist>
             <div class="unit-list-box ${isMe3Table ? 'me3-style' : ''}">
@@ -7128,12 +7128,24 @@
         : `${colMeta.label}: ${txt}`;
     };
 
-    // "Optimum Values" Button: Auto-fill Measured Value (A) & Measured Value (m/min) within optimum OK range
+    // "Optimum Values" Button: Auto-fill Measured Value (A) & Measured Value (m/min) within optimum OK range and auto-set Condition columns to OK
     container.querySelector('#ppm-sim-values-btn')?.addEventListener('click', () => {
       closeUnitRowPopover();
       state.isDirty = true;
       r.units.forEach(unitItem => {
         simulateUnitOptimumValues(unitItem, r.lineEquipment, r, true);
+        if (unitItem.condition !== 'NG') {
+          unitItem.condition = 'OK';
+          if (!unitItem.btnResolved) {
+            unitItem.resultCat = 'testedOK';
+            unitItem.reasonDetail = '';
+            unitItem.acmIssued = false;
+          }
+          UNIT_LIST_COLUMNS.forEach(col => {
+            unitItem[col.key] = col.okVal;
+            unitItem[col.chkKey] = col.okVal;
+          });
+        }
       });
       propagateMeasuredAndPulleyToPeers(r);
       syncParentSummary(r);
