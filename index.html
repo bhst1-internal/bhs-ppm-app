@@ -198,22 +198,15 @@
   #ppm-root .unit-sim-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:7px;border:1px solid #10b981;background:linear-gradient(135deg,#ecfdf5 0%,#d1fae5 100%);color:#065f46;font-size:.73rem;font-weight:800;cursor:pointer;transition:all .15s;box-shadow:0 1px 2px rgba(5,150,105,.12)}
   #ppm-root .unit-sim-btn:hover{background:linear-gradient(135deg,#d1fae5 0%,#a7f3d0 100%);border-color:#059669;color:#064e3b;transform:translateY(-1px)}
   #ppm-root .unit-sim-btn:active{transform:translateY(0)}
-  #ppm-root .nn-range-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 12px;margin-bottom:9px;background:linear-gradient(135deg,#eff6ff 0%,#e0f2fe 100%);border:1.5px solid #7dd3fc;border-radius:8px}
-  #ppm-root .nn-range-bar.pending{background:linear-gradient(135deg,#fffbeb 0%,#fef3c7 100%);border-color:#f59e0b}
-  #ppm-root .nn-range-title{display:flex;flex-direction:column;gap:2px;min-width:165px}
-  #ppm-root .nn-range-lbl{font-size:.73rem;font-weight:800;color:#0c4a6e;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-  #ppm-root .nn-range-bar.pending .nn-range-lbl{color:#92400e}
-  #ppm-root .nn-range-sub{font-size:.66rem;font-weight:600;color:#475569;line-height:1.25}
-  #ppm-root .nn-range-bar.pending .nn-range-sub{color:#b45309}
-  #ppm-root .nn-range-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-  #ppm-root .nn-range-field{display:inline-flex;align-items:center;gap:5px;font-size:.71rem;font-weight:800;color:#1e293b}
-  #ppm-root .nn-range-sel{width:auto!important;min-width:155px!important;max-width:230px;min-height:31px!important;padding:4px 8px!important;font-size:.73rem!important;font-weight:700;border:1.5px solid #93c5fd!important;border-radius:7px!important;background:#ffffff!important;color:#0f172a;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
-  #ppm-root .nn-range-bar.pending .nn-range-sel{border-color:#f59e0b!important}
-  #ppm-root .nn-range-arrow{font-size:.82rem;font-weight:900;color:#0369a1}
-  #ppm-root .nn-range-bar.pending .nn-range-arrow{color:#d97706}
-  #ppm-root .nn-range-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:.66rem;font-weight:800;background:#0284c7;color:#ffffff;font-family:ui-monospace,monospace}
-  #ppm-root .nn-range-bar.pending .nn-range-pill{background:#d97706}
-  #ppm-root .nn-range-empty{padding:20px 14px;text-align:center;background:#fffbeb;color:#92400e;font-size:.78rem;font-weight:700;line-height:1.45;border-radius:7px;border:1px dashed #f59e0b;margin:6px}
+  #ppm-root #ppm-nn-range-overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:99998;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .15s ease;backdrop-filter:blur(1.5px)}
+  #ppm-root #ppm-nn-range-overlay.active{opacity:1;pointer-events:auto}
+  #ppm-root #ppm-nn-range-box{width:92%;max-width:280px;background:#ffffff;border:1.5px solid var(--accent);border-radius:10px;box-shadow:0 12px 28px rgba(15,23,42,.24);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+  #ppm-root .nn-pop-lbl{display:flex;flex-direction:column;gap:4px;font-size:.67rem;font-weight:800;color:#334155}
+  #ppm-root .nn-pop-sel{width:100%!important;min-height:32px!important;padding:5px 7px!important;font-size:.76rem!important;font-weight:700;border:1.5px solid #cbd5e1!important;border-radius:7px!important;background:#f8fafc!important;color:#0f172a;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;cursor:pointer}
+  #ppm-root .nn-pop-sel:focus{outline:none;border-color:var(--accent)!important;background:#ffffff!important}
+  #ppm-root .nn-pop-sel.err{border-color:var(--crit)!important;background:#fef2f2!important}
+  #ppm-root .urp-mini-btn.primary{background:var(--accent);border-color:var(--accent);color:#ffffff}
+  #ppm-root .urp-mini-btn.primary:hover{background:var(--accent-2);border-color:var(--accent-2)}
   #ppm-root .unit-list-box{background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;max-height:336px;overflow:auto;-webkit-overflow-scrolling:touch;position:relative}
   #ppm-root .unit-list-inner{display:flex;flex-direction:column;width:100%;min-width:1040px}
   #ppm-root .unit-list-header{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:minmax(90px,1.05fr) 98px 112px repeat(5,minmax(108px,1.15fr)) 88px 24px;width:100%;min-width:0;align-items:center;gap:6px;padding:6px 15px;background:#e2e8f0;border-bottom:1px solid #cbd5e1;font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:#1e293b}
@@ -724,11 +717,7 @@
     #ppm-root select.recpick.planned-pick,#ppm-root .form-shell select.recpick.planned-pick{width:100%;max-width:100%;min-width:0;flex:0 0 auto;text-overflow:ellipsis}
     #ppm-root .planned-work-banner{flex:1 1 auto;width:100%;max-width:100%}
     #ppm-root .unit-bar-wrap{padding:8px 8px;min-width:0;max-width:100%}
-    #ppm-root .nn-range-bar{flex-direction:column;align-items:stretch;gap:8px;padding:9px 10px}
-    #ppm-root .nn-range-controls{flex-direction:column;align-items:stretch;gap:6px;width:100%}
-    #ppm-root .nn-range-field{display:flex;justify-content:space-between;width:100%}
-    #ppm-root .nn-range-sel{flex:1;max-width:100%;min-width:0!important}
-    #ppm-root .nn-range-arrow{display:none}
+    #ppm-root .nn-pop-sel{font-size:16px!important}
     #ppm-root .unit-list-inner{min-width:960px}
     #ppm-root .unit-list-header{grid-template-columns:78px 86px 96px repeat(5,minmax(102px,1fr)) 84px 20px;min-width:0;gap:4px;padding:6px 11px}
     #ppm-root .unit-pills{min-width:0;padding:5px}
@@ -924,7 +913,7 @@
     @page{size:A4 portrait;margin:8mm 9mm}
     body,html{margin:0;padding:0;background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
     #ppm-root{background:#fff!important;min-height:0!important}
-    #ppm-root .topbar,#ppm-root .doc-toolbar,.chk-toolbar,.plan-hero,.plan-subtabs,.plan-kpi-grid,.plan-filter-bar,.pm-det-toolbar,.pm-no-export,#ppm-plan-popover,#ppm-modal-overlay,#ppm-cond-modal-overlay,#ppm-pulley-temp-overlay,#ppm-lightbox-overlay,#ppm-comp-fs-overlay,#ppm-update-banner,#ppm-exit-overlay,#ppm-exit-toast{display:none!important}
+    #ppm-root .topbar,#ppm-root .doc-toolbar,.chk-toolbar,.plan-hero,.plan-subtabs,.plan-kpi-grid,.plan-filter-bar,.pm-det-toolbar,.pm-no-export,#ppm-plan-popover,#ppm-nn-range-overlay,#ppm-modal-overlay,#ppm-cond-modal-overlay,#ppm-pulley-temp-overlay,#ppm-lightbox-overlay,#ppm-comp-fs-overlay,#ppm-update-banner,#ppm-exit-overlay,#ppm-exit-toast{display:none!important}
     #ppm-root .plan-shell,#ppm-root .chk-shell{border:none!important;box-shadow:none!important;padding:0!important;background:#fff!important}
     #ppm-root .plan-sheet-scroll,#ppm-root .pm-det-scroll,#ppm-root .chk-scroll{border:none!important;overflow:visible!important;max-height:none!important;padding:0!important;background:transparent!important;border-radius:0!important}
     #ppm-root .chk-scale-wrap{width:100%!important;height:auto!important;margin:0!important}
@@ -2687,6 +2676,8 @@
     if (m2 && m2.classList.contains('active')) return true;
     const m3 = document.getElementById('ppm-modal-overlay');
     if (m3 && m3.classList.contains('active')) return true;
+    const m4 = document.getElementById('ppm-nn-range-overlay');
+    if (m4 && m4.classList.contains('active')) return true;
     return false;
   }
 
@@ -5974,8 +5965,7 @@
       if (!checkReq(r[k])) container.querySelector(`[data-field="${k}"]`)?.classList.add('err-highlight');
     });
     if (isMe10NnRangePending(r)) {
-      if (!checkReq(r.nnRangeStart)) container.querySelector('#ppm-nn-start-no')?.classList.add('err-highlight');
-      if (!checkReq(r.nnRangeEnd)) container.querySelector('#ppm-nn-end-no')?.classList.add('err-highlight');
+      container.querySelector('[data-unit-hdr-nn-range]')?.classList.add('err-highlight');
     }
     if (r.maintenanceType === 'Preventive' && !checkReq(r.interval)) {
       container.querySelector('[data-field="interval"]')?.classList.add('err-highlight');
@@ -6239,22 +6229,6 @@
     const isMe3Table = isMe3TableSop(r);
     const me10NnKey = isMe10Sop(r) ? normalizeMe10NnLineKey(currentLine) : '';
     const isMe10NnActive = Boolean(me10NnKey);
-    const me10NnAllNos = isMe10NnActive ? getSortedEquipNosForLine(me10NnKey) : [];
-    const me10NnMap = isMe10NnActive ? (EQUIP_DB[me10NnKey] || {}) : null;
-    const populatedUnitNos = r.units.map(x => String((x && x.equipNo) || '').trim()).filter(Boolean);
-    const effNnStart = isMe10NnActive
-      ? (me10NnAllNos.includes(r.nnRangeStart)
-          ? r.nnRangeStart
-          : (populatedUnitNos.length && me10NnAllNos.includes(populatedUnitNos[0]) ? populatedUnitNos[0] : ''))
-      : '';
-    const effNnEnd = isMe10NnActive
-      ? (me10NnAllNos.includes(r.nnRangeEnd)
-          ? r.nnRangeEnd
-          : (populatedUnitNos.length && me10NnAllNos.includes(populatedUnitNos[populatedUnitNos.length - 1]) ? populatedUnitNos[populatedUnitNos.length - 1] : ''))
-      : '';
-    const effStartIdx = effNnStart ? me10NnAllNos.indexOf(effNnStart) : -1;
-    const effEndIdx = effNnEnd ? me10NnAllNos.indexOf(effNnEnd) : -1;
-    const me10NnPendingSelection = isMe10NnActive && populatedUnitNos.length === 0 && (!effNnStart || !effNnEnd);
 
     const remarksSectionHtml = remarkUnitsList.length === 0 ? '' : `
         <div class="sec" id="sec-remarks">
@@ -6586,45 +6560,16 @@
 
           <div class="unit-bar-wrap">
             <div class="unit-bar-head">
-              <div class="unit-bar-title">Equipment No. List <strong class="unit-bar-count">(${me10NnPendingSelection ? '0 Units — Select Start & End No.' : `${r.units.length} Unit${r.units.length === 1 ? '' : 's'}`})</strong>${(isMe10NnActive && effNnStart && effNnEnd && !me10NnPendingSelection) ? ` <span class="nn-range-pill">${esc(me10NnKey)}: ${esc(effNnStart)} → ${esc(effNnEnd)}</span>` : ''}</div>
-              ${(!isMe3Table && !me10NnPendingSelection) ? `<button type="button" class="unit-sim-btn" id="ppm-sim-values-btn" title="Auto-fill Measured Value (A) & Measured Value (m/min) within optimum range and set Condition columns to OK for all No.">⚡ Optimum Values</button>` : ''}
+              <div class="unit-bar-title">Equipment No. List <strong class="unit-bar-count">(${r.units.length} Unit${r.units.length === 1 ? '' : 's'})</strong></div>
+              ${!isMe3Table ? `<button type="button" class="unit-sim-btn" id="ppm-sim-values-btn" title="Auto-fill Measured Value (A) & Measured Value (m/min) within optimum range and set Condition columns to OK for all No.">⚡ Optimum Values</button>` : ''}
             </div>
-            ${isMe10NnActive ? `
-            <div class="nn-range-bar ${me10NnPendingSelection ? 'pending' : ''}" id="ppm-nn-range-bar">
-              <div class="nn-range-title">
-                <div class="nn-range-lbl">
-                  <span>🎯 ${esc(me10NnKey)} Conveyor No. Range</span>
-                  <span class="nn-range-pill">${me10NnPendingSelection ? `${me10NnAllNos.length} Total Available` : `${r.units.length} of ${me10NnAllNos.length} Selected`}</span>
-                </div>
-                <div class="nn-range-sub">${me10NnPendingSelection ? `Select Start No. and End No. to load only the ${esc(me10NnKey)} conveyors inspected in this PPM session.` : `Showing ${esc(me10NnKey)} No. ${esc(effNnStart)} to ${esc(effNnEnd)}. Adjust Start or End No. anytime to resize range.`}</div>
-              </div>
-              <div class="nn-range-controls">
-                <label class="nn-range-field">Start No.
-                  <select class="nn-range-sel" id="ppm-nn-start-no">
-                    <option value="">Select Start No....</option>
-                    ${me10NnAllNos.map((no, nIdx) => `<option value="${esc(no)}" ${effNnStart === no ? 'selected' : ''}>${esc(no)}${me10NnMap && me10NnMap[no] ? ` — ${esc(me10NnMap[no])}` : ''} (#${nIdx + 1})</option>`).join('')}
-                  </select>
-                </label>
-                <span class="nn-range-arrow">➜</span>
-                <label class="nn-range-field">End No.
-                  <select class="nn-range-sel" id="ppm-nn-end-no">
-                    <option value="">Select End No....</option>
-                    ${me10NnAllNos.map((no, nIdx) => {
-                      const disabledOpt = effStartIdx !== -1 && nIdx < effStartIdx;
-                      return `<option value="${esc(no)}" ${effNnEnd === no ? 'selected' : ''} ${disabledOpt ? 'disabled' : ''}>${esc(no)}${me10NnMap && me10NnMap[no] ? ` — ${esc(me10NnMap[no])}` : ''} (#${nIdx + 1})</option>`;
-                    }).join('')}
-                  </select>
-                </label>
-                ${(!me10NnPendingSelection || effNnStart || effNnEnd) ? `<button type="button" class="btn btn-ghost btn-sm" id="ppm-nn-reset-range" title="Clear Start & End No. range">Reset</button>` : ''}
-              </div>
-            </div>` : ''}
             <datalist id="dl-equip-no">${noOptions.map(n => `<option value="${esc(n)}">${esc(lineEquipMap && lineEquipMap[n] ? `${n} — ${lineEquipMap[n]}` : n)}</option>`).join('')}${currentLine ? '<option value="OTHERS">OTHERS</option>' : ''}</datalist>
-            ${me10NnPendingSelection
-              ? `<div class="nn-range-empty">👆 Select <b>Start No.</b> and <b>End No.</b> above to populate the <b>${esc(me10NnKey)}</b> conveyor range for this PPM session (${me10NnAllNos.length} total conveyors on ${esc(me10NnKey)}).</div>`
-              : `<div class="unit-list-box ${isMe3Table ? 'me3-style' : ''}">
+            <div class="unit-list-box ${isMe3Table ? 'me3-style' : ''}">
               <div class="unit-list-inner">
                 <div class="unit-list-header">
-                  <div style="padding-left:2px;text-align:left">No.</div>
+                  ${isMe10NnActive
+                    ? `<button type="button" class="unit-hdr-btn" data-unit-hdr-nn-range="1" style="justify-content:flex-start;padding-left:2px;text-align:left" title="Click to select Start No. &amp; End No. range for ${esc(me10NnKey)}"><span>No.</span><span class="uh-caret">▾</span></button>`
+                    : `<div style="padding-left:2px;text-align:left">No.</div>`}
                   ${isMe3Table ? `
                   <button type="button" class="unit-hdr-btn" data-unit-hdr-dd="inspectionMethod" title="Click to pre-select Inspection Method for all No."><span>Inspection Method</span><span class="uh-caret">▾</span></button>
                   <button type="button" class="unit-hdr-btn" data-unit-hdr-dd="taskPerformed" title="Click to pre-select Task Performed for all No."><span>Task Performed</span><span class="uh-caret">▾</span></button>
@@ -6638,7 +6583,7 @@
                 </div>
                 <div class="unit-pills">${unitPillsHtml}</div>
               </div>
-            </div>`}
+            </div>
           </div>
         </div>
 
@@ -6966,6 +6911,149 @@
       overlay.classList.add('active');
     };
 
+    // Simple "Condition"-style Pop-up Window for BHS-ME10 NNx Start No. & End No. Range
+    const openMe10NnRangePopup = (targetRec = r) => {
+      const nnKey = normalizeMe10NnLineKey(targetRec && targetRec.lineEquipment);
+      if (!nnKey) return;
+      closeUnitRowPopover();
+      try { if (document.activeElement && typeof document.activeElement.blur === 'function') document.activeElement.blur(); } catch (_) {}
+
+      const allNos = getSortedEquipNosForLine(nnKey);
+      if (!allNos.length) return;
+
+      const popNos = (targetRec.units || []).map(x => String((x && x.equipNo) || '').trim()).filter(Boolean);
+      const curStart = allNos.includes(targetRec.nnRangeStart)
+        ? targetRec.nnRangeStart
+        : (popNos.length && allNos.includes(popNos[0]) ? popNos[0] : '');
+      const curEnd = allNos.includes(targetRec.nnRangeEnd)
+        ? targetRec.nnRangeEnd
+        : (popNos.length && allNos.includes(popNos[popNos.length - 1]) ? popNos[popNos.length - 1] : '');
+
+      let overlay = document.getElementById('ppm-nn-range-overlay');
+      if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.id = 'ppm-nn-range-overlay';
+        overlay.innerHTML = `<div id="ppm-nn-range-box"></div>`;
+        overlay.addEventListener('click', ev => {
+          if (ev.target === overlay) overlay.classList.remove('active');
+        });
+      }
+      if (overlay.parentNode !== ROOT) ROOT.appendChild(overlay);
+
+      const box = overlay.querySelector('#ppm-nn-range-box');
+      box.innerHTML = `
+        <div class="urp-head">
+          <span>${esc(nnKey)} — No. Range</span>
+          <button type="button" class="urp-close" id="nn-pop-close" title="Close">✕</button>
+        </div>
+        <div class="urp-sub" id="nn-pop-sub">Select Start No. and End No.:</div>
+        <div class="urp-cond-row">
+          <label class="nn-pop-lbl">Start No.
+            <select class="nn-pop-sel" id="nn-pop-start">
+              <option value="">Select...</option>
+              ${allNos.map(no => `<option value="${esc(no)}" ${curStart === no ? 'selected' : ''}>${esc(no)}</option>`).join('')}
+            </select>
+          </label>
+          <label class="nn-pop-lbl">End No.
+            <select class="nn-pop-sel" id="nn-pop-end">
+              <option value="">Select...</option>
+              ${allNos.map(no => `<option value="${esc(no)}" ${curEnd === no ? 'selected' : ''}>${esc(no)}</option>`).join('')}
+            </select>
+          </label>
+        </div>
+        <div class="urp-bulk-actions">
+          <button type="button" class="urp-mini-btn" id="nn-pop-cancel">Cancel</button>
+          <button type="button" class="urp-mini-btn primary" id="nn-pop-apply">Apply</button>
+        </div>`;
+
+      const startSel = box.querySelector('#nn-pop-start');
+      const endSel = box.querySelector('#nn-pop-end');
+      const subEl = box.querySelector('#nn-pop-sub');
+      const closePopup = () => overlay.classList.remove('active');
+
+      const syncRangeControls = (changedSide = '') => {
+        let sVal = String(startSel.value || '').trim();
+        let eVal = String(endSel.value || '').trim();
+        let sIdx = sVal ? allNos.indexOf(sVal) : -1;
+        let eIdx = eVal ? allNos.indexOf(eVal) : -1;
+
+        if (sIdx !== -1 && eIdx !== -1 && sIdx > eIdx) {
+          if (changedSide === 'start') {
+            endSel.value = sVal;
+            eVal = sVal;
+            eIdx = sIdx;
+          } else {
+            startSel.value = eVal;
+            sVal = eVal;
+            sIdx = eIdx;
+          }
+        }
+
+        Array.from(endSel.options).forEach(opt => {
+          if (!opt.value) return;
+          const oIdx = allNos.indexOf(opt.value);
+          opt.disabled = (sIdx !== -1 && oIdx !== -1 && oIdx < sIdx);
+        });
+
+        if (sVal) startSel.classList.remove('err');
+        if (eVal) endSel.classList.remove('err');
+
+        if (sIdx !== -1 && eIdx !== -1 && eIdx >= sIdx) {
+          const cnt = (eIdx - sIdx) + 1;
+          subEl.textContent = `Selected: ${sVal} → ${eVal} (${cnt} Unit${cnt === 1 ? '' : 's'})`;
+          subEl.style.color = '#059669';
+        } else {
+          subEl.textContent = `Select Start No. and End No. (${allNos.length} No.):`;
+          subEl.style.color = '';
+        }
+      };
+
+      syncRangeControls();
+      startSel.addEventListener('change', () => syncRangeControls('start'));
+      endSel.addEventListener('change', () => syncRangeControls('end'));
+
+      box.querySelector('#nn-pop-close').addEventListener('click', closePopup);
+      box.querySelector('#nn-pop-cancel').addEventListener('click', closePopup);
+      box.querySelector('#nn-pop-apply').addEventListener('click', () => {
+        const sVal = String(startSel.value || '').trim();
+        const eVal = String(endSel.value || '').trim();
+        if (!sVal || !eVal) {
+          if (!sVal) startSel.classList.add('err');
+          if (!eVal) endSel.classList.add('err');
+          (!sVal ? startSel : endSel).focus();
+          return;
+        }
+        closePopup();
+        state.isDirty = true;
+        targetRec.lineEquipment = nnKey;
+        targetRec.nnRangeStart = sVal;
+        targetRec.nnRangeEnd = eVal;
+
+        const prevCat = {};
+        (targetRec.units || []).forEach(uu => {
+          if (uu && uu.cat2 && typeof uu.cat2 === 'object') {
+            Object.keys(CATS2).forEach(k => { if (uu.cat2[k]) prevCat[k] = true; });
+          }
+        });
+
+        const rangedUnits = buildUnitsForLineNoRange(nnKey, sVal, eVal, targetRec.units);
+        const targetList = rangedUnits.length ? rangedUnits : [blankUnit()];
+        targetList.forEach(nu => {
+          if (!nu.cat2 || Object.keys(nu.cat2).length === 0) nu.cat2 = { ...prevCat };
+        });
+        targetRec.units = targetList;
+        if (state.activeUnitIdx >= targetRec.units.length) state.activeUnitIdx = 0;
+
+        syncDateTimeFromFirstBefore(targetRec);
+        syncParentSummary(targetRec);
+        saveRecords();
+        renderInput(container);
+      });
+
+      void overlay.offsetWidth;
+      overlay.classList.add('active');
+    };
+
     // Parent Field Listeners (including SOP No., Interval, and Confirmed By 6-digit PIN)
     container.querySelectorAll('[data-field]').forEach(el => {
       const evType = el.tagName === 'SELECT' ? 'change' : 'input';
@@ -7043,6 +7131,9 @@
           syncParentSummary(r);
           saveRecords();
           renderInput(container);
+          if (!isInitialSopPending(r) && !isBeforeGatePending(r) && isMe10NnRangePending(r)) {
+            openMe10NnRangePopup(r);
+          }
           if (isBeforeGatePending(r)) {
             const igNow = String(r.issuedGroup || '').trim();
             const hasGroupNow = checkReq(igNow) && !(igNow.toUpperCase().startsWith('VENDOR') && igNow.toUpperCase() === 'VENDOR');
@@ -7234,7 +7325,10 @@
                   r.nnRangeStart = '';
                   r.nnRangeEnd = '';
                   replaceUnitsForLine([]);
-                  rerenderKeepingLineFocus(matchedKey.length);
+                  syncParentSummary(r);
+                  saveRecords();
+                  renderInput(container);
+                  openMe10NnRangePopup(r);
                   return;
                 }
               } else {
@@ -7371,84 +7465,19 @@
         : `${colMeta.label}: ${txt}`;
     };
 
-    // BHS-ME10 NNx Conveyor No. Range Selector (Start No. & End No.)
-    if (isMe10NnActive) {
-      const startSel = container.querySelector('#ppm-nn-start-no');
-      const endSel = container.querySelector('#ppm-nn-end-no');
-      const resetRangeBtn = container.querySelector('#ppm-nn-reset-range');
-
-      const applyMe10NnRangeChange = (changedSide) => {
-        closeUnitRowPopover();
-        state.isDirty = true;
-        r.lineEquipment = me10NnKey;
-        let nextStart = startSel ? String(startSel.value || '').trim() : (r.nnRangeStart || '');
-        let nextEnd = endSel ? String(endSel.value || '').trim() : (r.nnRangeEnd || '');
-
-        if (nextStart && nextEnd) {
-          const sIdx = me10NnAllNos.indexOf(nextStart);
-          const eIdx = me10NnAllNos.indexOf(nextEnd);
-          if (sIdx !== -1 && eIdx !== -1 && sIdx > eIdx) {
-            if (changedSide === 'start') nextEnd = nextStart;
-            else nextStart = nextEnd;
-          }
-        }
-
-        r.nnRangeStart = nextStart;
-        r.nnRangeEnd = nextEnd;
-
-        const prevCat = {};
-        r.units.forEach(uu => {
-          if (uu && uu.cat2 && typeof uu.cat2 === 'object') {
-            Object.keys(CATS2).forEach(k => { if (uu.cat2[k]) prevCat[k] = true; });
-          }
-        });
-
-        if (nextStart && nextEnd) {
-          const rangedUnits = buildUnitsForLineNoRange(me10NnKey, nextStart, nextEnd, r.units);
-          const targetList = rangedUnits.length ? rangedUnits : [blankUnit()];
-          targetList.forEach(nu => {
-            if (!nu.cat2 || Object.keys(nu.cat2).length === 0) nu.cat2 = { ...prevCat };
-          });
-          r.units = targetList;
-          if (state.activeUnitIdx >= r.units.length) state.activeUnitIdx = 0;
-        } else {
-          const emptyU = blankUnit();
-          emptyU.cat2 = { ...prevCat };
-          r.units = [emptyU];
-          state.activeUnitIdx = 0;
-        }
-
-        syncParentSummary(r);
-        saveRecords();
-        renderInput(container);
-      };
-
-      startSel?.addEventListener('change', () => applyMe10NnRangeChange('start'));
-      endSel?.addEventListener('change', () => applyMe10NnRangeChange('end'));
-      resetRangeBtn?.addEventListener('click', () => {
-        closeUnitRowPopover();
-        state.isDirty = true;
-        const prevCat = {};
-        r.units.forEach(uu => {
-          if (uu && uu.cat2 && typeof uu.cat2 === 'object') {
-            Object.keys(CATS2).forEach(k => { if (uu.cat2[k]) prevCat[k] = true; });
-          }
-        });
-        r.nnRangeStart = '';
-        r.nnRangeEnd = '';
-        const emptyU = blankUnit();
-        emptyU.cat2 = { ...prevCat };
-        r.units = [emptyU];
-        state.activeUnitIdx = 0;
-        syncParentSummary(r);
-        saveRecords();
-        renderInput(container);
-      });
-    }
+    // Header "No. ▾" Popup for BHS-ME10 NNx Conveyor No. Range
+    container.querySelector('[data-unit-hdr-nn-range]')?.addEventListener('click', e => {
+      e.stopPropagation();
+      openMe10NnRangePopup(r);
+    });
 
     // "Optimum Values" Button: Auto-fill Measured Value (A) & Measured Value (m/min) within optimum OK range and auto-set Condition columns to OK
     container.querySelector('#ppm-sim-values-btn')?.addEventListener('click', () => {
       closeUnitRowPopover();
+      if (isMe10NnRangePending(r)) {
+        openMe10NnRangePopup(r);
+        return;
+      }
       state.isDirty = true;
       r.units.forEach(unitItem => {
         simulateUnitOptimumValues(unitItem, r.lineEquipment, r, true);
@@ -13827,6 +13856,7 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
     if (e.key === 'Escape') {
       closeUnitRowPopover();
       closePlanPopover();
+      document.getElementById('ppm-nn-range-overlay')?.classList.remove('active');
     }
   });
 
@@ -14128,6 +14158,12 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
 
     const pulleyModal = document.getElementById('ppm-pulley-temp-overlay');
     if (pulleyModal && pulleyModal.classList.contains('active')) {
+      return;
+    }
+
+    const nnRangeModal = document.getElementById('ppm-nn-range-overlay');
+    if (nnRangeModal && nnRangeModal.classList.contains('active')) {
+      nnRangeModal.classList.remove('active');
       return;
     }
 
