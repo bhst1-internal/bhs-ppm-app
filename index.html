@@ -198,6 +198,22 @@
   #ppm-root .unit-sim-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:7px;border:1px solid #10b981;background:linear-gradient(135deg,#ecfdf5 0%,#d1fae5 100%);color:#065f46;font-size:.73rem;font-weight:800;cursor:pointer;transition:all .15s;box-shadow:0 1px 2px rgba(5,150,105,.12)}
   #ppm-root .unit-sim-btn:hover{background:linear-gradient(135deg,#d1fae5 0%,#a7f3d0 100%);border-color:#059669;color:#064e3b;transform:translateY(-1px)}
   #ppm-root .unit-sim-btn:active{transform:translateY(0)}
+  #ppm-root .nn-range-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 12px;margin-bottom:9px;background:linear-gradient(135deg,#eff6ff 0%,#e0f2fe 100%);border:1.5px solid #7dd3fc;border-radius:8px}
+  #ppm-root .nn-range-bar.pending{background:linear-gradient(135deg,#fffbeb 0%,#fef3c7 100%);border-color:#f59e0b}
+  #ppm-root .nn-range-title{display:flex;flex-direction:column;gap:2px;min-width:165px}
+  #ppm-root .nn-range-lbl{font-size:.73rem;font-weight:800;color:#0c4a6e;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  #ppm-root .nn-range-bar.pending .nn-range-lbl{color:#92400e}
+  #ppm-root .nn-range-sub{font-size:.66rem;font-weight:600;color:#475569;line-height:1.25}
+  #ppm-root .nn-range-bar.pending .nn-range-sub{color:#b45309}
+  #ppm-root .nn-range-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  #ppm-root .nn-range-field{display:inline-flex;align-items:center;gap:5px;font-size:.71rem;font-weight:800;color:#1e293b}
+  #ppm-root .nn-range-sel{width:auto!important;min-width:155px!important;max-width:230px;min-height:31px!important;padding:4px 8px!important;font-size:.73rem!important;font-weight:700;border:1.5px solid #93c5fd!important;border-radius:7px!important;background:#ffffff!important;color:#0f172a;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+  #ppm-root .nn-range-bar.pending .nn-range-sel{border-color:#f59e0b!important}
+  #ppm-root .nn-range-arrow{font-size:.82rem;font-weight:900;color:#0369a1}
+  #ppm-root .nn-range-bar.pending .nn-range-arrow{color:#d97706}
+  #ppm-root .nn-range-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:.66rem;font-weight:800;background:#0284c7;color:#ffffff;font-family:ui-monospace,monospace}
+  #ppm-root .nn-range-bar.pending .nn-range-pill{background:#d97706}
+  #ppm-root .nn-range-empty{padding:20px 14px;text-align:center;background:#fffbeb;color:#92400e;font-size:.78rem;font-weight:700;line-height:1.45;border-radius:7px;border:1px dashed #f59e0b;margin:6px}
   #ppm-root .unit-list-box{background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;max-height:336px;overflow:auto;-webkit-overflow-scrolling:touch;position:relative}
   #ppm-root .unit-list-inner{display:flex;flex-direction:column;width:100%;min-width:1040px}
   #ppm-root .unit-list-header{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:minmax(90px,1.05fr) 98px 112px repeat(5,minmax(108px,1.15fr)) 88px 24px;width:100%;min-width:0;align-items:center;gap:6px;padding:6px 15px;background:#e2e8f0;border-bottom:1px solid #cbd5e1;font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:#1e293b}
@@ -708,6 +724,11 @@
     #ppm-root select.recpick.planned-pick,#ppm-root .form-shell select.recpick.planned-pick{width:100%;max-width:100%;min-width:0;flex:0 0 auto;text-overflow:ellipsis}
     #ppm-root .planned-work-banner{flex:1 1 auto;width:100%;max-width:100%}
     #ppm-root .unit-bar-wrap{padding:8px 8px;min-width:0;max-width:100%}
+    #ppm-root .nn-range-bar{flex-direction:column;align-items:stretch;gap:8px;padding:9px 10px}
+    #ppm-root .nn-range-controls{flex-direction:column;align-items:stretch;gap:6px;width:100%}
+    #ppm-root .nn-range-field{display:flex;justify-content:space-between;width:100%}
+    #ppm-root .nn-range-sel{flex:1;max-width:100%;min-width:0!important}
+    #ppm-root .nn-range-arrow{display:none}
     #ppm-root .unit-list-inner{min-width:960px}
     #ppm-root .unit-list-header{grid-template-columns:78px 86px 96px repeat(5,minmax(102px,1fr)) 84px 20px;min-width:0;gap:4px;padding:6px 11px}
     #ppm-root .unit-pills{min-width:0;padding:5px}
@@ -2129,7 +2150,7 @@
       happeningDate: '', timeOfHappening: '', issuedBy: '', issuedGroup: '',
       recordTimeImage: '', recordTimeImageDate: '', recordTimeImageTime: '',
       toolNo: '', teamLeader: '',
-      title: '', lineEquipment: '', equipNo: '', conveyorItem: '', units: [blankUnit()],
+      title: '', lineEquipment: '', nnRangeStart: '', nnRangeEnd: '', equipNo: '', conveyorItem: '', units: [blankUnit()],
       cat2: {}, beforeImage: '', beforeImageDate: '', beforeImageTime: '',
       cleaningImage: '', cleaningImageDate: '', cleaningImageTime: '',
       afterImage: '', afterImageDate: '', afterImageTime: '',
@@ -2311,6 +2332,8 @@
     r.updatedAt = parsedUpd > 0 ? parsedUpd : 0;
     if (r.sopNo === undefined || r.sopNo === '') r.sopNo = r.notificationNo || u0Meta.sopNo || '';
     if (r.interval === undefined || r.interval === '') r.interval = u0Meta.interval || '';
+    if (r.nnRangeStart === undefined) r.nnRangeStart = u0Meta.nnRangeStart || '';
+    if (r.nnRangeEnd === undefined) r.nnRangeEnd = u0Meta.nnRangeEnd || '';
     if (r.recordTimeImage === undefined) r.recordTimeImage = '';
     if (r.recordTimeImageDate === undefined) r.recordTimeImageDate = '';
     if (r.recordTimeImageTime === undefined) r.recordTimeImageTime = '';
@@ -2473,6 +2496,8 @@
     first._meta = {
       sopNo: r.sopNo || '',
       interval: r.interval || '',
+      nnRangeStart: r.nnRangeStart || '',
+      nnRangeEnd: r.nnRangeEnd || '',
       updatedAt: Number(r.updatedAt || 0) || 0,
       plannedWorkRef: r.plannedWorkRef || null,
       hasRecordTimePhoto: Boolean(r.recordTimeImage),
@@ -5356,6 +5381,70 @@
     return Boolean(sopCode) && !isMe3TableSop(r);
   }
 
+  function isMe10Sop(r) {
+    const sopCode = String((r && (r.sopNo || r.notificationNo)) || '').trim().toUpperCase().replace(/\s*-\s*/g, '-');
+    return sopCode === 'BHS-ME10';
+  }
+
+  function normalizeMe10NnLineKey(lineEquipment) {
+    const clean = String(lineEquipment || '').trim().toUpperCase().replace(/\s*-\s*/g, '');
+    const m = clean.match(/^NN0*(\d+)$/);
+    if (!m) return '';
+    const candidate = `NN${parseInt(m[1], 10)}`;
+    return EQUIP_DB[candidate] ? candidate : '';
+  }
+
+  function isMe10NnLine(r, lineOverride = null) {
+    if (!isMe10Sop(r)) return false;
+    const ln = lineOverride !== null ? lineOverride : (r && r.lineEquipment);
+    return Boolean(normalizeMe10NnLineKey(ln));
+  }
+
+  function getSortedEquipNosForLine(lineEquipment) {
+    const normNn = normalizeMe10NnLineKey(lineEquipment);
+    const lineKey = normNn || String(lineEquipment || '').trim();
+    const map = (lineKey && EQUIP_DB[lineKey]) ? EQUIP_DB[lineKey] : null;
+    if (!map) return [];
+    return Object.keys(map)
+      .filter(no => /^\d/.test(no))
+      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
+  }
+
+  function isMe10NnRangePending(r) {
+    if (!isMe10NnLine(r)) return false;
+    const units = Array.isArray(r && r.units) ? r.units : [];
+    const hasPopulatedUnits = units.some(uItem => checkReq(uItem && uItem.equipNo));
+    if (hasPopulatedUnits) return false;
+    return !checkReq(r.nnRangeStart) || !checkReq(r.nnRangeEnd);
+  }
+
+  function buildUnitsForLineNoRange(lineEquipment, startNo, endNo, existingUnits = []) {
+    const lineKey = normalizeMe10NnLineKey(lineEquipment) || String(lineEquipment || '').trim();
+    const map = (lineKey && EQUIP_DB[lineKey]) ? EQUIP_DB[lineKey] : null;
+    if (!map) return [];
+    const allNos = getSortedEquipNosForLine(lineKey);
+    const sIdx = allNos.indexOf(String(startNo || '').trim());
+    const eIdx = allNos.indexOf(String(endNo || '').trim());
+    if (sIdx === -1 || eIdx === -1) return [];
+    const lo = Math.min(sIdx, eIdx);
+    const hi = Math.max(sIdx, eIdx);
+    const prevByNo = new Map();
+    (Array.isArray(existingUnits) ? existingUnits : []).forEach(eu => {
+      if (eu && checkReq(eu.equipNo)) prevByNo.set(String(eu.equipNo).trim(), eu);
+    });
+    return allNos.slice(lo, hi + 1).map(no => {
+      if (prevByNo.has(no)) {
+        const cloned = JSON.parse(JSON.stringify(prevByNo.get(no)));
+        if (!checkReq(cloned.conveyorItem) && map[no]) cloned.conveyorItem = map[no];
+        cloned.lineOverride = lineKey;
+        return cloned;
+      }
+      const nu = blankUnit(no, map[no] || '');
+      nu.lineOverride = lineKey;
+      return nu;
+    });
+  }
+
   function isInitialSopPending(r) {
     if (!r || !r.isDraft) return false;
     const sopCode = String(r.sopNo || r.notificationNo || '').trim();
@@ -5803,6 +5892,10 @@
       nr.units = me5Units;
     } else if (Array.isArray(eq.units) && eq.units.length > 0) {
       nr.units = eq.units;
+      if (isMe10NnLine(nr)) {
+        nr.nnRangeStart = eq.units[0]?.equipNo || '';
+        nr.nnRangeEnd = eq.units[eq.units.length - 1]?.equipNo || '';
+      }
     } else {
       nr.units[0].equipNo = eq.equipNo;
       nr.units[0].conveyorItem = eq.conveyorItem;
@@ -5880,6 +5973,10 @@
     ['happeningDate', 'timeOfHappening', 'issuedBy', 'reportNo', 'maintenanceType', 'title', 'lineEquipment'].forEach(k => {
       if (!checkReq(r[k])) container.querySelector(`[data-field="${k}"]`)?.classList.add('err-highlight');
     });
+    if (isMe10NnRangePending(r)) {
+      if (!checkReq(r.nnRangeStart)) container.querySelector('#ppm-nn-start-no')?.classList.add('err-highlight');
+      if (!checkReq(r.nnRangeEnd)) container.querySelector('#ppm-nn-end-no')?.classList.add('err-highlight');
+    }
     if (r.maintenanceType === 'Preventive' && !checkReq(r.interval)) {
       container.querySelector('[data-field="interval"]')?.classList.add('err-highlight');
     }
@@ -6140,6 +6237,24 @@
     const resolvedBtnRemCount = remarkUnitsList.filter(x => x.unit.condition === 'OK' && x.unit.btnResolved).length;
 
     const isMe3Table = isMe3TableSop(r);
+    const me10NnKey = isMe10Sop(r) ? normalizeMe10NnLineKey(currentLine) : '';
+    const isMe10NnActive = Boolean(me10NnKey);
+    const me10NnAllNos = isMe10NnActive ? getSortedEquipNosForLine(me10NnKey) : [];
+    const me10NnMap = isMe10NnActive ? (EQUIP_DB[me10NnKey] || {}) : null;
+    const populatedUnitNos = r.units.map(x => String((x && x.equipNo) || '').trim()).filter(Boolean);
+    const effNnStart = isMe10NnActive
+      ? (me10NnAllNos.includes(r.nnRangeStart)
+          ? r.nnRangeStart
+          : (populatedUnitNos.length && me10NnAllNos.includes(populatedUnitNos[0]) ? populatedUnitNos[0] : ''))
+      : '';
+    const effNnEnd = isMe10NnActive
+      ? (me10NnAllNos.includes(r.nnRangeEnd)
+          ? r.nnRangeEnd
+          : (populatedUnitNos.length && me10NnAllNos.includes(populatedUnitNos[populatedUnitNos.length - 1]) ? populatedUnitNos[populatedUnitNos.length - 1] : ''))
+      : '';
+    const effStartIdx = effNnStart ? me10NnAllNos.indexOf(effNnStart) : -1;
+    const effEndIdx = effNnEnd ? me10NnAllNos.indexOf(effNnEnd) : -1;
+    const me10NnPendingSelection = isMe10NnActive && populatedUnitNos.length === 0 && (!effNnStart || !effNnEnd);
 
     const remarksSectionHtml = remarkUnitsList.length === 0 ? '' : `
         <div class="sec" id="sec-remarks">
@@ -6471,11 +6586,42 @@
 
           <div class="unit-bar-wrap">
             <div class="unit-bar-head">
-              <div class="unit-bar-title">Equipment No. List <strong class="unit-bar-count">(${r.units.length} Unit${r.units.length === 1 ? '' : 's'})</strong></div>
-              ${!isMe3Table ? `<button type="button" class="unit-sim-btn" id="ppm-sim-values-btn" title="Auto-fill Measured Value (A) & Measured Value (m/min) within optimum range and set Condition columns to OK for all No.">⚡ Optimum Values</button>` : ''}
+              <div class="unit-bar-title">Equipment No. List <strong class="unit-bar-count">(${me10NnPendingSelection ? '0 Units — Select Start & End No.' : `${r.units.length} Unit${r.units.length === 1 ? '' : 's'}`})</strong>${(isMe10NnActive && effNnStart && effNnEnd && !me10NnPendingSelection) ? ` <span class="nn-range-pill">${esc(me10NnKey)}: ${esc(effNnStart)} → ${esc(effNnEnd)}</span>` : ''}</div>
+              ${(!isMe3Table && !me10NnPendingSelection) ? `<button type="button" class="unit-sim-btn" id="ppm-sim-values-btn" title="Auto-fill Measured Value (A) & Measured Value (m/min) within optimum range and set Condition columns to OK for all No.">⚡ Optimum Values</button>` : ''}
             </div>
+            ${isMe10NnActive ? `
+            <div class="nn-range-bar ${me10NnPendingSelection ? 'pending' : ''}" id="ppm-nn-range-bar">
+              <div class="nn-range-title">
+                <div class="nn-range-lbl">
+                  <span>🎯 ${esc(me10NnKey)} Conveyor No. Range</span>
+                  <span class="nn-range-pill">${me10NnPendingSelection ? `${me10NnAllNos.length} Total Available` : `${r.units.length} of ${me10NnAllNos.length} Selected`}</span>
+                </div>
+                <div class="nn-range-sub">${me10NnPendingSelection ? `Select Start No. and End No. to load only the ${esc(me10NnKey)} conveyors inspected in this PPM session.` : `Showing ${esc(me10NnKey)} No. ${esc(effNnStart)} to ${esc(effNnEnd)}. Adjust Start or End No. anytime to resize range.`}</div>
+              </div>
+              <div class="nn-range-controls">
+                <label class="nn-range-field">Start No.
+                  <select class="nn-range-sel" id="ppm-nn-start-no">
+                    <option value="">Select Start No....</option>
+                    ${me10NnAllNos.map((no, nIdx) => `<option value="${esc(no)}" ${effNnStart === no ? 'selected' : ''}>${esc(no)}${me10NnMap && me10NnMap[no] ? ` — ${esc(me10NnMap[no])}` : ''} (#${nIdx + 1})</option>`).join('')}
+                  </select>
+                </label>
+                <span class="nn-range-arrow">➜</span>
+                <label class="nn-range-field">End No.
+                  <select class="nn-range-sel" id="ppm-nn-end-no">
+                    <option value="">Select End No....</option>
+                    ${me10NnAllNos.map((no, nIdx) => {
+                      const disabledOpt = effStartIdx !== -1 && nIdx < effStartIdx;
+                      return `<option value="${esc(no)}" ${effNnEnd === no ? 'selected' : ''} ${disabledOpt ? 'disabled' : ''}>${esc(no)}${me10NnMap && me10NnMap[no] ? ` — ${esc(me10NnMap[no])}` : ''} (#${nIdx + 1})</option>`;
+                    }).join('')}
+                  </select>
+                </label>
+                ${(!me10NnPendingSelection || effNnStart || effNnEnd) ? `<button type="button" class="btn btn-ghost btn-sm" id="ppm-nn-reset-range" title="Clear Start & End No. range">Reset</button>` : ''}
+              </div>
+            </div>` : ''}
             <datalist id="dl-equip-no">${noOptions.map(n => `<option value="${esc(n)}">${esc(lineEquipMap && lineEquipMap[n] ? `${n} — ${lineEquipMap[n]}` : n)}</option>`).join('')}${currentLine ? '<option value="OTHERS">OTHERS</option>' : ''}</datalist>
-            <div class="unit-list-box ${isMe3Table ? 'me3-style' : ''}">
+            ${me10NnPendingSelection
+              ? `<div class="nn-range-empty">👆 Select <b>Start No.</b> and <b>End No.</b> above to populate the <b>${esc(me10NnKey)}</b> conveyor range for this PPM session (${me10NnAllNos.length} total conveyors on ${esc(me10NnKey)}).</div>`
+              : `<div class="unit-list-box ${isMe3Table ? 'me3-style' : ''}">
               <div class="unit-list-inner">
                 <div class="unit-list-header">
                   <div style="padding-left:2px;text-align:left">No.</div>
@@ -6492,7 +6638,7 @@
                 </div>
                 <div class="unit-pills">${unitPillsHtml}</div>
               </div>
-            </div>
+            </div>`}
           </div>
         </div>
 
@@ -6865,6 +7011,34 @@
               r.title = `${matchedSop.code}: ${matchedSop.activity}`;
             }
           }
+          const switchedNnKey = normalizeMe10NnLineKey(r.lineEquipment);
+          if (isMe10Sop(r) && switchedNnKey) {
+            r.lineEquipment = switchedNnKey;
+            const fullLen = getSortedEquipNosForLine(switchedNnKey).length;
+            const anyUnitTouched = r.units.some(uu =>
+              checkReq(uu.condition) ||
+              checkReq(uu.paramCurrent) ||
+              checkReq(uu.paramSpeed) ||
+              UNIT_LIST_COLUMNS.some(c => checkReq(uu[c.key]))
+            );
+            if (!anyUnitTouched && r.units.length === fullLen && !checkReq(r.nnRangeStart) && !checkReq(r.nnRangeEnd)) {
+              const prevCat = (r.units[0] && r.units[0].cat2) ? { ...r.units[0].cat2 } : {};
+              const emptyU = blankUnit();
+              emptyU.cat2 = prevCat;
+              r.units = [emptyU];
+              state.activeUnitIdx = 0;
+            }
+          } else if (!isMe10Sop(r) && switchedNnKey && r.units.length === 1 && !checkReq(r.units[0]?.equipNo)) {
+            r.nnRangeStart = '';
+            r.nnRangeEnd = '';
+            const prevCat = (r.units[0] && r.units[0].cat2) ? { ...r.units[0].cat2 } : {};
+            const restored = isMe5MechSop(r) ? getMe5ChecksheetUnitsForLine(switchedNnKey) : getAllUnitsForLine(switchedNnKey);
+            if (restored.length) {
+              restored.forEach(nu => { nu.cat2 = { ...prevCat }; });
+              r.units = restored;
+              state.activeUnitIdx = 0;
+            }
+          }
           syncDateTimeFromFirstBefore(r);
           syncParentSummary(r);
           saveRecords();
@@ -6995,18 +7169,87 @@
           } else {
             const trimmedLine = String(newVal || '').trim();
             const upperLine = trimmedLine.toUpperCase();
-            const matchedKey = EQUIP_DB[newVal] ? newVal : (EQUIP_DB[upperLine] ? upperLine : '');
-            const wasMatchedDb = Boolean(prevUpper && (EQUIP_DB[prevTrim] || EQUIP_DB[prevUpper]));
+
+            // Support direct typed range on BHS-ME10 NNx (e.g. "NN3-18~26" or "NN1-01-1~10")
+            if (isMe10Sop(r)) {
+              const typedNnRange = trimmedLine.match(/^(NN0*\d+)\s*[-:]\s*([0-9A-Za-z-]+)\s*~\s*([0-9A-Za-z-]+)$/i);
+              if (typedNnRange) {
+                const tLine = normalizeMe10NnLineKey(typedNnRange[1]);
+                if (tLine) {
+                  const allNos = getSortedEquipNosForLine(tLine);
+                  const resolveNoToken = (tok) => {
+                    const cleanTok = String(tok || '').trim().toUpperCase();
+                    if (allNos.includes(cleanTok)) return cleanTok;
+                    const padded = cleanTok.replace(/^(\d)(?=$|-)/, '0$1');
+                    if (allNos.includes(padded)) return padded;
+                    const numM = cleanTok.match(/^0*(\d+)$/);
+                    if (numM) {
+                      const nVal = parseInt(numM[1], 10);
+                      const matches = allNos.filter(x => {
+                        const xm = x.match(/^(\d+)/);
+                        return xm && parseInt(xm[1], 10) === nVal;
+                      });
+                      if (matches.length) return matches[0];
+                    }
+                    return '';
+                  };
+                  const sNo = resolveNoToken(typedNnRange[2]);
+                  const eMatches = (() => {
+                    const cleanTok = String(typedNnRange[3] || '').trim().toUpperCase();
+                    if (allNos.includes(cleanTok)) return cleanTok;
+                    const padded = cleanTok.replace(/^(\d)(?=$|-)/, '0$1');
+                    if (allNos.includes(padded)) return padded;
+                    const numM = cleanTok.match(/^0*(\d+)$/);
+                    if (numM) {
+                      const nVal = parseInt(numM[1], 10);
+                      const matches = allNos.filter(x => {
+                        const xm = x.match(/^(\d+)/);
+                        return xm && parseInt(xm[1], 10) === nVal;
+                      });
+                      if (matches.length) return matches[matches.length - 1];
+                    }
+                    return '';
+                  })();
+                  if (sNo && eMatches) {
+                    r.lineEquipment = tLine;
+                    r.nnRangeStart = sNo;
+                    r.nnRangeEnd = eMatches;
+                    replaceUnitsForLine(buildUnitsForLineNoRange(tLine, sNo, eMatches, []));
+                    rerenderKeepingLineFocus(tLine.length);
+                    return;
+                  }
+                }
+              }
+            }
+
+            const normMe10Nn = isMe10Sop(r) ? normalizeMe10NnLineKey(trimmedLine) : '';
+            const matchedKey = normMe10Nn || (EQUIP_DB[newVal] ? newVal : (EQUIP_DB[upperLine] ? upperLine : ''));
+            const prevNormNn = isMe10Sop(r) ? normalizeMe10NnLineKey(prevTrim) : '';
+            const wasMatchedDb = Boolean(prevUpper && (prevNormNn || EQUIP_DB[prevTrim] || EQUIP_DB[prevUpper]));
 
             if (matchedKey) {
               r.lineEquipment = matchedKey;
-              const allUnits = getAllUnitsForLine(matchedKey);
-              if (prevUpper !== matchedKey.toUpperCase() || (r.units.length === 1 && !checkReq(r.units[0]?.equipNo))) {
-                replaceUnitsForLine(allUnits);
-                rerenderKeepingLineFocus();
-                return;
+              if (isMe10Sop(r) && normalizeMe10NnLineKey(matchedKey)) {
+                if (prevUpper !== matchedKey.toUpperCase() && prevNormNn !== matchedKey) {
+                  r.nnRangeStart = '';
+                  r.nnRangeEnd = '';
+                  replaceUnitsForLine([]);
+                  rerenderKeepingLineFocus(matchedKey.length);
+                  return;
+                }
+              } else {
+                r.nnRangeStart = '';
+                r.nnRangeEnd = '';
+                const allUnits = getAllUnitsForLine(matchedKey);
+                if (prevUpper !== matchedKey.toUpperCase() || (r.units.length === 1 && !checkReq(r.units[0]?.equipNo))) {
+                  replaceUnitsForLine(allUnits);
+                  rerenderKeepingLineFocus();
+                  return;
+                }
               }
-            } else if ((!trimmedLine && (r.units.length > 1 || checkReq(r.units[0]?.equipNo))) || wasMatchedDb || r.units.length > 1) {
+            } else if ((!trimmedLine && (r.units.length > 1 || checkReq(r.units[0]?.equipNo) || checkReq(r.nnRangeStart) || checkReq(r.nnRangeEnd))) || wasMatchedDb || r.units.length > 1) {
+              r.nnRangeStart = '';
+              r.nnRangeEnd = '';
               replaceUnitsForLine([]);
               rerenderKeepingLineFocus();
               return;
@@ -7127,6 +7370,81 @@
         ? `${colMeta.label}: ${txt} — Click to select Pulley letter(s) & enter NG temperature (> 45°C)`
         : `${colMeta.label}: ${txt}`;
     };
+
+    // BHS-ME10 NNx Conveyor No. Range Selector (Start No. & End No.)
+    if (isMe10NnActive) {
+      const startSel = container.querySelector('#ppm-nn-start-no');
+      const endSel = container.querySelector('#ppm-nn-end-no');
+      const resetRangeBtn = container.querySelector('#ppm-nn-reset-range');
+
+      const applyMe10NnRangeChange = (changedSide) => {
+        closeUnitRowPopover();
+        state.isDirty = true;
+        r.lineEquipment = me10NnKey;
+        let nextStart = startSel ? String(startSel.value || '').trim() : (r.nnRangeStart || '');
+        let nextEnd = endSel ? String(endSel.value || '').trim() : (r.nnRangeEnd || '');
+
+        if (nextStart && nextEnd) {
+          const sIdx = me10NnAllNos.indexOf(nextStart);
+          const eIdx = me10NnAllNos.indexOf(nextEnd);
+          if (sIdx !== -1 && eIdx !== -1 && sIdx > eIdx) {
+            if (changedSide === 'start') nextEnd = nextStart;
+            else nextStart = nextEnd;
+          }
+        }
+
+        r.nnRangeStart = nextStart;
+        r.nnRangeEnd = nextEnd;
+
+        const prevCat = {};
+        r.units.forEach(uu => {
+          if (uu && uu.cat2 && typeof uu.cat2 === 'object') {
+            Object.keys(CATS2).forEach(k => { if (uu.cat2[k]) prevCat[k] = true; });
+          }
+        });
+
+        if (nextStart && nextEnd) {
+          const rangedUnits = buildUnitsForLineNoRange(me10NnKey, nextStart, nextEnd, r.units);
+          const targetList = rangedUnits.length ? rangedUnits : [blankUnit()];
+          targetList.forEach(nu => {
+            if (!nu.cat2 || Object.keys(nu.cat2).length === 0) nu.cat2 = { ...prevCat };
+          });
+          r.units = targetList;
+          if (state.activeUnitIdx >= r.units.length) state.activeUnitIdx = 0;
+        } else {
+          const emptyU = blankUnit();
+          emptyU.cat2 = { ...prevCat };
+          r.units = [emptyU];
+          state.activeUnitIdx = 0;
+        }
+
+        syncParentSummary(r);
+        saveRecords();
+        renderInput(container);
+      };
+
+      startSel?.addEventListener('change', () => applyMe10NnRangeChange('start'));
+      endSel?.addEventListener('change', () => applyMe10NnRangeChange('end'));
+      resetRangeBtn?.addEventListener('click', () => {
+        closeUnitRowPopover();
+        state.isDirty = true;
+        const prevCat = {};
+        r.units.forEach(uu => {
+          if (uu && uu.cat2 && typeof uu.cat2 === 'object') {
+            Object.keys(CATS2).forEach(k => { if (uu.cat2[k]) prevCat[k] = true; });
+          }
+        });
+        r.nnRangeStart = '';
+        r.nnRangeEnd = '';
+        const emptyU = blankUnit();
+        emptyU.cat2 = { ...prevCat };
+        r.units = [emptyU];
+        state.activeUnitIdx = 0;
+        syncParentSummary(r);
+        saveRecords();
+        renderInput(container);
+      });
+    }
 
     // "Optimum Values" Button: Auto-fill Measured Value (A) & Measured Value (m/min) within optimum OK range and auto-set Condition columns to OK
     container.querySelector('#ppm-sim-values-btn')?.addEventListener('click', () => {
@@ -8762,6 +9080,10 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
         if (!r.isDraft && rmIdx === 0 && r.units[0]?.beforeImage) return;
         state.isDirty = true;
         r.units.splice(rmIdx, 1);
+        if (isMe10NnActive && r.units.length > 0) {
+          r.nnRangeStart = r.units[0]?.equipNo || '';
+          r.nnRangeEnd = r.units[r.units.length - 1]?.equipNo || '';
+        }
         if (state.activeUnitIdx >= r.units.length) state.activeUnitIdx = r.units.length - 1;
         syncDateTimeFromFirstBefore(r);
         syncParentSummary(r);
@@ -9251,8 +9573,11 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
       if (!checkReq(r.maintenanceType)) errs.push("[SOP No. & Work Order] Maintenance Type");
       if (r.maintenanceType === 'Preventive' && !checkReq(r.interval)) errs.push("[SOP No. & Work Order] Interval");
       if (!checkReq(r.title) || !checkReq(r.lineEquipment)) errs.push("[Title & Equipment] Title & Line/Equipment are required");
+      if (isMe10NnRangePending(r)) {
+        errs.push(`[Equipment No. List] Select Start No. and End No. range for ${normalizeMe10NnLineKey(r.lineEquipment) || r.lineEquipment}`);
+      }
 
-      r.units.forEach((unit, idx) => {
+      if (!isMe10NnRangePending(r)) r.units.forEach((unit, idx) => {
         const tag = unit.equipNo ? `${unit.equipNo}` : `Unit ${idx + 1}`;
         const uRules = getMe3PhotoRules(r, idx);
         if (!checkReq(unit.equipNo)) errs.push(`[${tag}] Equipment No. is required`);
