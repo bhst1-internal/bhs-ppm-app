@@ -198,15 +198,14 @@
   #ppm-root .unit-sim-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:7px;border:1px solid #10b981;background:linear-gradient(135deg,#ecfdf5 0%,#d1fae5 100%);color:#065f46;font-size:.73rem;font-weight:800;cursor:pointer;transition:all .15s;box-shadow:0 1px 2px rgba(5,150,105,.12)}
   #ppm-root .unit-sim-btn:hover{background:linear-gradient(135deg,#d1fae5 0%,#a7f3d0 100%);border-color:#059669;color:#064e3b;transform:translateY(-1px)}
   #ppm-root .unit-sim-btn:active{transform:translateY(0)}
-  #ppm-root #ppm-nn-range-overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:99998;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .15s ease;backdrop-filter:blur(1.5px)}
-  #ppm-root #ppm-nn-range-overlay.active{opacity:1;pointer-events:auto}
-  #ppm-root #ppm-nn-range-box{width:92%;max-width:280px;background:#ffffff;border:1.5px solid var(--accent);border-radius:10px;box-shadow:0 12px 28px rgba(15,23,42,.24);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
-  #ppm-root .nn-pop-lbl{display:flex;flex-direction:column;gap:4px;font-size:.67rem;font-weight:800;color:#334155}
-  #ppm-root .nn-pop-sel{width:100%!important;min-height:32px!important;padding:5px 7px!important;font-size:.76rem!important;font-weight:700;border:1.5px solid #cbd5e1!important;border-radius:7px!important;background:#f8fafc!important;color:#0f172a;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;cursor:pointer}
-  #ppm-root .nn-pop-sel:focus{outline:none;border-color:var(--accent)!important;background:#ffffff!important}
-  #ppm-root .nn-pop-sel.err{border-color:var(--crit)!important;background:#fef2f2!important}
+  #ppm-root .nn-urp-col{display:flex;flex-direction:column;gap:3px;min-width:0}
+  #ppm-root .nn-urp-tag{font-size:.66rem;font-weight:600;color:var(--text-sec);line-height:1.2}
+  #ppm-root select.urp-cond-sel{width:100%!important;min-height:0!important;border:1.5px solid #cbd5e1!important;background:#f8fafc!important;color:#1e293b!important;border-radius:7px!important;padding:7px 6px!important;font-family:inherit!important;font-size:.78rem!important;font-weight:800!important;cursor:pointer;text-align:center;transition:all .12s}
+  #ppm-root select.urp-cond-sel:hover,#ppm-root select.urp-cond-sel:focus{outline:none;border-color:var(--accent)!important;background:#ffffff!important}
+  #ppm-root select.urp-cond-sel.err{border-color:var(--crit)!important;background:#fef2f2!important}
   #ppm-root .urp-mini-btn.primary{background:var(--accent);border-color:var(--accent);color:#ffffff}
   #ppm-root .urp-mini-btn.primary:hover{background:var(--accent-2);border-color:var(--accent-2)}
+  #ppm-root input.me5-motor-inp.temp-ng{background:#fca5a5!important;border-color:#dc2626!important;color:#7f1d1d!important;font-weight:900!important;box-shadow:0 0 0 1px #dc2626}
   #ppm-root .unit-list-box{background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;max-height:336px;overflow:auto;-webkit-overflow-scrolling:touch;position:relative}
   #ppm-root .unit-list-inner{display:flex;flex-direction:column;width:100%;min-width:1040px}
   #ppm-root .unit-list-header{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:minmax(90px,1.05fr) 98px 112px repeat(5,minmax(108px,1.15fr)) 88px 24px;width:100%;min-width:0;align-items:center;gap:6px;padding:6px 15px;background:#e2e8f0;border-bottom:1px solid #cbd5e1;font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:#1e293b}
@@ -717,7 +716,6 @@
     #ppm-root select.recpick.planned-pick,#ppm-root .form-shell select.recpick.planned-pick{width:100%;max-width:100%;min-width:0;flex:0 0 auto;text-overflow:ellipsis}
     #ppm-root .planned-work-banner{flex:1 1 auto;width:100%;max-width:100%}
     #ppm-root .unit-bar-wrap{padding:8px 8px;min-width:0;max-width:100%}
-    #ppm-root .nn-pop-sel{font-size:16px!important}
     #ppm-root .unit-list-inner{min-width:960px}
     #ppm-root .unit-list-header{grid-template-columns:78px 86px 96px repeat(5,minmax(102px,1fr)) 84px 20px;min-width:0;gap:4px;padding:6px 11px}
     #ppm-root .unit-pills{min-width:0;padding:5px}
@@ -913,7 +911,7 @@
     @page{size:A4 portrait;margin:8mm 9mm}
     body,html{margin:0;padding:0;background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
     #ppm-root{background:#fff!important;min-height:0!important}
-    #ppm-root .topbar,#ppm-root .doc-toolbar,.chk-toolbar,.plan-hero,.plan-subtabs,.plan-kpi-grid,.plan-filter-bar,.pm-det-toolbar,.pm-no-export,#ppm-plan-popover,#ppm-nn-range-overlay,#ppm-modal-overlay,#ppm-cond-modal-overlay,#ppm-pulley-temp-overlay,#ppm-lightbox-overlay,#ppm-comp-fs-overlay,#ppm-update-banner,#ppm-exit-overlay,#ppm-exit-toast{display:none!important}
+    #ppm-root .topbar,#ppm-root .doc-toolbar,.chk-toolbar,.plan-hero,.plan-subtabs,.plan-kpi-grid,.plan-filter-bar,.pm-det-toolbar,.pm-no-export,#ppm-plan-popover,#ppm-unit-row-popover,#ppm-modal-overlay,#ppm-cond-modal-overlay,#ppm-pulley-temp-overlay,#ppm-lightbox-overlay,#ppm-comp-fs-overlay,#ppm-update-banner,#ppm-exit-overlay,#ppm-exit-toast{display:none!important}
     #ppm-root .plan-shell,#ppm-root .chk-shell{border:none!important;box-shadow:none!important;padding:0!important;background:#fff!important}
     #ppm-root .plan-sheet-scroll,#ppm-root .pm-det-scroll,#ppm-root .chk-scroll{border:none!important;overflow:visible!important;max-height:none!important;padding:0!important;background:transparent!important;border-radius:0!important}
     #ppm-root .chk-scale-wrap{width:100%!important;height:auto!important;margin:0!important}
@@ -1651,7 +1649,7 @@
     });
   }
 
-  const ME5_PULLEY_MAX_TEMP_C = 45;
+  const ME5_NG_MIN_TEMP_C = 50;
 
   function normalizeLineKey(lineCode) {
     return String(lineCode || '').trim().toUpperCase().replace(/^([A-Z]+)0+(\d+)$/, '$1$2');
@@ -1661,10 +1659,18 @@
     return String(equipNo || '').trim().toUpperCase().replace(/H$/i, '').replace(/^0+(\d)/, '$1');
   }
 
-  function isPulleyTempOverLimit(val) {
+  function isTempAtOrAboveNgLimit(val) {
     if (val === undefined || val === null || String(val).trim() === '') return false;
     const n = parseFloat(String(val).trim());
-    return !isNaN(n) && n > ME5_PULLEY_MAX_TEMP_C;
+    return !isNaN(n) && n >= ME5_NG_MIN_TEMP_C;
+  }
+
+  function isPulleyTempOverLimit(val) {
+    return isTempAtOrAboveNgLimit(val);
+  }
+
+  function isMotorTempOverLimit(val) {
+    return isTempAtOrAboveNgLimit(val);
   }
 
   function getAllowedPulleysForUnit(unitItem, rec = null) {
@@ -1725,7 +1731,7 @@
     getOverheatPulleyEntries(unitItem, rec).forEach(e => addIfAllowed(e.key));
     parseMultiList(unitItem.btnReplacePulleys).forEach(addIfAllowed);
     const remStr = `${unitItem.ngRemarks || ''} ${unitItem.reasonDetail || ''}`;
-    const parenMatch = remStr.match(/Pulley Temp\s*>\s*45°C\s*\(([^)]+)\)/i);
+    const parenMatch = remStr.match(/Pulley Temp\s*(?:>=|≥|>)\s*(?:50|45)°C\s*\(([^)]+)\)/i);
     if (parenMatch && parenMatch[1]) {
       parenMatch[1].split(',').forEach(seg => {
         const m = seg.trim().match(/^([A-Za-z]\d?)\s*:/);
@@ -1787,36 +1793,71 @@
   function syncUnitPulleyTempStatus(unitItem) {
     if (!unitItem || typeof unitItem !== 'object') return false;
     const overEntries = getOverheatPulleyEntries(unitItem);
-    if (overEntries.length > 0) {
-      if (!unitItem._pulleyTempAutoNg) {
+    const motorOver = isMotorTempOverLimit(unitItem.paramTemp);
+    const hasAnyOverTemp = overEntries.length > 0 || motorOver;
+
+    if (hasAnyOverTemp) {
+      if (!unitItem._pulleyTempAutoNg && !unitItem._motorTempAutoNg) {
         unitItem._prevCondBeforePulleyNg = unitItem.condition || '';
       }
-      unitItem._pulleyTempAutoNg = true;
-      unitItem.pulleyRollerMethod = 'NG';
-      unitItem.chkPulleyRoller = 'NG';
       unitItem.condition = 'NG';
       unitItem.btnResolved = false;
 
+      const ngColList = parseMultiList(unitItem.ngCols);
+      const ngItemList = parseMultiList(unitItem.ngItems);
+
+      if (overEntries.length > 0) {
+        unitItem._pulleyTempAutoNg = true;
+        unitItem.pulleyRollerMethod = 'NG';
+        unitItem.chkPulleyRoller = 'NG';
+        if (!ngColList.includes('pulleyRollerMethod')) ngColList.push('pulleyRollerMethod');
+        if (!ngItemList.includes('Pulley / Roller Inspection')) ngItemList.push('Pulley / Roller Inspection');
+      } else if (unitItem._pulleyTempAutoNg) {
+        unitItem._pulleyTempAutoNg = false;
+        unitItem.pulleyRollerMethod = 'OK';
+        unitItem.chkPulleyRoller = 'OK';
+        const cIdx = ngColList.indexOf('pulleyRollerMethod');
+        if (cIdx !== -1) ngColList.splice(cIdx, 1);
+        const iIdx = ngItemList.indexOf('Pulley / Roller Inspection');
+        if (iIdx !== -1) ngItemList.splice(iIdx, 1);
+      }
+
+      if (motorOver) {
+        unitItem._motorTempAutoNg = true;
+        unitItem.inspectionMethod = 'NG';
+        unitItem.chkDriveUnit = 'NG';
+        if (!ngColList.includes('inspectionMethod')) ngColList.push('inspectionMethod');
+        if (!ngItemList.includes('Drive Unit Inspection')) ngItemList.push('Drive Unit Inspection');
+      } else if (unitItem._motorTempAutoNg) {
+        unitItem._motorTempAutoNg = false;
+        unitItem.inspectionMethod = 'OK';
+        unitItem.chkDriveUnit = 'OK';
+        const cIdx = ngColList.indexOf('inspectionMethod');
+        if (cIdx !== -1) ngColList.splice(cIdx, 1);
+        const iIdx = ngItemList.indexOf('Drive Unit Inspection');
+        if (iIdx !== -1) ngItemList.splice(iIdx, 1);
+      }
+
       UNIT_LIST_COLUMNS.forEach(col => {
-        if (col.key === 'pulleyRollerMethod') return;
+        if ((col.key === 'pulleyRollerMethod' && overEntries.length > 0) || (col.key === 'inspectionMethod' && motorOver)) return;
         if (!checkReq(unitItem[col.key])) {
           unitItem[col.key] = col.okVal;
           unitItem[col.chkKey] = col.okVal;
         }
       });
 
-      const ngColList = parseMultiList(unitItem.ngCols);
-      if (!ngColList.includes('pulleyRollerMethod')) ngColList.push('pulleyRollerMethod');
       unitItem.ngCols = ngColList.join(', ');
-
-      const ngItemList = parseMultiList(unitItem.ngItems);
-      if (!ngItemList.includes('Pulley / Roller Inspection')) ngItemList.push('Pulley / Roller Inspection');
       unitItem.ngItems = ngItemList.join(', ');
 
       if (unitItem.resultCat === 'testedOK' || !checkReq(unitItem.resultCat)) {
         unitItem.resultCat = unitItem.ngResultCat || 'normalRun';
       }
-      const overSummary = `Pulley Temp > 45°C (${overEntries.map(e => `${e.key}: ${e.val}°C`).join(', ')})`;
+
+      const summaryParts = [];
+      if (motorOver) summaryParts.push(`Motor Temp ≥ 50°C (${String(unitItem.paramTemp).trim()}°C)`);
+      if (overEntries.length > 0) summaryParts.push(`Pulley Temp ≥ 50°C (${overEntries.map(e => `${e.key}: ${e.val}°C`).join(', ')})`);
+      const overSummary = summaryParts.join(' | ');
+
       if (!checkReq(unitItem.ngRemarks) || unitItem._pulleyTempAutoRemark) {
         unitItem.ngRemarks = overSummary;
         unitItem.reasonDetail = overSummary;
@@ -1825,13 +1866,20 @@
       return true;
     }
 
-    if (unitItem._pulleyTempAutoNg) {
+    if (unitItem._pulleyTempAutoNg || unitItem._motorTempAutoNg) {
+      const wasPulleyAuto = Boolean(unitItem._pulleyTempAutoNg);
+      const wasMotorAuto = Boolean(unitItem._motorTempAutoNg);
       unitItem._pulleyTempAutoNg = false;
+      unitItem._motorTempAutoNg = false;
       const prevCond = unitItem._prevCondBeforePulleyNg || '';
       delete unitItem._prevCondBeforePulleyNg;
 
-      const remCols = parseMultiList(unitItem.ngCols).filter(k => k !== 'pulleyRollerMethod');
-      const remItems = parseMultiList(unitItem.ngItems).filter(lbl => lbl !== 'Pulley / Roller Inspection');
+      const remCols = parseMultiList(unitItem.ngCols).filter(k =>
+        !(wasPulleyAuto && k === 'pulleyRollerMethod') && !(wasMotorAuto && k === 'inspectionMethod')
+      );
+      const remItems = parseMultiList(unitItem.ngItems).filter(lbl =>
+        !(wasPulleyAuto && lbl === 'Pulley / Roller Inspection') && !(wasMotorAuto && lbl === 'Drive Unit Inspection')
+      );
       unitItem.ngCols = remCols.join(', ');
       unitItem.ngItems = remItems.join(', ');
 
@@ -1841,13 +1889,18 @@
         unitItem._pulleyTempAutoRemark = false;
       }
 
-      const hasOtherInspectionVals = UNIT_LIST_COLUMNS.some(col => col.key !== 'pulleyRollerMethod' && checkReq(unitItem[col.key]));
-      if (prevCond === 'OK' || hasOtherInspectionVals) {
-        unitItem.pulleyRollerMethod = 'OK';
-        unitItem.chkPulleyRoller = 'OK';
-      } else {
-        unitItem.pulleyRollerMethod = '';
-        unitItem.chkPulleyRoller = '';
+      const hasOtherInspectionVals = UNIT_LIST_COLUMNS.some(col =>
+        col.key !== 'pulleyRollerMethod' && col.key !== 'inspectionMethod' && checkReq(unitItem[col.key])
+      );
+      if (wasPulleyAuto) {
+        const nextVal = (prevCond === 'OK' || hasOtherInspectionVals) ? 'OK' : '';
+        unitItem.pulleyRollerMethod = nextVal;
+        unitItem.chkPulleyRoller = nextVal;
+      }
+      if (wasMotorAuto) {
+        const nextVal = (prevCond === 'OK' || hasOtherInspectionVals) ? 'OK' : '';
+        unitItem.inspectionMethod = nextVal;
+        unitItem.chkDriveUnit = nextVal;
       }
 
       const stillHasAnyNgCol = UNIT_LIST_COLUMNS.some(col => String(unitItem[col.key] || '').trim() === col.ngVal);
@@ -1931,6 +1984,11 @@
           pu.paramSpeed = matchU.paramSpeed;
           touched = true;
         }
+        if (checkReq(matchU.paramTemp) && pu.paramTemp !== matchU.paramTemp) {
+          pu.paramTemp = matchU.paramTemp;
+          if (isMotorTempOverLimit(pu.paramTemp)) syncUnitPulleyTempStatus(pu);
+          touched = true;
+        }
         const srcOverEntries = getOverheatPulleyEntries(matchU);
         if (srcOverEntries.length > 0) {
           if (!pu.pulleyTemps || typeof pu.pulleyTemps !== 'object') pu.pulleyTemps = {};
@@ -1998,13 +2056,13 @@
     unitItem.paramCurrent = simCurrent;
     unitItem.paramSpeed = simSpeed;
 
-    // 3. For BHS-ME5 (Mechanical — NN / ON Checksheet), simulate Motor Temp. & active Pulley Temperature Readings (≤ 45°C)
+    // 3. For BHS-ME5 (Mechanical — NN / ON Checksheet), simulate Motor Temp. & active Pulley Temperature Readings (< 50°C)
     if (rec && isChecksheetSop(rec)) {
-      unitItem.paramTemp = pickRandomTenthsInRange(38.5, 44.5, 41.5, 30.0, 45.0);
+      unitItem.paramTemp = pickRandomTenthsInRange(38.5, 47.5, 42.5, 30.0, 49.0);
       const activePulleys = getAllowedPulleysForUnit(unitItem, rec);
       const nextPulleyTemps = {};
       activePulleys.forEach(pKey => {
-        nextPulleyTemps[pKey] = pickRandomTenthsInRange(33.5, 42.5, 37.0, 25.0, 44.5);
+        nextPulleyTemps[pKey] = pickRandomTenthsInRange(33.5, 45.5, 38.0, 25.0, 49.0);
       });
       unitItem.pulleyTemps = nextPulleyTemps;
       syncUnitPulleyTempStatus(unitItem);
@@ -2377,7 +2435,7 @@
       UNIT_LIST_COLUMNS.forEach(col => {
         if (!checkReq(u[col.key]) && checkReq(u[col.chkKey])) u[col.key] = u[col.chkKey];
       });
-      if (getOverheatPulleyEntries(u).length > 0 && !u.btnResolved) {
+      if ((getOverheatPulleyEntries(u).length > 0 || isMotorTempOverLimit(u.paramTemp)) && !u.btnResolved) {
         syncUnitPulleyTempStatus(u);
       }
       syncUnitChkMirror(u);
@@ -2676,8 +2734,8 @@
     if (m2 && m2.classList.contains('active')) return true;
     const m3 = document.getElementById('ppm-modal-overlay');
     if (m3 && m3.classList.contains('active')) return true;
-    const m4 = document.getElementById('ppm-nn-range-overlay');
-    if (m4 && m4.classList.contains('active')) return true;
+    const m4 = document.getElementById('ppm-unit-row-popover');
+    if (m4 && m4.classList.contains('open')) return true;
     return false;
   }
 
@@ -6425,17 +6483,19 @@
         return `<input type="text" class="unit-meas-inp ${measCls}" data-unit-meas="${mc.key}" data-unit-idx="${idx}" data-meas-maxint="${mc.maxIntDigits}" data-meas-dec="${mc.decDigits}" inputmode="decimal" maxlength="${mc.maxLen}" placeholder="${mc.placeholder}" value="${esc(curVal)}" title="${esc(tipTxt)}"/>`;
       }).join('');
       const overPulleyList = getOverheatPulleyEntries(item);
+      const motorOverFlag = isMotorTempOverLimit(item.paramTemp);
       const colsHtml = UNIT_LIST_COLUMNS.map(col => {
         const list = parseMultiList(item[col.key]);
         const isPulleyCol = col.key === 'pulleyRollerMethod';
+        const isDriveCol = col.key === 'inspectionMethod';
         const overSuffix = (isPulleyCol && list.includes('NG') && overPulleyList.length)
           ? ` (${overPulleyList.map(e => `${e.key}:${e.val}°C`).join(', ')})`
-          : '';
+          : ((isDriveCol && list.includes('NG') && motorOverFlag) ? ` (Motor:${String(item.paramTemp).trim()}°C)` : '');
         const txt = list.length ? (list.join(', ') + overSuffix) : '—';
         const valStateCls = list.includes(col.ngVal) ? 'val-ng' : (list.includes(col.okVal) ? 'val-ok' : '');
         const clickCls = (isPulleyCol && isChecksheetSop(r)) ? 'cks-pulley-trigger' : '';
         const tip = (isPulleyCol && isChecksheetSop(r))
-          ? `${col.label}: ${txt} — Click to select Pulley letter(s) & enter NG temperature (> 45°C)`
+          ? `${col.label}: ${txt} — Click to select Pulley letter(s) & enter NG temperature (≥ 50°C)`
           : `${col.label}: ${txt}`;
         return `<div class="unit-status-cell ${list.length ? valStateCls : 'empty'} ${clickCls}" data-unit-status="${col.key}" data-unit-idx="${idx}" title="${esc(tip)}">${esc(txt)}</div>`;
       }).join('');
@@ -6596,15 +6656,19 @@
           const actSet = new Set(getAllowedPulleysForUnit(u, r));
           const pTemps = (u.pulleyTemps && typeof u.pulleyTemps === 'object') ? u.pulleyTemps : {};
           const overEntries = getOverheatPulleyEntries(u, r);
+          const motorOver = isMotorTempOverLimit(u.paramTemp);
+          const badgeParts = [];
+          if (motorOver) badgeParts.push(`Motor ≥ 50°C: ${String(u.paramTemp).trim()}°C`);
+          if (overEntries.length) badgeParts.push(`Pulley ≥ 50°C: ${overEntries.map(e => e.key).join(', ')}`);
           return `<div class="sec me5-pulley-card" id="sec-me5-pulley">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
                 <div style="font-size:.75rem;font-weight:800;color:#0369a1;text-transform:uppercase;letter-spacing:.04em">Checksheet Readings — ${esc(lineCfg.lineKey)} No. ${esc(u.equipNo)} (Motor &amp; Pulley Temp. °C)</div>
-                <span id="me5-pulley-insp-badge" class="patrol-res-pill stopped" style="${overEntries.length ? '' : 'display:none'}">${overEntries.length ? `⚠ Pulley / Roller Inspection: NG (> 45°C: ${esc(overEntries.map(e => e.key).join(', '))})` : ''}</span>
+                <span id="me5-pulley-insp-badge" class="patrol-res-pill stopped" style="${badgeParts.length ? '' : 'display:none'}">${badgeParts.length ? `⚠ Temp. NG (${esc(badgeParts.join(' • '))})` : ''}</span>
               </div>
               <label style="display:inline-flex;align-items:center;gap:6px;font-size:.73rem;font-weight:700;color:#0f172a">
                 <span>Motor Temp. (°C):</span>
-                <input type="text" inputmode="decimal" maxlength="5" placeholder="00.0" data-me5-motor-temp="1" value="${esc(u.paramTemp || '')}" style="width:72px;min-height:28px;padding:3px 6px;text-align:center;font-weight:700;border:1px solid #7dd3fc;border-radius:6px;background:#ffffff" class="mono-font"/>
+                <input type="text" inputmode="decimal" maxlength="5" placeholder="00.0" data-me5-motor-temp="1" value="${esc(u.paramTemp || '')}" title="${esc(motorOver ? 'Motor Temp. ≥ 50°C → DRIVE UNIT INSPECTION: NG' : 'Motor Temp. (°C) — < 50°C OK • ≥ 50°C NG')}" style="width:72px;min-height:28px;padding:3px 6px;text-align:center;font-weight:700;border:1px solid #7dd3fc;border-radius:6px;background:#ffffff" class="mono-font me5-motor-inp ${motorOver ? 'temp-ng' : ''}"/>
               </label>
             </div>
             <div class="me5-pulley-grid">
@@ -6614,8 +6678,8 @@
                   return `<div class="me5-pulley-cell shaded" title="Pulley ${esc(pCol)} not applicable for No. ${esc(u.equipNo)}"><span>${esc(pCol)}</span><input type="text" disabled value="—"/></div>`;
                 }
                 const curPVal = pTemps[pCol] || '';
-                const over45 = isPulleyTempOverLimit(curPVal);
-                return `<div class="me5-pulley-cell ${over45 ? 'temp-ng' : ''}" data-me5-pcell="${esc(pCol)}" title="${esc(`Pulley ${pCol}${over45 ? ' (> 45°C → PULLEY / ROLLER INSPECTION: NG)' : ' (Max 45°C)'}`)}"><span>${esc(pCol)}</span><input type="text" inputmode="decimal" maxlength="5" placeholder="°C" data-me5-pulley="${esc(pCol)}" value="${esc(curPVal)}"/></div>`;
+                const over50 = isPulleyTempOverLimit(curPVal);
+                return `<div class="me5-pulley-cell ${over50 ? 'temp-ng' : ''}" data-me5-pcell="${esc(pCol)}" title="${esc(`Pulley ${pCol}${over50 ? ' (≥ 50°C → PULLEY / ROLLER INSPECTION: NG)' : ' (< 50°C OK)'}`)}"><span>${esc(pCol)}</span><input type="text" inputmode="decimal" maxlength="5" placeholder="°C" data-me5-pulley="${esc(pCol)}" value="${esc(curPVal)}"/></div>`;
               }).join('')}
             </div>
           </div>`;
@@ -6911,15 +6975,55 @@
       overlay.classList.add('active');
     };
 
-    // Simple "Condition"-style Pop-up Window for BHS-ME10 NNx Start No. & End No. Range
-    const openMe10NnRangePopup = (targetRec = r) => {
+    // Helper to create/position floating popover for Equipment No. List headers & rows (Condition, No. Range, etc.)
+    const getOrCreateUnitListPopover = () => {
+      let pop = document.getElementById('ppm-unit-row-popover');
+      if (!pop) {
+        pop = document.createElement('div');
+        pop.id = 'ppm-unit-row-popover';
+        pop.addEventListener('click', e => e.stopPropagation());
+      }
+      if (pop.parentNode !== ROOT) ROOT.appendChild(pop);
+      return pop;
+    };
+
+    const positionUnitListPopover = (pop, anchorEl) => {
+      pop.classList.add('open');
+      const rect = anchorEl.getBoundingClientRect();
+      const popW = pop.offsetWidth || 215;
+      const popH = pop.offsetHeight || 175;
+      let left = rect.left;
+      if (left + popW > window.innerWidth - 10) left = Math.max(8, window.innerWidth - popW - 10);
+      let top = rect.bottom + 4;
+      if (top + popH > window.innerHeight - 10 && rect.top > popH + 12) top = rect.top - popH - 4;
+      pop.style.left = `${Math.round(left)}px`;
+      pop.style.top = `${Math.round(top)}px`;
+    };
+
+    // Exact "Condition"-style Pop-up Window for BHS-ME10 NNx Start No. & End No. Range
+    const openMe10NnRangePopup = (targetRec = r, anchorOverride = null) => {
       const nnKey = normalizeMe10NnLineKey(targetRec && targetRec.lineEquipment);
       if (!nnKey) return;
-      closeUnitRowPopover();
-      try { if (document.activeElement && typeof document.activeElement.blur === 'function') document.activeElement.blur(); } catch (_) {}
-
       const allNos = getSortedEquipNosForLine(nnKey);
       if (!allNos.length) return;
+
+      const anchorEl = anchorOverride
+        || container.querySelector('[data-unit-hdr-nn-range]')
+        || container.querySelector('[data-field="lineEquipment"]');
+      if (!anchorEl) return;
+
+      const pop = getOrCreateUnitListPopover();
+      if (anchorOverride && pop.classList.contains('open') && pop.dataset.hdrMode === 'nn-range') {
+        closeUnitRowPopover();
+        return;
+      }
+
+      try { if (!anchorOverride && document.activeElement && typeof document.activeElement.blur === 'function') document.activeElement.blur(); } catch (_) {}
+      window._ppmSuppressDocClickUntil = Date.now() + 260;
+
+      pop.dataset.unitIdx = '';
+      pop.dataset.fieldKey = '';
+      pop.dataset.hdrMode = 'nn-range';
 
       const popNos = (targetRec.units || []).map(x => String((x && x.equipNo) || '').trim()).filter(Boolean);
       const curStart = allNos.includes(targetRec.nnRangeStart)
@@ -6929,47 +7033,38 @@
         ? targetRec.nnRangeEnd
         : (popNos.length && allNos.includes(popNos[popNos.length - 1]) ? popNos[popNos.length - 1] : '');
 
-      let overlay = document.getElementById('ppm-nn-range-overlay');
-      if (!overlay) {
-        overlay = document.createElement('div');
-        overlay.id = 'ppm-nn-range-overlay';
-        overlay.innerHTML = `<div id="ppm-nn-range-box"></div>`;
-        overlay.addEventListener('click', ev => {
-          if (ev.target === overlay) overlay.classList.remove('active');
-        });
-      }
-      if (overlay.parentNode !== ROOT) ROOT.appendChild(overlay);
-
-      const box = overlay.querySelector('#ppm-nn-range-box');
-      box.innerHTML = `
+      pop.innerHTML = `
         <div class="urp-head">
           <span>${esc(nnKey)} — No. Range</span>
-          <button type="button" class="urp-close" id="nn-pop-close" title="Close">✕</button>
+          <button type="button" class="urp-close" id="urp-close-btn">✕</button>
         </div>
         <div class="urp-sub" id="nn-pop-sub">Select Start No. and End No.:</div>
         <div class="urp-cond-row">
-          <label class="nn-pop-lbl">Start No.
-            <select class="nn-pop-sel" id="nn-pop-start">
-              <option value="">Select...</option>
+          <div class="nn-urp-col">
+            <span class="nn-urp-tag">Start No.</span>
+            <select class="urp-cond-sel" id="nn-pop-start">
+              <option value="">Start</option>
               ${allNos.map(no => `<option value="${esc(no)}" ${curStart === no ? 'selected' : ''}>${esc(no)}</option>`).join('')}
             </select>
-          </label>
-          <label class="nn-pop-lbl">End No.
-            <select class="nn-pop-sel" id="nn-pop-end">
-              <option value="">Select...</option>
+          </div>
+          <div class="nn-urp-col">
+            <span class="nn-urp-tag">End No.</span>
+            <select class="urp-cond-sel" id="nn-pop-end">
+              <option value="">End</option>
               ${allNos.map(no => `<option value="${esc(no)}" ${curEnd === no ? 'selected' : ''}>${esc(no)}</option>`).join('')}
             </select>
-          </label>
+          </div>
         </div>
         <div class="urp-bulk-actions">
           <button type="button" class="urp-mini-btn" id="nn-pop-cancel">Cancel</button>
           <button type="button" class="urp-mini-btn primary" id="nn-pop-apply">Apply</button>
         </div>`;
 
-      const startSel = box.querySelector('#nn-pop-start');
-      const endSel = box.querySelector('#nn-pop-end');
-      const subEl = box.querySelector('#nn-pop-sub');
-      const closePopup = () => overlay.classList.remove('active');
+      positionUnitListPopover(pop, anchorEl);
+
+      const startSel = pop.querySelector('#nn-pop-start');
+      const endSel = pop.querySelector('#nn-pop-end');
+      const subEl = pop.querySelector('#nn-pop-sub');
 
       const syncRangeControls = (changedSide = '') => {
         let sVal = String(startSel.value || '').trim();
@@ -7000,11 +7095,9 @@
 
         if (sIdx !== -1 && eIdx !== -1 && eIdx >= sIdx) {
           const cnt = (eIdx - sIdx) + 1;
-          subEl.textContent = `Selected: ${sVal} → ${eVal} (${cnt} Unit${cnt === 1 ? '' : 's'})`;
-          subEl.style.color = '#059669';
+          subEl.textContent = `Selected: ${sVal} → ${eVal} (${cnt} No.)`;
         } else {
-          subEl.textContent = `Select Start No. and End No. (${allNos.length} No.):`;
-          subEl.style.color = '';
+          subEl.textContent = `Select Start No. and End No.:`;
         }
       };
 
@@ -7012,9 +7105,9 @@
       startSel.addEventListener('change', () => syncRangeControls('start'));
       endSel.addEventListener('change', () => syncRangeControls('end'));
 
-      box.querySelector('#nn-pop-close').addEventListener('click', closePopup);
-      box.querySelector('#nn-pop-cancel').addEventListener('click', closePopup);
-      box.querySelector('#nn-pop-apply').addEventListener('click', () => {
+      pop.querySelector('#urp-close-btn')?.addEventListener('click', closeUnitRowPopover);
+      pop.querySelector('#nn-pop-cancel')?.addEventListener('click', closeUnitRowPopover);
+      pop.querySelector('#nn-pop-apply')?.addEventListener('click', () => {
         const sVal = String(startSel.value || '').trim();
         const eVal = String(endSel.value || '').trim();
         if (!sVal || !eVal) {
@@ -7023,7 +7116,7 @@
           (!sVal ? startSel : endSel).focus();
           return;
         }
-        closePopup();
+        closeUnitRowPopover();
         state.isDirty = true;
         targetRec.lineEquipment = nnKey;
         targetRec.nnRangeStart = sVal;
@@ -7049,9 +7142,6 @@
         saveRecords();
         renderInput(container);
       });
-
-      void overlay.offsetWidth;
-      overlay.classList.add('active');
     };
 
     // Parent Field Listeners (including SOP No., Interval, and Confirmed By 6-digit PIN)
@@ -7415,31 +7505,6 @@
       }
     });
 
-    // Helper to position floating popover for Equipment No. List headers & rows
-    const getOrCreateUnitListPopover = () => {
-      let pop = document.getElementById('ppm-unit-row-popover');
-      if (!pop) {
-        pop = document.createElement('div');
-        pop.id = 'ppm-unit-row-popover';
-        pop.addEventListener('click', e => e.stopPropagation());
-      }
-      if (pop.parentNode !== ROOT) ROOT.appendChild(pop);
-      return pop;
-    };
-
-    const positionUnitListPopover = (pop, anchorEl) => {
-      pop.classList.add('open');
-      const rect = anchorEl.getBoundingClientRect();
-      const popW = pop.offsetWidth || 215;
-      const popH = pop.offsetHeight || 175;
-      let left = rect.left;
-      if (left + popW > window.innerWidth - 10) left = Math.max(8, window.innerWidth - popW - 10);
-      let top = rect.bottom + 4;
-      if (top + popH > window.innerHeight - 10 && rect.top > popH + 12) top = rect.top - popH - 4;
-      pop.style.left = `${Math.round(left)}px`;
-      pop.style.top = `${Math.round(top)}px`;
-    };
-
     const refreshRowIcon = (unitItem, idx) => {
       const pillNo = container.querySelector(`[data-unit-tab="${idx}"] .unit-pill-no`);
       if (pillNo && checkReq(unitItem.equipNo)) {
@@ -7454,21 +7519,24 @@
       if (!cell) return;
       const unitObj = r.units[idx];
       const overList = (colMeta.key === 'pulleyRollerMethod' && val === 'NG' && unitObj) ? getOverheatPulleyEntries(unitObj) : [];
-      const suffix = overList.length ? ` (${overList.map(e => `${e.key}:${e.val}°C`).join(', ')})` : '';
+      const motorOver = Boolean(colMeta.key === 'inspectionMethod' && val === 'NG' && unitObj && isMotorTempOverLimit(unitObj.paramTemp));
+      const suffix = overList.length
+        ? ` (${overList.map(e => `${e.key}:${e.val}°C`).join(', ')})`
+        : (motorOver ? ` (Motor:${String(unitObj.paramTemp).trim()}°C)` : '');
       const txt = val ? (val + suffix) : '—';
       cell.textContent = txt;
       cell.classList.toggle('empty', !val);
       cell.classList.toggle('val-ok', val === colMeta.okVal);
       cell.classList.toggle('val-ng', val === colMeta.ngVal);
       cell.title = (colMeta.key === 'pulleyRollerMethod' && isChecksheetSop(r))
-        ? `${colMeta.label}: ${txt} — Click to select Pulley letter(s) & enter NG temperature (> 45°C)`
+        ? `${colMeta.label}: ${txt} — Click to select Pulley letter(s) & enter NG temperature (≥ 50°C)`
         : `${colMeta.label}: ${txt}`;
     };
 
     // Header "No. ▾" Popup for BHS-ME10 NNx Conveyor No. Range
     container.querySelector('[data-unit-hdr-nn-range]')?.addEventListener('click', e => {
       e.stopPropagation();
-      openMe10NnRangePopup(r);
+      openMe10NnRangePopup(r, e.currentTarget);
     });
 
     // "Optimum Values" Button: Auto-fill Measured Value (A) & Measured Value (m/min) within optimum OK range and auto-set Condition columns to OK
@@ -7956,7 +8024,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
       return { dataUrl, date: formattedDate, time: watermarkTime };
     };
 
-    // Dedicated Pop-up Modal to select Pulley letter(s) (based on Checksheet) & enter NG temperature (> 45°C)
+    // Dedicated Pop-up Modal to select Pulley letter(s) (based on Checksheet) & enter NG temperature (≥ 50°C)
     const openPulleyNgTempModal = (targetUnit, unitLabel, seedPulleyMap = null) => {
       return new Promise(resolve => {
         let pOverlay = document.getElementById('ppm-pulley-temp-overlay');
@@ -7997,7 +8065,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
           const selLetters = allowedLetters.filter(l => Object.prototype.hasOwnProperty.call(selectedMap, l));
           boxEl.innerHTML = `
             <div class="ptm-title">
-              <span>🌡 Pulley / Roller Inspection — NG (&gt; 45°C)</span>
+              <span>🌡 Pulley / Roller Inspection — NG (&ge; 50°C)</span>
               <button type="button" class="urp-close" id="ptm-x-btn" title="Cancel">✕</button>
             </div>
             <div class="ng-modal-unit-tag" style="margin-bottom:8px">⚠ ${esc(unitLabel)}</div>
@@ -8012,27 +8080,27 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
                 </button>`;
               }).join('')}
             </div>
-            <div class="ptm-sub" style="margin-bottom:6px">2. Enter temperature reading <b>(&gt; 45.0°C)</b> for each selected NG pulley:</div>
+            <div class="ptm-sub" style="margin-bottom:6px">2. Enter temperature reading <b>(50.0°C and above)</b> for each selected NG pulley:</div>
             <div class="ptm-inputs-list" id="ptm-inputs-list">
               ${selLetters.length === 0
-                ? `<div style="padding:12px;border-radius:8px;border:1px dashed #cbd5e1;background:#f8fafc;text-align:center;font-size:.76rem;color:#64748b;font-weight:600">Tap one or more Pulley letters above to enter NG temperature (&gt; 45°C).</div>`
+                ? `<div style="padding:12px;border-radius:8px;border:1px dashed #cbd5e1;background:#f8fafc;text-align:center;font-size:.76rem;color:#64748b;font-weight:600">Tap one or more Pulley letters above to enter NG temperature (&ge; 50°C).</div>`
                 : selLetters.map(l => {
                     const curV = selectedMap[l] || '';
                     const isOkNg = isPulleyTempOverLimit(curV);
                     return `<div class="ptm-inp-row ${isOkNg ? 'valid-ng' : ''}" data-ptm-row="${esc(l)}">
                       <div class="ptm-inp-lbl"><span class="ptm-inp-badge">${esc(l)}</span><span>Pulley ${esc(l)} Temp.</span></div>
                       <div class="ptm-temp-field">
-                        <input type="text" class="ptm-temp-inp" inputmode="decimal" maxlength="5" placeholder="e.g. 48.5" data-ptm-inp="${esc(l)}" value="${esc(curV)}"/>
+                        <input type="text" class="ptm-temp-inp" inputmode="decimal" maxlength="5" placeholder="e.g. 52.0" data-ptm-inp="${esc(l)}" value="${esc(curV)}"/>
                         <span style="font-size:.78rem;font-weight:800;color:#991b1b">°C</span>
                         <button type="button" class="urp-close" data-ptm-rm="${esc(l)}" title="Remove Pulley ${esc(l)}" style="margin-left:4px;color:#b91c1c">✕</button>
                       </div>
                     </div>`;
                   }).join('')}
             </div>
-            <div id="ptm-err-msg" class="ng-modal-err" style="margin-bottom:10px">Please select at least one Pulley letter and enter a temperature greater than 45°C (e.g. 46.0).</div>
+            <div id="ptm-err-msg" class="ng-modal-err" style="margin-bottom:10px">Please select at least one Pulley letter and enter a temperature of 50°C or above (e.g. 50.0).</div>
             <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px">
               <button type="button" class="btn btn-ghost" id="ptm-cancel-btn">Cancel</button>
-              <button type="button" class="btn btn-solid-danger" id="ptm-apply-btn">Apply Pulley NG (&gt; 45°C) ✔</button>
+              <button type="button" class="btn btn-solid-danger" id="ptm-apply-btn">Apply Pulley NG (&ge; 50°C) ✔</button>
             </div>`;
 
           boxEl.querySelector('#ptm-x-btn')?.addEventListener('click', () => closePulleyModal(null));
@@ -8087,7 +8155,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
             const invalidKey = keys.find(l => !isPulleyTempOverLimit(selectedMap[l]));
             if (invalidKey) {
               if (errEl) {
-                errEl.textContent = `Pulley ${invalidKey}: Please enter a temperature reading greater than 45°C (e.g. 46.5).`;
+                errEl.textContent = `Pulley ${invalidKey}: Please enter a temperature reading of 50°C or above (e.g. 50.0 or 52.5).`;
                 errEl.classList.add('visible');
               }
               const badInp = boxEl.querySelector(`[data-ptm-inp="${invalidKey}"]`);
@@ -8160,7 +8228,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
         const beforeLocked = Boolean(!r.isDraft && capturedBefore.dataUrl);
         const enablePulleyPopup = Boolean(!isMe3Table && !isBulkMode && isChecksheetSop(r) && targetUnit && checkReq(targetUnit.equipNo));
 
-        // Seed any existing > 45°C pulley readings for this unit
+        // Seed any existing ≥ 50°C pulley readings for this unit
         let pendingPulleyNgMap = null;
         if (enablePulleyPopup) {
           const initOver = getOverheatPulleyEntries(targetUnit);
@@ -8184,14 +8252,14 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
               return `<label class="ng-item-chk-lbl ${isNg ? 'checked' : ''}" data-ng-col-lbl="${col.key}">
                 <span class="ng-item-chk-left">
                   <input type="checkbox" data-ng-col-chk="${col.key}" data-ok-lbl="${esc(col.okVal)}" data-ng-lbl="${esc(col.ngVal)}" ${isNg ? 'checked' : ''}/>
-                  <span class="ng-item-chk-name">${esc(col.label)}${(enablePulleyPopup && col.key === 'pulleyRollerMethod') ? ' <span style="font-size:.66rem;color:#b91c1c;font-weight:800">(Select Pulley &gt; 45°C)</span>' : ''}</span>
+                  <span class="ng-item-chk-name">${esc(col.label)}${(enablePulleyPopup && col.key === 'pulleyRollerMethod') ? ' <span style="font-size:.66rem;color:#b91c1c;font-weight:800">(Select Pulley &ge; 50°C)</span>' : ''}${(enablePulleyPopup && col.key === 'inspectionMethod' && isMotorTempOverLimit(targetUnit?.paramTemp)) ? ` <span style="font-size:.66rem;color:#b91c1c;font-weight:800">(Motor Temp: ${esc(String(targetUnit.paramTemp).trim())}°C &ge; 50°C)</span>` : ''}</span>
                 </span>
                 <span class="ng-item-chk-state">${esc(stateTxt)}</span>
               </label>`;
             }).join('')}
           </div>
           ${enablePulleyPopup ? `<div id="ng-pulley-summary-wrap" class="ptm-summary-strip" style="${(ngSet.has('pulleyRollerMethod') && pendingPulleyNgMap) ? '' : 'display:none'}">
-            <span id="ng-pulley-summary-txt">${pendingPulleyNgMap ? `🌡 Pulley NG (&gt; 45°C): ${esc(formatPulleyMapSummary(pendingPulleyNgMap))}` : ''}</span>
+            <span id="ng-pulley-summary-txt">${pendingPulleyNgMap ? `🌡 Pulley NG (&ge; 50°C): ${esc(formatPulleyMapSummary(pendingPulleyNgMap))}` : ''}</span>
             <button type="button" class="btn btn-ghost btn-sm" id="ng-edit-pulley-btn" style="padding:2px 8px;font-size:.68rem;border:1px solid #fca5a5;background:#ffffff;color:#991b1b">✎ Edit Pulley °C</button>
           </div>` : ''}
           <div id="ng-items-err" class="ng-modal-err" style="margin-top:-6px;margin-bottom:8px">Please select at least one item that is NG / Not Done.</div>`;
@@ -8267,19 +8335,19 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
           if (pulleySummaryWrapEl && pulleySummaryTxtEl) {
             if (sumStr) {
               pulleySummaryWrapEl.style.display = '';
-              pulleySummaryTxtEl.textContent = `🌡 Pulley NG (> 45°C): ${sumStr}`;
+              pulleySummaryTxtEl.textContent = `🌡 Pulley NG (≥ 50°C): ${sumStr}`;
             } else {
               pulleySummaryWrapEl.style.display = 'none';
               pulleySummaryTxtEl.textContent = '';
             }
           }
           if (sumStr) {
-            const autoSentence = `Pulley Temp > 45°C (${sumStr})`;
+            const autoSentence = `Pulley Temp ≥ 50°C (${sumStr})`;
             const curRem = taEl.value.trim();
             if (!curRem) {
               taEl.value = autoSentence;
-            } else if (/Pulley Temp > 45°C \([^)]*\)/.test(curRem)) {
-              taEl.value = curRem.replace(/Pulley Temp > 45°C \([^)]*\)/, autoSentence);
+            } else if (/Pulley Temp (?:≥|>=|>) (?:50|45)°C \([^)]*\)/.test(curRem)) {
+              taEl.value = curRem.replace(/Pulley Temp (?:≥|>=|>) (?:50|45)°C \([^)]*\)/, autoSentence);
             } else {
               taEl.value = `${autoSentence} — ${curRem}`;
             }
@@ -8897,6 +8965,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
         liveUnit.afterImageTime = btnRes.afterPhoto.time;
       }
       liveUnit._pulleyTempAutoNg = false;
+      liveUnit._motorTempAutoNg = false;
       UNIT_LIST_COLUMNS.forEach(col => {
         liveUnit[col.key] = col.okVal;
         liveUnit[col.chkKey] = col.okVal;
@@ -8989,7 +9058,7 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
             if (isChecksheetSop(liveRec)) {
               if (!liveUnit.pulleyTemps || typeof liveUnit.pulleyTemps !== 'object') liveUnit.pulleyTemps = {};
               if (ngSet.has('pulleyRollerMethod') && ngRes.pulleyNgTemps && typeof ngRes.pulleyNgTemps === 'object') {
-                // Reset any previously > 45°C pulley that was deselected back to normal simulated range
+                // Reset any previously ≥ 50°C pulley that was deselected back to normal simulated range
                 Object.keys(liveUnit.pulleyTemps).forEach(k => {
                   if (isPulleyTempOverLimit(liveUnit.pulleyTemps[k]) && !Object.prototype.hasOwnProperty.call(ngRes.pulleyNgTemps, k)) {
                     liveUnit.pulleyTemps[k] = '38.5';
@@ -9007,6 +9076,10 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
                   }
                 });
                 liveUnit._pulleyTempAutoNg = false;
+              }
+              if (!ngSet.has('inspectionMethod') && isMotorTempOverLimit(liveUnit.paramTemp)) {
+                liveUnit.paramTemp = '42.0';
+                liveUnit._motorTempAutoNg = false;
               }
             }
           }
@@ -9029,10 +9102,14 @@ ${skippedNgCount} NG No. remained as NG — click "OK" on each specific NG row t
         targetU.condition = condVal;
         if (condVal === 'OK') {
           const activeOverheat = getOverheatPulleyEntries(targetU);
-          if (activeOverheat.length > 0) {
-            await showModal("Pulley Temperature > 45°C (NG)", `Conveyor No. ${targetU.equipNo} has Pulley Temperature reading(s) above 45°C (${activeOverheat.map(e => `${e.key}: ${e.val}°C`).join(', ')}).
+          const motorOverheat = isMotorTempOverLimit(targetU.paramTemp);
+          if (activeOverheat.length > 0 || motorOverheat) {
+            const overDetails = [];
+            if (motorOverheat) overDetails.push(`Motor Temp: ${String(targetU.paramTemp).trim()}°C`);
+            if (activeOverheat.length > 0) overDetails.push(`Pulley: ${activeOverheat.map(e => `${e.key}: ${e.val}°C`).join(', ')}`);
+            await showModal("Temperature ≥ 50°C (NG)", `Conveyor No. ${targetU.equipNo} has temperature reading(s) of 50°C or above (${overDetails.join(' • ')}).
 
-PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved via BTN Condition.`, { errorMode: true });
+Inspection remains NG until temperature is < 50°C or resolved via BTN Condition.`, { errorMode: true });
             return;
           }
           targetU.btnResolved = false;
@@ -9068,7 +9145,7 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
       });
     });
 
-    // Direct click on "Pulley / Roller Inspection" cell in Equipment No. List (opens Pulley letter & > 45°C temperature popup)
+    // Direct click on "Pulley / Roller Inspection" cell in Equipment No. List (opens Pulley letter & ≥ 50°C temperature popup)
     container.querySelectorAll('[data-unit-status="pulleyRollerMethod"].cks-pulley-trigger').forEach(pCell => {
       pCell.addEventListener('click', async (e) => {
         e.stopPropagation();
@@ -9223,14 +9300,61 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
       });
     });
 
-    // BHS-ME5 Checksheet Motor Temp. & Pulley Temperature Reading (°C) inputs
+    // BHS-ME5 Checksheet Motor Temp. & Pulley Temperature Reading (°C) inputs (≥ 50°C → NG)
+    const refreshMe5TempBadgeAndRow = () => {
+      const pulleyColMeta = UNIT_COL_META.pulleyRollerMethod;
+      const driveColMeta = UNIT_COL_META.inspectionMethod;
+      if (pulleyColMeta) updateRowStatusDisplay(state.activeUnitIdx, pulleyColMeta, u.pulleyRollerMethod);
+      if (driveColMeta) updateRowStatusDisplay(state.activeUnitIdx, driveColMeta, u.inspectionMethod);
+      const badgeEl = container.querySelector('#me5-pulley-insp-badge');
+      const overNow = getOverheatPulleyEntries(u);
+      const mOverNow = isMotorTempOverLimit(u.paramTemp);
+      const bParts = [];
+      if (mOverNow) bParts.push(`Motor ≥ 50°C: ${String(u.paramTemp).trim()}°C`);
+      if (overNow.length) bParts.push(`Pulley ≥ 50°C: ${overNow.map(e => e.key).join(', ')}`);
+      if (badgeEl) {
+        badgeEl.style.display = bParts.length ? '' : 'none';
+        badgeEl.textContent = bParts.length ? `⚠ Temp. NG (${bParts.join(' • ')})` : '';
+      }
+      const actRowEl = container.querySelector(`[data-unit-tab="${state.activeUnitIdx}"]`);
+      if (actRowEl) {
+        actRowEl.classList.toggle('cond-ng', u.condition === 'NG');
+        actRowEl.querySelector('.unit-cond-btn.ok')?.classList.toggle('active', u.condition === 'OK');
+        actRowEl.querySelector('.unit-cond-btn.ng')?.classList.toggle('active', u.condition === 'NG');
+      }
+      refreshRowIcon(u, state.activeUnitIdx);
+      refreshToolbarStatus(container, r);
+      const resSec = container.querySelector('#sec-result');
+      if (resSec) resSec.innerHTML = buildPatrolResultSummaryHtml(r);
+    };
+
     container.querySelector('[data-me5-motor-temp]')?.addEventListener('input', e => {
-      const cleaned = sanitizeMeasuredDecimal(e.target.value, 3, 1);
-      if (e.target.value !== cleaned) e.target.value = cleaned;
+      const mInp = e.target;
+      const cleaned = sanitizeMeasuredDecimal(mInp.value, 3, 1);
+      if (mInp.value !== cleaned) mInp.value = cleaned;
       state.isDirty = true;
       u.paramTemp = cleaned;
+
+      const over50 = isMotorTempOverLimit(cleaned);
+      mInp.classList.toggle('temp-ng', over50);
+      mInp.title = over50 ? 'Motor Temp. ≥ 50°C → DRIVE UNIT INSPECTION: NG' : 'Motor Temp. (°C) — < 50°C OK • ≥ 50°C NG';
+
+      const prevCond = u.condition;
+      syncUnitPulleyTempStatus(u);
+      propagateMeasuredAndPulleyToPeers(r);
       syncParentSummary(r);
       saveRecords();
+      refreshMe5TempBadgeAndRow();
+
+      if (prevCond !== u.condition) {
+        const pos = typeof mInp.selectionStart === 'number' ? mInp.selectionStart : cleaned.length;
+        renderInput(container);
+        const refocused = container.querySelector('[data-me5-motor-temp]');
+        if (refocused) {
+          refocused.focus({ preventScroll: true });
+          try { refocused.setSelectionRange(pos, pos); } catch (_) {}
+        }
+      }
     });
     container.querySelectorAll('[data-me5-pulley]').forEach(pInp => {
       pInp.addEventListener('input', () => {
@@ -9242,11 +9366,11 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
         if (cleaned) u.pulleyTemps[pCol] = cleaned;
         else delete u.pulleyTemps[pCol];
 
-        const over45 = isPulleyTempOverLimit(cleaned);
+        const over50 = isPulleyTempOverLimit(cleaned);
         const cellWrap = pInp.closest('.me5-pulley-cell');
         if (cellWrap) {
-          cellWrap.classList.toggle('temp-ng', over45);
-          cellWrap.title = `Pulley ${pCol}${over45 ? ' (> 45°C → PULLEY / ROLLER INSPECTION: NG)' : ' (Max 45°C)'}`;
+          cellWrap.classList.toggle('temp-ng', over50);
+          cellWrap.title = `Pulley ${pCol}${over50 ? ' (≥ 50°C → PULLEY / ROLLER INSPECTION: NG)' : ' (< 50°C OK)'}`;
         }
 
         const prevCond = u.condition;
@@ -9254,25 +9378,8 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
         propagateMeasuredAndPulleyToPeers(r);
         syncParentSummary(r);
         saveRecords();
+        refreshMe5TempBadgeAndRow();
 
-        const pulleyColMeta = UNIT_COL_META.pulleyRollerMethod;
-        if (pulleyColMeta) updateRowStatusDisplay(state.activeUnitIdx, pulleyColMeta, u.pulleyRollerMethod);
-        const badgeEl = container.querySelector('#me5-pulley-insp-badge');
-        const overNow = getOverheatPulleyEntries(u);
-        if (badgeEl) {
-          badgeEl.style.display = overNow.length ? '' : 'none';
-          badgeEl.textContent = overNow.length ? `⚠ Pulley / Roller Inspection: NG (> 45°C: ${overNow.map(e => e.key).join(', ')})` : '';
-        }
-        const actRowEl = container.querySelector(`[data-unit-tab="${state.activeUnitIdx}"]`);
-        if (actRowEl) {
-          actRowEl.classList.toggle('cond-ng', u.condition === 'NG');
-          actRowEl.querySelector('.unit-cond-btn.ok')?.classList.toggle('active', u.condition === 'OK');
-          actRowEl.querySelector('.unit-cond-btn.ng')?.classList.toggle('active', u.condition === 'NG');
-        }
-        refreshRowIcon(u, state.activeUnitIdx);
-        refreshToolbarStatus(container, r);
-        const resSec = container.querySelector('#sec-result');
-        if (resSec) resSec.innerHTML = buildPatrolResultSummaryHtml(r);
         if (prevCond !== u.condition) {
           const pos = typeof pInp.selectionStart === 'number' ? pInp.selectionStart : cleaned.length;
           renderInput(container);
@@ -9360,6 +9467,9 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
                 if (isPulleyTempOverLimit(targetNgU.pulleyTemps[k])) targetNgU.pulleyTemps[k] = '38.5';
               });
               targetNgU._pulleyTempAutoNg = false;
+            } else if (isChecksheetSop(r) && fieldKey === 'inspectionMethod' && chosenVal !== 'NG' && isMotorTempOverLimit(targetNgU.paramTemp)) {
+              targetNgU.paramTemp = '42.0';
+              targetNgU._motorTempAutoNg = false;
             }
             targetNgU[fieldKey] = chosenVal;
             targetNgU[colMeta.chkKey] = chosenVal;
@@ -12624,10 +12734,18 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
             remParts.push(`BTN (${uItem.btnTasks})`);
           }
           const overPulleys = getOverheatPulleyEntries(uItem);
-          if (overPulleys.length > 0 && !remParts.some(p => p.includes('Pulley Temp > 45°C'))) {
-            remParts.push(`Pulley Temp > 45°C (${overPulleys.map(e => `${e.key}: ${e.val}°C`).join(', ')})`);
+          if (overPulleys.length > 0 && !remParts.some(p => /Pulley Temp\s*(?:≥|>=|>)\s*(?:50|45)°C/.test(p))) {
+            remParts.push(`Pulley Temp ≥ 50°C (${overPulleys.map(e => `${e.key}: ${e.val}°C`).join(', ')})`);
           }
-          if (uItem.paramTemp) remParts.push(`Motor Temp: ${uItem.paramTemp}°C`);
+          if (uItem.paramTemp) {
+            if (isMotorTempOverLimit(uItem.paramTemp)) {
+              if (!remParts.some(p => /Motor Temp\s*(?:≥|>=|>)\s*50°C/.test(p))) {
+                remParts.push(`Motor Temp ≥ 50°C (${uItem.paramTemp}°C)`);
+              }
+            } else {
+              remParts.push(`Motor Temp: ${uItem.paramTemp}°C`);
+            }
+          }
           if (uItem.resultDetail) remParts.push(uItem.resultDetail);
 
           return `<tr class="${isNgRow ? 'chk-row-ng' : ''}">
@@ -13088,7 +13206,7 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
       return nu;
     };
 
-    const countPulleyNgUnits = () => (rec.units || []).filter(u => getOverheatPulleyEntries(u, rec).length > 0).length;
+    const countPulleyNgUnits = () => (rec.units || []).filter(u => getOverheatPulleyEntries(u, rec).length > 0 || isMotorTempOverLimit(u && u.paramTemp)).length;
 
     const computeHighlightedMatrixState = () => {
       const rowToLetters = new Map();
@@ -13125,18 +13243,20 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
         : ((chainVal === 'Not Done' || chainVal === 'NG') ? `<span class="chk-mark-ng">X</span>` : '');
 
       const motorTempTxt = uItem && checkReq(uItem.paramTemp) ? uItem.paramTemp : '';
+      const motorOver50 = isMotorTempOverLimit(motorTempTxt);
       const pTemps = (uItem && uItem.pulleyTemps && typeof uItem.pulleyTemps === 'object') ? uItem.pulleyTemps : {};
       const overPulleys = uItem ? getOverheatPulleyEntries(uItem, rec) : [];
 
       const pulleyCellsHtml = lineCfg.pulleyCols.map(pCol => {
         if (!activePulleySet.has(pCol)) return `<td class="cks-shaded"></td>`;
         const val = pTemps[pCol] !== undefined ? String(pTemps[pCol]) : '';
-        const over45 = isPulleyTempOverLimit(val);
-        return `<td class="mono-font cks-inp-td ${over45 ? 'cks-temp-ng' : ''}" title="${esc(`${rawLine} No. ${no} • Pulley ${pCol}${over45 ? ' (> 45°C → PULLEY / ROLLER INSPECTION: NG)' : ' (Max 45°C)'}`)}"><input type="text" class="cks-cell-inp mono-font" inputmode="decimal" maxlength="5" data-cks-pulley="${esc(pCol)}" data-cks-no="${esc(no)}" value="${esc(val)}"/></td>`;
+        const over50 = isPulleyTempOverLimit(val);
+        return `<td class="mono-font cks-inp-td ${over50 ? 'cks-temp-ng' : ''}" title="${esc(`${rawLine} No. ${no} • Pulley ${pCol}${over50 ? ' (≥ 50°C → PULLEY / ROLLER INSPECTION: NG)' : ' (< 50°C OK)'}`)}"><input type="text" class="cks-cell-inp mono-font" inputmode="decimal" maxlength="5" data-cks-pulley="${esc(pCol)}" data-cks-no="${esc(no)}" value="${esc(val)}"/></td>`;
       }).join('');
 
       const isNgRow = Boolean(uItem && (
         overPulleys.length > 0 ||
+        motorOver50 ||
         uItem.condition === 'NG' ||
         curEval.status === 'NG' ||
         spdEval.status === 'NG' ||
@@ -13153,7 +13273,7 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
           ? `<td class="cks-shaded"></td>`
           : `<td class="mono-font b cks-inp-td ${curEval.status === 'NG' ? 'chk-spd-warn' : ''}" data-cks-cur-td="${esc(noUp)}" title="${esc(curEval.rangeTxt || 'Current Amp.')}"><input type="text" class="cks-cell-inp mono-font b" inputmode="decimal" maxlength="4" data-cks-meas="paramCurrent" data-cks-no="${esc(no)}" value="${esc(uItem ? (uItem.paramCurrent || '') : '')}"/></td>`}
         <td class="mono-font b cks-inp-td ${spdEval.status === 'NG' ? 'chk-spd-warn' : ''}" data-cks-spd-td="${esc(noUp)}" title="${esc(spdEval.rangeTxt || 'Speed m/min')}"><input type="text" class="cks-cell-inp mono-font b" inputmode="decimal" maxlength="5" data-cks-meas="paramSpeed" data-cks-no="${esc(no)}" value="${esc(uItem ? (uItem.paramSpeed || '') : '')}"/></td>
-        <td class="mono-font cks-inp-td" title="Motor Temp. (°C)"><input type="text" class="cks-cell-inp mono-font" inputmode="decimal" maxlength="5" data-cks-mtemp="1" data-cks-no="${esc(no)}" value="${esc(motorTempTxt)}"/></td>
+        <td class="mono-font cks-inp-td ${motorOver50 ? 'cks-temp-ng' : ''}" data-cks-mtemp-td="${esc(noUp)}" title="${esc(`${rawLine} No. ${no} • Motor Temp.${motorOver50 ? ' (≥ 50°C → DRIVE UNIT INSPECTION: NG)' : ' (< 50°C OK)'}`)}"><input type="text" class="cks-cell-inp mono-font" inputmode="decimal" maxlength="5" data-cks-mtemp="1" data-cks-no="${esc(no)}" value="${esc(motorTempTxt)}"/></td>
         <td>${chainHtml}</td>
         ${pulleyCellsHtml}
       </tr>`;
@@ -13193,11 +13313,11 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
             <span id="cks-status-chip-slot">${renderStatusChipHtml(rec, true)}</span>
             ${rec.isDraft ? `<span class="status-chip chip-open" style="border:1px dashed #94a3b8">Draft</span>` : ''}
             ${!rec.isDraft && rec.syncPending ? `<span class="chip-sync">Pending Cloud Sync</span>` : ''}
-            <span id="cks-pulley-ng-pill" class="patrol-res-pill stopped" style="${initPulleyNgCnt > 0 ? '' : 'display:none'}">${initPulleyNgCnt > 0 ? `⚠ PULLEY / ROLLER INSPECTION: NG (${initPulleyNgCnt} No. > 45°C)` : ''}</span>
+            <span id="cks-pulley-ng-pill" class="patrol-res-pill stopped" style="${initPulleyNgCnt > 0 ? '' : 'display:none'}">${initPulleyNgCnt > 0 ? `⚠ TEMP. NG (${initPulleyNgCnt} No. ≥ 50°C)` : ''}</span>
           </div>
         </div>
         <div class="btn-row">
-          <button type="button" class="unit-sim-btn" id="cks-sim-values-btn" title="Auto-fill Current & Speed (exact match with Checklist Measured Value range), Motor Temp. & Pulley Temp. (≤ 45°C)">⚡ Simulation Values</button>
+          <button type="button" class="unit-sim-btn" id="cks-sim-values-btn" title="Auto-fill Current & Speed (exact match with Checklist Measured Value range), Motor Temp. & Pulley Temp. (< 50°C)">⚡ Simulation Values</button>
           <button type="button" class="btn btn-ghost" id="cks-edit-btn">← Edit this record</button>
           <button type="button" class="btn btn-ghost" id="cks-jpeg-btn">Save as JPEG</button>
           <button type="button" class="btn btn-primary" id="cks-print-btn">Print / Save as PDF</button>
@@ -13341,7 +13461,7 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
       }
 
       if (rowEl && uItem) {
-        const hasOver = getOverheatPulleyEntries(uItem, rec).length > 0;
+        const hasOver = getOverheatPulleyEntries(uItem, rec).length > 0 || isMotorTempOverLimit(uItem.paramTemp);
         const isNg = Boolean(
           hasOver ||
           uItem.condition === 'NG' ||
@@ -13362,7 +13482,7 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
       const ngCnt = countPulleyNgUnits();
       if (pNgPill) {
         pNgPill.style.display = ngCnt > 0 ? '' : 'none';
-        pNgPill.textContent = ngCnt > 0 ? `⚠ PULLEY / ROLLER INSPECTION: NG (${ngCnt} No. > 45°C)` : '';
+        pNgPill.textContent = ngCnt > 0 ? `⚠ TEMP. NG (${ngCnt} No. ≥ 50°C)` : '';
       }
 
       const liveMatrixMap = computeHighlightedMatrixState();
@@ -13410,7 +13530,7 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
       });
     });
 
-    // Direct manual edits for Motor Temp. (°C)
+    // Direct manual edits for Motor Temp. (°C) — ≥ 50°C turns red & sets DRIVE UNIT INSPECTION = NG
     container.querySelectorAll('[data-cks-mtemp]').forEach(inp => {
       inp.addEventListener('input', () => {
         const no = inp.getAttribute('data-cks-no');
@@ -13418,13 +13538,24 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
         if (inp.value !== cleaned) inp.value = cleaned;
         const uItem = ensureCksUnit(no);
         uItem.paramTemp = cleaned;
+
+        const over50 = isMotorTempOverLimit(cleaned);
+        const tdEl = inp.closest('td');
+        if (tdEl) {
+          tdEl.classList.toggle('cks-temp-ng', over50);
+          tdEl.title = `${rawLine} No. ${no} • Motor Temp.${over50 ? ' (≥ 50°C → DRIVE UNIT INSPECTION: NG)' : ' (< 50°C OK)'}`;
+        }
+
+        syncUnitPulleyTempStatus(uItem);
+        propagateMeasuredAndPulleyToPeers(rec);
         syncParentSummary(rec);
         if (String(state.activeId) === String(rec.createdAt)) state.isDirty = true;
         saveRecords();
+        refreshCksRowAndToolbar(no);
       });
     });
 
-    // Direct manual edits for PULLEY TEMPERATURE READING (°C) — > 45°C turns red & sets PULLEY / ROLLER INSPECTION = NG
+    // Direct manual edits for PULLEY TEMPERATURE READING (°C) — ≥ 50°C turns red & sets PULLEY / ROLLER INSPECTION = NG
     container.querySelectorAll('[data-cks-pulley]').forEach(inp => {
       inp.addEventListener('input', () => {
         const no = inp.getAttribute('data-cks-no');
@@ -13436,11 +13567,11 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
         if (cleaned) uItem.pulleyTemps[pCol] = cleaned;
         else delete uItem.pulleyTemps[pCol];
 
-        const over45 = isPulleyTempOverLimit(cleaned);
+        const over50 = isPulleyTempOverLimit(cleaned);
         const tdEl = inp.closest('td');
         if (tdEl) {
-          tdEl.classList.toggle('cks-temp-ng', over45);
-          tdEl.title = `No. ${no} • Pulley ${pCol}${over45 ? ' (> 45°C → PULLEY / ROLLER INSPECTION: NG)' : ' (Max 45°C)'}`;
+          tdEl.classList.toggle('cks-temp-ng', over50);
+          tdEl.title = `${rawLine} No. ${no} • Pulley ${pCol}${over50 ? ' (≥ 50°C → PULLEY / ROLLER INSPECTION: NG)' : ' (< 50°C OK)'}`;
         }
 
         syncUnitPulleyTempStatus(uItem);
@@ -13856,7 +13987,6 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
     if (e.key === 'Escape') {
       closeUnitRowPopover();
       closePlanPopover();
-      document.getElementById('ppm-nn-range-overlay')?.classList.remove('active');
     }
   });
 
@@ -14161,9 +14291,9 @@ PULLEY / ROLLER INSPECTION remains NG until temperature is ≤ 45°C or resolved
       return;
     }
 
-    const nnRangeModal = document.getElementById('ppm-nn-range-overlay');
-    if (nnRangeModal && nnRangeModal.classList.contains('active')) {
-      nnRangeModal.classList.remove('active');
+    const unitRowPop = document.getElementById('ppm-unit-row-popover');
+    if (unitRowPop && unitRowPop.classList.contains('open')) {
+      closeUnitRowPopover();
       return;
     }
 
