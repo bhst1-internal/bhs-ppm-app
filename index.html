@@ -3822,9 +3822,9 @@
       title = /END CAP/.test(remUp) ? 'END CAP' : 'PULLEY/ROLLER';
     } else if (ngCols.includes('inspectionMethod') || /MOTOR|GEARBOX/.test(remUp)) {
       title = /BASE PLATE/.test(remUp) ? 'MOTOR BASE PLATE' : (/TIMING PULLEY/.test(remUp) ? 'TIMING PULLEY' : (/SPROCKET/.test(remUp) ? 'SPROCKET' : 'GEAR MOTOR'));
-    } else if (ngCols.includes('taskPerformed') || /TIMING BELT|CHAIN/.test(remUp)) {
+    } else if (ngCols.includes('taskPerformed') || /TIMING BELT|\bCHAIN\b/.test(remUp)) {
       title = /TIMING BELT/.test(remUp) ? 'TIMING BELT' : 'CHAIN';
-    } else if (ngCols.includes('beltConvMethod') || /BELT/.test(remUp)) {
+    } else if (ngCols.includes('beltConvMethod') || /\bBELT\b/.test(remUp)) {
       title = /BELT GUIDE/.test(remUp) ? 'BELT GUIDE' : (/SIDE FRAME/.test(remUp) ? 'SIDE FRAME/PLATE' : 'CONVEYOR BELT');
     } else if (ngCols.includes('tunnelSpiralMethod')) {
       title = /WIRE ROPE/.test(remUp) ? 'WIRE ROPE' : (/GTU/.test(remUp) ? 'GTU ROPE' : (/V-?WHEEL|V-?PULLEY/.test(remUp) ? 'V WHEEL BEARING' : (/GUIDE BEARING/.test(remUp) ? 'GUIDE BEARING' : 'BEARING UNIT')));
@@ -3860,7 +3860,7 @@
     // 5. Build Reason / Detail compatible with ACM REASON_DETAIL_OPTIONS + full NG Condition context
     const reasonTokens = [];
     const addReason = (tok) => { if (tok && !reasonTokens.includes(tok)) reasonTokens.push(tok); };
-    if (/PULLEY TEMP|MOTOR TEMP|≥\s*50|>=\s*50|HOT|OVERHEAT/.test(remUp) || isMotorTempOverLimit(u.paramTemp) || getOverheatPulleyEntries(u, rec).length > 0) {
+    if (/PULLEY TEMP|MOTOR TEMP|≥\s*50|>=\s*50|\bHOT\b|OVERHEAT/.test(remUp) || isMotorTempOverLimit(u.paramTemp) || getOverheatPulleyEntries(u, rec).length > 0) {
       const overP = getOverheatPulleyEntries(u, rec);
       if (overP.length > 0) {
         addReason(`PULLEY ${overP.map(e => `${e.key} (${e.val}°C)`).join(' & ')} HOT`);
@@ -10465,10 +10465,8 @@ Inspection remains NG until temperature is < 50°C or resolved via BTN Condition
           launchAcmDashboardWithHandoff(acmHandoffPayload, preOpenedAcmWin);
         }
         await showModal("Success", acmHandoffPayload
-          ? `Record and images sent to Google Sheets & Drive!
-ACM Dashboard opened with ${acmHandoffPayload.items.length} new pre-filled ACM Memo${acmHandoffPayload.items.length === 1 ? '' : 's'}.`
-          : "Record and images sent to Google Sheets & Drive!
-Moving to Memo View.", "alert");
+          ? `Record and images sent to Google Sheets & Drive!\nACM Dashboard opened with ${acmHandoffPayload.items.length} new pre-filled ACM Memo${acmHandoffPayload.items.length === 1 ? '' : 's'}.`
+          : "Record and images sent to Google Sheets & Drive!\nMoving to Memo View.", "alert");
         state.tab = 'document';
         render();
       } catch (err) {
@@ -15014,7 +15012,7 @@ Moving to Memo View.", "alert");
 <script>
 (function initAppUpdater() {
   // Bump APP_VERSION to match version.json and CACHE_NAME in sw.js on every release
-  const APP_VERSION = '1.0.10';
+  const APP_VERSION = "1.0.10";
   let waitingWorker = null;
   let swRegistration = null;
   let reloading = false;
