@@ -254,6 +254,12 @@
   #ppm-root .unit-pill.cond-ng:hover{background:#fee2e2;border-color:#f87171}
   #ppm-root .unit-pill.cond-btn-ok{background:#f0fdf4;border-color:#86efac}
   #ppm-root .unit-btn-badge{display:inline-flex;align-items:center;padding:1px 5px;border-radius:4px;font-size:.58rem;font-weight:800;background:#059669;color:#ffffff;letter-spacing:.03em;line-height:1.2;flex-shrink:0}
+  #ppm-root .acm-jump-badge{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:999px;font-family:inherit;font-size:.63rem;font-weight:800;line-height:1.2;background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;cursor:pointer;white-space:nowrap;text-decoration:none;transition:all .14s;flex-shrink:0}
+  #ppm-root .acm-jump-badge:hover{background:#dc2626;color:#ffffff;border-color:#b91c1c;box-shadow:0 2px 6px rgba(220,38,38,.26);transform:translateY(-1px)}
+  #ppm-root .acm-jump-badge.resolved{background:#fef3c7;color:#b45309;border-color:#fcd34d}
+  #ppm-root .acm-jump-badge.resolved:hover{background:#d97706;color:#ffffff;border-color:#b45309;box-shadow:0 2px 6px rgba(217,119,6,.26)}
+  #ppm-root .acm-jump-badge.mini{padding:1px 5px;font-size:.57rem;border-radius:5px}
+  #ppm-root .acm-jump-badge.doc-inline{padding:1px 6px;font-size:8.5px;border-radius:4px;vertical-align:middle}
   #ppm-root .unit-col-no{display:flex;flex-direction:column;min-width:0}
   #ppm-root .unit-pill-no{font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
   #ppm-root .unit-pill.active .unit-pill-no{color:var(--ink)}
@@ -947,6 +953,17 @@
   const DELETE_QUEUE_KEY = 'ppm-delete-queue-v1';
   const GLOBAL_FILTERS_KEY = 'ppm-global-filters-v1';
   const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyD85G0C_ZeJ7Mz2tnz4OilQVxeGEKMitIbEMQmvIC0njcwoeXXLN8h_t0Tyt3J35xg/exec";
+  const ACM_DASHBOARD_URL = "https://bhst1-internal.github.io/bhs-acm-app/";
+  const PPM_TO_ACM_HANDOFF_KEY = "bhs-ppm-to-acm-handoff-v1";
+  const PPM_ACM_LINK_REGISTRY_KEY = "bhs-ppm-acm-link-registry-v1";
+  const PPM_TO_ACM_OPEN_KEY = "bhs-ppm-to-acm-open-v1";
+  const ACM_TO_PPM_OPEN_KEY = "bhs-acm-to-ppm-open-v1";
+  const PPM_APP_URL_META_KEY = "bhs-ppm-app-url-v1";
+  try {
+    if (window.localStorage && /^https?:$/i.test(window.location.protocol)) {
+      window.localStorage.setItem(PPM_APP_URL_META_KEY, window.location.origin + window.location.pathname);
+    }
+  } catch (_) {}
 
   // =========================================================================
   // FULL BHS T1 EQUIPMENT DATABASE (Exact match to reference index.html)
@@ -3310,6 +3327,116 @@
     }
   }
 
+  let pendingAcmOpenRequest = null;
+
+  function findMatchingPpmRecordForAcmOpen(openReq) {
+    if (!openReq || typeof openReq !== 'object') return null;
+    const list = Array.isArray(state.records) ? state.records : [];
+    const targetId = String(openReq.ppmCreatedAt || '').trim();
+    const targetRep = String(openReq.ppmReportNo || '').trim().toUpperCase();
+
+    if (targetId) {
+      const byId = list.find(r => r && String(r.createdAt) === targetId);
+      if (byId) return byId;
+    }
+    if (targetRep) {
+      const byRep = list.find(r => r && String(r.reportNo || '').trim().toUpperCase() === targetRep);
+      if (byRep) return byRep;
+    }
+    return null;
+  }
+
+  function openPpmFromAcmJump(openReq) {
+    if (!openReq || typeof openReq !== 'object') return false;
+    const matched = findMatchingPpmRecordForAcmOpen(openReq);
+    if (!matched) return false;
+
+    pendingAcmOpenRequest = null;
+    normalizeRecord(matched);
+    const targetNo = normalizeConveyorNoKey(openReq.equipNo || '');
+    let uIdx = 0;
+    if (targetNo && Array.isArray(matched.units)) {
+      const foundIdx = matched.units.findIndex(u => u && normalizeConveyorNoKey(u.equipNo || '') === targetNo);
+      if (foundIdx >= 0) uIdx = foundIdx;
+    } else if (typeof openReq.unitIdx === 'number' && openReq.unitIdx >= 0 && openReq.unitIdx < (matched.units || []).length) {
+      uIdx = openReq.unitIdx;
+    }
+
+    state.activeId = matched.createdAt;
+    state.activeUnitIdx = uIdx;
+    state.showErrors = false;
+    state.isDirty = false;
+    state.cleanActiveRecord = JSON.parse(JSON.stringify(matched));
+    state.tab = matched.isDraft ? 'input' : 'document';
+    render();
+    return true;
+  }
+
+  function checkIncomingAcmOpenRequest() {
+    let openReq = null;
+    try {
+      if (window.localStorage) {
+        const raw = window.localStorage.getItem(ACM_TO_PPM_OPEN_KEY);
+        if (raw) {
+          openReq = JSON.parse(raw);
+          window.localStorage.removeItem(ACM_TO_PPM_OPEN_KEY);
+        }
+      }
+    } catch (_) {}
+
+    if (!openReq && window.location.hash && window.location.hash.includes('acmOpenPpm=')) {
+      try {
+        const m = window.location.hash.match(/acmOpenPpm=([^&]+)/);
+        if (m && m[1]) openReq = JSON.parse(decodeURIComponent(escape(atob(m[1]))));
+      } catch (_) {}
+    }
+
+    if (!openReq && window.location.search && window.location.search.includes('openFromAcm=')) {
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        openReq = {
+          type: 'BHS_ACM_OPEN_LINKED_PPM',
+          ppmReportNo: sp.get('ppmReportNo') || '',
+          ppmCreatedAt: sp.get('ppmId') || '',
+          lineEquipment: sp.get('line') || '',
+          equipNo: sp.get('no') || ''
+        };
+      } catch (_) {}
+    }
+
+    if (window.location.search.includes('openFromAcm=') || (window.location.hash && window.location.hash.includes('acmOpenPpm='))) {
+      try { window.history.replaceState(window.history.state || null, '', window.location.pathname); } catch (_) {}
+    }
+
+    if (openReq) {
+      const foundLocal = openPpmFromAcmJump(openReq);
+      if (!foundLocal && navigator.onLine) pendingAcmOpenRequest = openReq;
+    }
+
+    try {
+      if (window.opener && !window.opener.closed) {
+        window.opener.postMessage({ type: 'BHS_PPM_READY_FOR_ACM' }, '*');
+      }
+    } catch (_) {}
+  }
+
+  window.addEventListener('message', (ev) => {
+    if (ev && ev.data && ev.data.type === 'BHS_ACM_OPEN_LINKED_PPM') {
+      try { if (window.localStorage) window.localStorage.removeItem(ACM_TO_PPM_OPEN_KEY); } catch (_) {}
+      if (!openPpmFromAcmJump(ev.data) && navigator.onLine) pendingAcmOpenRequest = ev.data;
+    }
+  });
+
+  window.addEventListener('storage', (ev) => {
+    if (ev && ev.key === ACM_TO_PPM_OPEN_KEY && ev.newValue) {
+      try {
+        const data = JSON.parse(ev.newValue);
+        window.localStorage.removeItem(ACM_TO_PPM_OPEN_KEY);
+        openPpmFromAcmJump(data);
+      } catch (_) {}
+    }
+  });
+
   async function loadRecords() {
     try {
       const idbRecs = await OfflineDB.getAllRecords();
@@ -3342,11 +3469,18 @@
     loadGlobalFiltersState();
     await loadPlanMeta();
     state.loaded = true;
+    checkIncomingAcmOpenRequest();
     render();
 
     if (navigator.onLine) {
       await syncOfflineQueue(false, false);
-      fetchCloudRecords(false);
+      fetchCloudRecords(false).then(() => {
+        if (pendingAcmOpenRequest) {
+          const req = pendingAcmOpenRequest;
+          pendingAcmOpenRequest = null;
+          openPpmFromAcmJump(req);
+        }
+      });
       fetchCloudPlanning();
     } else {
       await notifyOfflineEntry(false);
@@ -3460,6 +3594,460 @@
       }
       return cu;
     });
+  }
+
+  // ==================== PPM -> ACM DASHBOARD HANDOFF HELPERS ====================
+  function isUnitAcmIssuedFlagged(u) {
+    if (!u || typeof u !== 'object') return false;
+    return Boolean(
+      u.acmIssued ||
+      u.ngAcmIssued ||
+      parseMultiList(u.taskPerformed).includes('ACM Issued') ||
+      parseMultiList(u.btnTasks).includes('ACM Issued')
+    );
+  }
+
+  function getNgAcmIssuedUnits(rec) {
+    if (!rec || !Array.isArray(rec.units)) return [];
+    return rec.units.filter(u =>
+      u &&
+      u.condition === 'NG' &&
+      Boolean(u.acmIssued || u.ngAcmIssued || parseMultiList(u.taskPerformed).includes('ACM Issued'))
+    );
+  }
+
+  function makePpmUnitLinkKey(ppmReportNo, lineCode, equipNo) {
+    const rNo = String(ppmReportNo || '').trim().toUpperCase();
+    const ln = normalizeLineKey(lineCode || '');
+    const eq = normalizeConveyorNoKey(equipNo || '');
+    return `${rNo}|${ln}|${eq}`;
+  }
+
+  function findLinkedAcmMetaForUnit(rec, u) {
+    if (!rec || !u) return null;
+    const ppmRep = String(rec.reportNo || '').trim();
+    const lineCode = String(u.lineOverride || rec.lineEquipment || '').trim();
+    const equipNo = String(u.equipNo || rec.equipNo || '').trim();
+    const lookupKey = makePpmUnitLinkKey(ppmRep, lineCode, equipNo);
+
+    // 1. Check shared PPM<->ACM link registry in localStorage
+    try {
+      if (window.localStorage) {
+        const rawReg = window.localStorage.getItem(PPM_ACM_LINK_REGISTRY_KEY);
+        if (rawReg) {
+          const reg = JSON.parse(rawReg);
+          if (reg && typeof reg === 'object' && reg[lookupKey] && reg[lookupKey].acmReportNo) {
+            return reg[lookupKey];
+          }
+        }
+      }
+    } catch (_) {}
+
+    // 2. Fallback: scan same-origin ACM localStorage ('acm-records-v1') directly
+    try {
+      if (window.localStorage) {
+        const rawAcm = window.localStorage.getItem('acm-records-v1');
+        if (rawAcm) {
+          const acmList = JSON.parse(rawAcm);
+          if (Array.isArray(acmList)) {
+            const normLn = normalizeLineKey(lineCode);
+            const normNo = normalizeConveyorNoKey(equipNo);
+            const ppmRepUp = ppmRep.toUpperCase();
+            const match = acmList.find(ar => {
+              if (!ar || typeof ar !== 'object') return false;
+              const arLine = normalizeLineKey(ar.lineEquipment || '');
+              const arNo = normalizeConveyorNoKey(ar.equipNo || '');
+              if (normLn && arLine && normLn !== arLine) return false;
+              if (normNo && arNo && normNo !== arNo) return false;
+              const fromRep = String(ar._fromPpmReportNo || '').trim().toUpperCase();
+              if (ppmRepUp && fromRep === ppmRepUp) return true;
+              const reasonUp = String(ar.reasonDetail || '').toUpperCase();
+              if (ppmRepUp && reasonUp.includes(`[PPM ${ppmRepUp}`)) return true;
+              return Boolean(!ppmRepUp && normLn && normNo && arLine === normLn && arNo === normNo && String(ar.happeningDate || '') === String(rec.happeningDate || ''));
+            });
+            if (match && match.reportNo) {
+              return {
+                acmReportNo: String(match.reportNo),
+                acmCreatedAt: match.createdAt || '',
+                isDraft: Boolean(match.isDraft),
+                status: String(match.status || '')
+              };
+            }
+          }
+        }
+      }
+    } catch (_) {}
+
+    if (u.linkedAcmReportNo) {
+      return { acmReportNo: String(u.linkedAcmReportNo), acmCreatedAt: u.linkedAcmId || '' };
+    }
+    return null;
+  }
+
+  function renderAcmJumpBadgeHtml(rec, u, uIdx = 0, extraCls = '', prefixEquipTag = false) {
+    if (!u || !isUnitAcmIssuedFlagged(u)) return '';
+    const linked = findLinkedAcmMetaForUnit(rec, u);
+    const isResolved = u.condition === 'OK' && u.btnResolved;
+    const cls = ['acm-jump-badge', isResolved ? 'resolved' : '', extraCls].filter(Boolean).join(' ');
+    const acmNo = linked && linked.acmReportNo ? linked.acmReportNo : '';
+    const eqPrefix = prefixEquipTag && u.equipNo ? `#${u.equipNo}: ` : '';
+    const label = acmNo ? `${eqPrefix}ACM ${acmNo} ↗` : `${eqPrefix}ACM Issued ↗`;
+    const tip = acmNo
+      ? `Click to open linked BHS/ACM ${acmNo}${u.equipNo ? ' (No. ' + u.equipNo + ')' : ''} in ACM Dashboard`
+      : `Click to open or create linked ACM record${u.equipNo ? ' for No. ' + u.equipNo : ''} in ACM Dashboard`;
+    return `<button type="button" class="${cls}" data-open-acm-rec="${esc(String(rec.createdAt))}" data-open-acm-uidx="${uIdx}" title="${esc(tip)}">${esc(label)}</button>`;
+  }
+
+  function openLinkedAcmForPpmUnit(recId, uIdx = 0) {
+    const rec = state.records.find(x => String(x.createdAt) === String(recId)) || getActive();
+    if (!rec) return;
+    normalizeRecord(rec);
+    const units = Array.isArray(rec.units) ? rec.units : [];
+    const targetU = units[uIdx] || units.find(isUnitAcmIssuedFlagged) || units[0];
+    if (!targetU) return;
+
+    const linked = findLinkedAcmMetaForUnit(rec, targetU);
+    const lineCode = String(targetU.lineOverride || rec.lineEquipment || '').trim().toUpperCase();
+    const equipNo = String(targetU.equipNo || rec.equipNo || '').trim();
+    const mappedFallback = inferAcmMappingFromPpmUnit(rec, targetU);
+
+    const openPayload = {
+      type: 'BHS_PPM_OPEN_LINKED_ACM',
+      version: 1,
+      createdAt: Date.now(),
+      ppmReportNo: rec.reportNo || '',
+      ppmSopNo: rec.sopNo || '',
+      ppmCreatedAt: rec.createdAt || '',
+      lineEquipment: lineCode,
+      equipNo,
+      happeningDate: rec.happeningDate || '',
+      acmReportNo: linked && linked.acmReportNo ? linked.acmReportNo : '',
+      acmCreatedAt: linked && linked.acmCreatedAt ? linked.acmCreatedAt : '',
+      fallbackItem: mappedFallback
+    };
+
+    try {
+      if (window.localStorage) {
+        window.localStorage.setItem(PPM_TO_ACM_OPEN_KEY, JSON.stringify(openPayload));
+      }
+    } catch (_) {
+      try {
+        const slim = { ...openPayload, fallbackItem: { ...mappedFallback, beforeImage: String(mappedFallback.beforeImage || '').startsWith('http') ? mappedFallback.beforeImage : '' } };
+        window.localStorage.setItem(PPM_TO_ACM_OPEN_KEY, JSON.stringify(slim));
+      } catch (_2) {}
+    }
+
+    const params = new URLSearchParams();
+    params.set('openFromPpm', '1');
+    if (openPayload.acmReportNo) params.set('acmReportNo', openPayload.acmReportNo);
+    if (openPayload.acmCreatedAt) params.set('acmId', String(openPayload.acmCreatedAt));
+    if (rec.reportNo) params.set('ppmReportNo', rec.reportNo);
+    if (lineCode) params.set('line', lineCode);
+    if (equipNo) params.set('no', equipNo);
+
+    let targetUrl = `${ACM_DASHBOARD_URL}?${params.toString()}`;
+    try {
+      const compactOpen = {
+        ...openPayload,
+        fallbackItem: {
+          ...mappedFallback,
+          beforeImage: String(mappedFallback.beforeImage || '').startsWith('http') ? mappedFallback.beforeImage : ''
+        }
+      };
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(compactOpen))));
+      if (encoded.length < 32000) {
+        targetUrl += `#ppmOpenAcm=${encoded}`;
+      }
+    } catch (_) {}
+
+    let acmWin = null;
+    try {
+      acmWin = window.open(targetUrl, '_blank');
+    } catch (_) {
+      acmWin = null;
+    }
+
+    if (!acmWin) {
+      if (typeof window._ppmAllowExitForReload === 'function') window._ppmAllowExitForReload();
+      window.location.href = targetUrl;
+      return;
+    }
+
+    let sentCount = 0;
+    const msgHandler = (ev) => {
+      if (ev && ev.data && ev.data.type === 'BHS_ACM_READY_FOR_PPM') {
+        try { acmWin.postMessage(openPayload, '*'); } catch (_) {}
+        window.removeEventListener('message', msgHandler);
+      }
+    };
+    window.addEventListener('message', msgHandler);
+    const pollTimer = setInterval(() => {
+      sentCount++;
+      if (!acmWin || acmWin.closed || sentCount > 14) {
+        clearInterval(pollTimer);
+        window.removeEventListener('message', msgHandler);
+        return;
+      }
+      try { acmWin.postMessage(openPayload, '*'); } catch (_) {}
+    }, 550);
+  }
+
+  function inferAcmMappingFromPpmUnit(rec, u) {
+    const ngCols = parseMultiList(u.ngCols);
+    const ngItems = parseMultiList(u.ngItems);
+    const remarksRaw = String(u.ngRemarks || u.reasonDetail || '').trim();
+    const remUp = remarksRaw.toUpperCase();
+    const resCat = String(u.ngResultCat || u.resultCat || '').trim();
+
+    // 1. Infer ACM Work Title (matching ACM TITLE_OPTIONS)
+    let title = '';
+    const ppmTitleUp = String(rec.title || '').trim().toUpperCase();
+    const ACM_TITLES = [
+      'CONVEYOR BELT', 'BELT GUIDE', 'LOAD WHEEL', 'GUIDE WHEEL', 'FILLED PLATE', 'PULLEY/ROLLER', 'GEAR MOTOR',
+      'TIMING BELT', 'CHAIN', 'SPROCKET', 'SORTER TIGHTENER PULLEY (FDU)', 'SORTER TAKE UP PULLEY (FDU)',
+      'CAROUSEL DRIVESHAFT (FDU)', 'MOTOR (FDU)', 'W BEAM', 'MAIN BEAM', 'SIDE SPACER (HORIZONTAL)', 'REAR BEAM',
+      'SORTER RAIL', 'SWIVEL BRACKET', 'COUPLING SPACER', 'CROSS MEMBER',
+      'SORTER IDLER BEARING', 'SPLIT PIN', 'SORTER CABLE', 'SORTER RETURN BELT WHEEL', 'SORTER CART', 'CROSS PIN',
+      'SORTER GENERATOR', 'JOINT BRACKET', 'CASTOR BRACKET', 'SIDE SPACER (VERTICAL)', 'KEY/NUT PLATE',
+      'BANKORAN BEARING', 'RUBBER BUMPER', 'GUIDE BEARING', 'MOTOR SIDE PLATE', 'MOTOR BASE PLATE',
+      'PLASTIC CAP (GUIDE BEARING)', 'SIDE FRAME/PLATE', 'FRONT FRAME/PLATE', 'BOLT/NUT/SCREW/BUSH/WASHER',
+      'TIMING PULLEY', 'COVER', 'END CAP', 'POLYBAN ROPE', 'A/C SERVO MOTOR', 'BEARING UNIT',
+      'V BELT', 'WIRE ROPE', 'PLATE/L BAR/BRACKET', 'KEY BAR', 'BEARING ADAPTOR', 'GTU ROPE',
+      'CONVEYOR STAND', 'SLIDER BED', 'MAKE UP CHUTE STAND', 'MAKE UP CHUTE', 'JOINT SHAFT',
+      'SENSOR', 'A/C SERVO AMPLIFIER', 'V WHEEL BEARING', 'COMPRESSOR', 'FLEXIBLE TUBE', 'CONNECTOR'
+    ];
+    if (ACM_TITLES.includes(ppmTitleUp)) {
+      title = ppmTitleUp;
+    } else if (ngCols.includes('pulleyRollerMethod') || /PULLEY|ROLLER/.test(remUp)) {
+      title = /END CAP/.test(remUp) ? 'END CAP' : 'PULLEY/ROLLER';
+    } else if (ngCols.includes('inspectionMethod') || /MOTOR|GEARBOX/.test(remUp)) {
+      title = /BASE PLATE/.test(remUp) ? 'MOTOR BASE PLATE' : (/TIMING PULLEY/.test(remUp) ? 'TIMING PULLEY' : (/SPROCKET/.test(remUp) ? 'SPROCKET' : 'GEAR MOTOR'));
+    } else if (ngCols.includes('taskPerformed') || /TIMING BELT|CHAIN/.test(remUp)) {
+      title = /TIMING BELT/.test(remUp) ? 'TIMING BELT' : 'CHAIN';
+    } else if (ngCols.includes('beltConvMethod') || /BELT/.test(remUp)) {
+      title = /BELT GUIDE/.test(remUp) ? 'BELT GUIDE' : (/SIDE FRAME/.test(remUp) ? 'SIDE FRAME/PLATE' : 'CONVEYOR BELT');
+    } else if (ngCols.includes('tunnelSpiralMethod')) {
+      title = /WIRE ROPE/.test(remUp) ? 'WIRE ROPE' : (/GTU/.test(remUp) ? 'GTU ROPE' : (/V-?WHEEL|V-?PULLEY/.test(remUp) ? 'V WHEEL BEARING' : (/GUIDE BEARING/.test(remUp) ? 'GUIDE BEARING' : 'BEARING UNIT')));
+    } else {
+      const matchedOpt = ACM_TITLES.find(opt => remUp.includes(opt));
+      title = matchedOpt || (ppmTitleUp || 'CONVEYOR BELT');
+    }
+
+    // 2. Infer ACM Category of Error (cat1: opError, stoppage, damage, noise, othersType1)
+    const cat1 = {};
+    if (resCat === 'stopped' || /STOPPED|JAMMED|STUCK|SNAPPED/.test(remUp)) cat1.stoppage = true;
+    if (/NOIS|VIBRAT|SOUND|GRIND/.test(remUp)) cat1.noise = true;
+    if (/DAMAG|CRACK|CUT|TEAR|PEEL|BENT|BROKEN|WEAR|WORN|OPENED|MISSING|LEAK/.test(remUp)) cat1.damage = true;
+    if (/HOT|TEMP|OVERHEAT|≥\s*50|>=\s*50|5\d\.\d°C|[5-9]\d°C|LOOSE|MISALIGN|TOUCH|SLOW|FAULT|MALFUNCTION|MULFUNCTION/.test(remUp)) {
+      if (!cat1.damage && !cat1.noise && !cat1.stoppage) cat1.othersType1 = true;
+    }
+    if (!Object.keys(cat1).length) cat1.damage = true;
+
+    // 3. Copy Type of Error (cat2: mech, elec, it, operation, othersType2)
+    const srcCat2 = (u.cat2 && Object.keys(u.cat2).some(k => u.cat2[k])) ? u.cat2 : (rec.cat2 || {});
+    const cat2 = {};
+    ['mech', 'elec', 'it', 'operation', 'othersType2'].forEach(k => {
+      if (srcCat2[k]) cat2[k] = true;
+    });
+    if (!Object.keys(cat2).length) cat2.mech = true;
+
+    // 4. Infer Degree of Urgency from NG Result
+    let urgency = 'within1week';
+    if (resCat === 'stopped') urgency = 'veryCritical';
+    else if (resCat === 'forceRun') urgency = 'within24hrs';
+    else if (resCat === 'normalRun') urgency = 'within1week';
+
+    // 5. Build Reason / Detail compatible with ACM REASON_DETAIL_OPTIONS + full NG Condition context
+    const reasonTokens = [];
+    const addReason = (tok) => { if (tok && !reasonTokens.includes(tok)) reasonTokens.push(tok); };
+    if (/PULLEY TEMP|MOTOR TEMP|≥\s*50|>=\s*50|HOT|OVERHEAT/.test(remUp) || isMotorTempOverLimit(u.paramTemp) || getOverheatPulleyEntries(u, rec).length > 0) {
+      const overP = getOverheatPulleyEntries(u, rec);
+      if (overP.length > 0) {
+        addReason(`PULLEY ${overP.map(e => `${e.key} (${e.val}°C)`).join(' & ')} HOT`);
+      } else if (isMotorTempOverLimit(u.paramTemp)) {
+        addReason(`MOTOR (${String(u.paramTemp).trim()}°C) HOT`);
+      } else {
+        addReason('HOT');
+      }
+    }
+    if (/NOIS/.test(remUp)) addReason('NOISY');
+    if (/VIBRAT/.test(remUp)) addReason('VIBRATE');
+    if (/CUT|TEAR/.test(remUp)) addReason('CUT/TEAR OFF');
+    if (/BELT GUIDE/.test(remUp)) addReason('BELT GUIDE NG');
+    if (/JOINT OPEN/.test(remUp)) addReason('BELT JOINT OPENED');
+    if (/PEEL/.test(remUp)) addReason('BELT JOINT PEEL OFF');
+    if (/BELT SURFACE/.test(remUp)) addReason('BELT SURFACE NG');
+    if (/LOOSE/.test(remUp)) addReason('LOOSE');
+    if (/MISALIGN/.test(remUp)) addReason('MISALIGNED');
+    if (/LEAK/.test(remUp)) addReason('LEAKING');
+    if (/CRACK/.test(remUp)) addReason('CRACKED');
+    if (/BENT/.test(remUp)) addReason('BENT');
+    if (/MISSING/.test(remUp)) addReason('MISSING');
+    if (/WEAR|WORN/.test(remUp)) addReason('WEAR & TEAR');
+    if (/SNAPPED/.test(remUp)) addReason('SNAPPED');
+    if (/JAM/.test(remUp)) addReason('JAMMED');
+    if (/STUCK/.test(remUp)) addReason('STUCKED');
+    if (/GRIND/.test(remUp)) addReason('GRINDED');
+    if (/TOUCH/.test(remUp)) addReason('TOUCHING');
+    if (/FAULT/.test(remUp)) addReason('FAULTY');
+    if (/MALFUNCTION|MULFUNCTION/.test(remUp)) addReason('MULFUNCTION');
+    if (/DAMAG/.test(remUp)) addReason('DAMAGED');
+
+    const cleanedCustomRemark = remarksRaw.replace(/,/g, ' / ').replace(/\s+/g, ' ').trim().toUpperCase();
+    if (cleanedCustomRemark) {
+      const ppmRefTag = `[PPM ${rec.reportNo || ''}${ngItems.length ? ' - ' + ngItems.join(' / ').toUpperCase() : ''}] ${cleanedCustomRemark}`.trim();
+      if (!reasonTokens.includes(ppmRefTag)) reasonTokens.push(ppmRefTag);
+    } else if (!reasonTokens.length) {
+      addReason('DAMAGED');
+    }
+
+    // 6. Infer Request of Action
+    let requestOfAction = 'TO CHECK';
+    if (/REPLACE|CHANGE|HOT|≥\s*50|CRACK|SNAPPED|CUT|TEAR|BROKEN|DAMAG|WEAR/.test(remUp)) requestOfAction = 'TO CHANGE';
+    else if (/TIGHTEN|LOOSE/.test(remUp)) requestOfAction = 'TO TIGHTEN';
+    else if (/ADJUST|MISALIGN/.test(remUp)) requestOfAction = 'TO ADJUST';
+    else if (/REJOINT|JOINT OPEN|PEEL/.test(remUp)) requestOfAction = 'TO REJOINT';
+    else if (/CLEAN/.test(remUp)) requestOfAction = 'TO CLEAN';
+    else if (/REPAIR|LEAK/.test(remUp)) requestOfAction = 'TO REPAIR';
+
+    // 7. Map Result & Operating Parameters + Before Reference Image
+    const mappedResultCat = resCat === 'forceRun' ? 'forceRun' : (resCat === 'stopped' ? 'pending' : '');
+    const lineCode = String(u.lineOverride || rec.lineEquipment || '').trim().toUpperCase();
+    const equipNo = String(u.equipNo || rec.equipNo || '').trim();
+    const conveyorItem = String(u.conveyorItem || resolveDefaultConveyorItem(lineCode, equipNo) || rec.conveyorItem || 'OTHERS').trim();
+    const beforeImg = u.beforeImage || rec.beforeImage || rec.recordTimeImage || '';
+    const beforeDate = u.beforeImageDate || rec.beforeImageDate || rec.recordTimeImageDate || '';
+    const beforeTime = u.beforeImageTime || rec.beforeImageTime || rec.recordTimeImageTime || '';
+
+    return {
+      handoffId: `${rec.createdAt || Date.now()}_${equipNo || 'unit'}_${Date.now()}`,
+      sourcePpmReportNo: rec.reportNo || '',
+      sourcePpmCreatedAt: rec.createdAt || '',
+      sourceSopNo: rec.sopNo || '',
+      notificationNo: rec.notificationNo || '',
+      workOrderNo: rec.workOrderNo || '',
+      maintenanceType: 'Corrective',
+      ppmMaintenanceType: rec.maintenanceType || 'Preventive',
+      happeningDate: rec.happeningDate || '',
+      timeOfHappening: rec.timeOfHappening || '',
+      issuedBy: rec.issuedBy || '',
+      issuedGroup: rec.issuedGroup || '',
+      checkedBy: rec.teamLeader || rec.checkByName || '',
+      title,
+      lineEquipment: lineCode,
+      equipNo,
+      conveyorItem,
+      beforeImage: beforeImg,
+      beforeImageDate: beforeDate,
+      beforeImageTime: beforeTime,
+      cat1,
+      cat2,
+      urgency,
+      reasonDetail: reasonTokens.join(', '),
+      requestOfAction,
+      resultCat: mappedResultCat,
+      paramSpeed: u.paramSpeed || '',
+      paramTemp: u.paramTemp || '',
+      paramCurrent: u.paramCurrent || '',
+      paramVoltage: u.paramVoltage || '',
+      ngItems: u.ngItems || '',
+      ngRemarks: remarksRaw,
+      ngResultCat: resCat
+    };
+  }
+
+  function buildPpmToAcmHandoffPayload(rec) {
+    const ngAcmUnits = getNgAcmIssuedUnits(rec);
+    if (!ngAcmUnits.length) return null;
+    const items = ngAcmUnits.map(u => inferAcmMappingFromPpmUnit(rec, u));
+    return {
+      type: 'BHS_PPM_TO_ACM_HANDOFF',
+      version: 1,
+      createdAt: Date.now(),
+      ppmReportNo: rec.reportNo || '',
+      ppmCreatedAt: rec.createdAt || '',
+      ppmSopNo: rec.sopNo || '',
+      items
+    };
+  }
+
+  function launchAcmDashboardWithHandoff(handoffPayload, preOpenedWin = null) {
+    if (!handoffPayload || !Array.isArray(handoffPayload.items) || !handoffPayload.items.length) return false;
+
+    // 1. Save full payload (including Base64 Before image) in same-origin localStorage (bhst1-internal.github.io)
+    try {
+      if (window.localStorage) {
+        window.localStorage.setItem(PPM_TO_ACM_HANDOFF_KEY, JSON.stringify(handoffPayload));
+      }
+    } catch (quotaErr) {
+      try {
+        const slimPayload = {
+          ...handoffPayload,
+          items: handoffPayload.items.map(it => ({
+            ...it,
+            beforeImage: String(it.beforeImage || '').startsWith('http') ? it.beforeImage : ''
+          }))
+        };
+        window.localStorage.setItem(PPM_TO_ACM_HANDOFF_KEY, JSON.stringify(slimPayload));
+      } catch (_) {}
+    }
+
+    // 2. Build compact URL hash fallback (without base64 photo) so cross-origin/local file tests also prefill fields
+    let targetUrl = `${ACM_DASHBOARD_URL}?fromPpm=1&handoff=${encodeURIComponent(String(handoffPayload.createdAt))}`;
+    try {
+      const compactPayload = {
+        ...handoffPayload,
+        items: handoffPayload.items.map(it => ({
+          ...it,
+          beforeImage: String(it.beforeImage || '').startsWith('http') ? it.beforeImage : ''
+        }))
+      };
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(compactPayload))));
+      if (encoded.length < 32000) {
+        targetUrl += `#ppmAcm=${encoded}`;
+      }
+    } catch (_) {}
+
+    // 3. Navigate pre-opened tab or open ACM Dashboard directly + stream full payload (with Before photo) via postMessage
+    let acmWin = preOpenedWin;
+    try {
+      if (acmWin && !acmWin.closed) {
+        acmWin.location.href = targetUrl;
+        acmWin.focus();
+      } else {
+        acmWin = window.open(targetUrl, '_blank');
+      }
+    } catch (_) {
+      acmWin = null;
+    }
+
+    if (!acmWin) {
+      // Popup blocked on mobile/PWA: navigate directly to ACM Dashboard after saving PPM record
+      if (typeof window._ppmAllowExitForReload === 'function') window._ppmAllowExitForReload();
+      window.location.href = targetUrl;
+      return true;
+    }
+
+    // Send full payload (including high-res Before image) via postMessage handshake once ACM tab finishes loading
+    let sentCount = 0;
+    const msgHandler = (ev) => {
+      if (ev && ev.data && ev.data.type === 'BHS_ACM_READY_FOR_PPM') {
+        try { acmWin.postMessage(handoffPayload, '*'); } catch (_) {}
+        window.removeEventListener('message', msgHandler);
+      }
+    };
+    window.addEventListener('message', msgHandler);
+    const pollTimer = setInterval(() => {
+      sentCount++;
+      if (!acmWin || acmWin.closed || sentCount > 16) {
+        clearInterval(pollTimer);
+        window.removeEventListener('message', msgHandler);
+        return;
+      }
+      try { acmWin.postMessage(handoffPayload, '*'); } catch (_) {}
+    }, 550);
+
+    return true;
   }
 
   function buildRecordCloudPayload(r) {
@@ -4726,12 +5314,23 @@
             ? `<div><button type="button" class="unit-expand-btn ${isExpanded ? 'expanded' : ''}" data-act="toggle-units" data-id="${esc(recKey)}" title="${isExpanded ? 'Click to collapse list of No.' : 'Click to expand all ' + totalUnitsCount + ' No.'}">${isExpanded ? `▾ Collapse (${totalUnitsCount} units)` : `▸ ${totalUnitsCount} units`}</button></div>`
             : '';
 
+          const acmUnitIndices = units
+            .map((uu, idx) => (isUnitAcmIssuedFlagged(uu) ? idx : -1))
+            .filter(idx => idx !== -1);
+          const ngColAcmBadgesHtml = acmUnitIndices.length > 0
+            ? `<div style="margin-top:4px;display:flex;flex-direction:column;align-items:center;gap:3px">${acmUnitIndices.map(ai => renderAcmJumpBadgeHtml(r, units[ai], ai, '', hasMultiUnits)).join('')}</div>`
+            : '';
+
           return displayedUnits.map((u, uIdx) => {
+            const realUnitIdx = isExpanded ? uIdx : 0;
             const typeList = [];
             if (u.cat2) Object.keys(CATS2).forEach(k => { if (u.cat2[k]) typeList.push(CATS2[k]); });
             const isFirst = uIdx === 0;
             const noExtraPill = (isFirst && hasMultiUnits && !isExpanded)
               ? `<button type="button" class="no-expand-pill" data-act="toggle-units" data-id="${esc(recKey)}" title="Click to expand all ${totalUnitsCount} No.">+${totalUnitsCount - 1} more ▸</button>`
+              : '';
+            const rowNoAcmBadgeHtml = (isExpanded && isUnitAcmIssuedFlagged(u))
+              ? `<div style="margin-top:3px">${renderAcmJumpBadgeHtml(r, u, realUnitIdx)}</div>`
               : '';
             const noCellAttrs = (isFirst && hasMultiUnits)
               ? `class="mono-font no-plain-txt no-collapsible-cell" data-act="toggle-units" data-id="${esc(recKey)}" title="${isExpanded ? 'Click to collapse list of No.' : 'Click to expand all ' + totalUnitsCount + ' No.'}"`
@@ -4741,13 +5340,13 @@
               ${isFirst ? `<td rowspan="${rowSpan}" class="grp-merged mono-font">${esc(fmtDate(r))}</td>` : ''}
               ${isFirst ? `<td rowspan="${rowSpan}" class="grp-merged">${r.title ? esc(r.title) : '<span style="color:var(--line-dark)">Untitled</span>'}</td>` : ''}
               ${isFirst ? `<td rowspan="${rowSpan}" class="grp-merged">${esc(r.lineEquipment || '—')}</td>` : ''}
-              <td ${noCellAttrs}>${esc(u.equipNo || '—')}${noExtraPill}</td>
+              <td ${noCellAttrs}>${esc(u.equipNo || '—')}${noExtraPill}${rowNoAcmBadgeHtml}</td>
               <td>${esc(u.conveyorItem || '—')}</td>
               <td>${typeList.length ? esc(typeList.join(', ')) : '—'}</td>
               ${isFirst ? `<td rowspan="${rowSpan}" class="grp-merged mono-font tc" style="font-weight:700">${esc(intervalTxt)}</td>` : ''}
               ${isFirst ? `<td rowspan="${rowSpan}" class="grp-merged mono-font tc" style="font-weight:800">${totalUnitsCount}</td>` : ''}
               ${isFirst ? `<td rowspan="${rowSpan}" class="grp-merged mono-font tc" style="font-weight:800;color:${testedOkCount > 0 ? 'var(--ok)' : 'var(--text-sec)'}">${testedOkCount}</td>` : ''}
-              ${isFirst ? `<td rowspan="${rowSpan}" class="grp-merged mono-font tc" style="font-weight:800;color:${ngCount > 0 ? 'var(--crit)' : 'var(--text-sec)'}">${ngCount}</td>` : ''}
+              ${isFirst ? `<td rowspan="${rowSpan}" class="grp-merged mono-font tc" style="font-weight:800;color:${ngCount > 0 ? 'var(--crit)' : 'var(--text-sec)'}">${ngCount}${ngColAcmBadgesHtml}</td>` : ''}
               ${isFirst ? `<td rowspan="${rowSpan}" class="grp-merged">${statusHtml}</td>` : ''}
             </tr>`;
           }).join('');
@@ -5663,7 +6262,7 @@
                 ${ngU.conveyorItem ? `<span style="color:#64748b">(${esc(ngU.conveyorItem)})</span>` : ''}
               </div>
               <div style="display:flex;align-items:center;gap:5px;flex-shrink:0">
-                ${hasAcm ? `<span class="patrol-res-pill stopped">ACM Issued</span>` : ''}
+                ${hasAcm ? renderAcmJumpBadgeHtml(r, ngU, idx) : ''}
                 <span class="patrol-res-pill ${resCls}">NG • ${esc(resLabel)}</span>
               </div>
             </div>
@@ -5698,7 +6297,7 @@
               </div>
               <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;flex-shrink:0">
                 ${photosOk ? `<span class="btn-flow-pill" style="background:#eff6ff;border-color:#93c5fd;color:#1d4ed8">Before &amp; After Image ✔</span>` : ''}
-                ${hasAcm ? `<span class="patrol-res-pill force">ACM Issued</span>` : ''}
+                ${hasAcm ? renderAcmJumpBadgeHtml(r, bU, idx) : ''}
                 <span class="patrol-res-pill ${resCls}">${prevResLbl && prevResLbl !== resLabel ? `${esc(prevResLbl)} ➜ ` : ''}BTN • ${esc(resLabel)}</span>
               </div>
             </div>
@@ -6317,7 +6916,7 @@
                     <span class="btn-flow-pill">NG ➜ OK (Back to Normal)</span>
                   </div>
                   <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-                    ${hasAcm ? `<span class="patrol-res-pill force">ACM Issued</span>` : ''}
+                    ${hasAcm ? renderAcmJumpBadgeHtml(r, ngU, ngIdx) : ''}
                     <span class="patrol-res-pill ${postBtnCls}">BTN • ${esc(postBtnLbl)}</span>
                     <button type="button" class="btn btn-ghost btn-sm" data-edit-btn-idx="${ngIdx}" style="padding:3px 9px;font-size:.7rem;border:1px solid #86efac;background:#ffffff;color:#065f46">✎ Edit BTN</button>
                     <span style="font-size:.69rem;font-weight:600;color:#64748b">Row #${ngIdx + 1}</span>
@@ -6371,7 +6970,10 @@
               return `<div class="ng-rem-card" data-ng-rem-card="${ngIdx}">
                 <div class="ng-rem-card-head">
                   <span class="ng-rem-badge">⚠ NG Conveyor: ${esc(ngUnitFull)}</span>
-                  <span style="font-size:.69rem;font-weight:600;color:#64748b">Row #${ngIdx + 1}</span>
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                    ${isUnitAcmIssuedFlagged(ngU) ? renderAcmJumpBadgeHtml(r, ngU, ngIdx) : ''}
+                    <span style="font-size:.69rem;font-weight:600;color:#64748b">Row #${ngIdx + 1}</span>
+                  </div>
                 </div>
                 <div class="grid g2" style="margin-bottom:10px">
                   <label class="f">Inspection Method (Multiple Selection)
@@ -6400,7 +7002,7 @@
               <div class="ng-rem-card-head">
                 <span class="ng-rem-badge">⚠ NG Conveyor: ${esc(ngUnitFull)}</span>
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-                  ${ngU.acmIssued ? `<span class="patrol-res-pill stopped">ACM Issued</span>` : ''}
+                  ${isUnitAcmIssuedFlagged(ngU) ? renderAcmJumpBadgeHtml(r, ngU, ngIdx) : ''}
                   ${curNgResMeta ? `<span class="patrol-res-pill ${curNgResMeta.cls}">NG • ${esc(curNgResMeta.label)}</span>` : ''}
                   ${ngU.beforeImage ? `<button type="button" class="btn-rem-tag img-link" data-rem-img-preview="before" data-rem-img-idx="${ngIdx}" title="Click to view Before image">Before Image ✔</button>` : ''}
                   <span style="font-size:.69rem;font-weight:600;color:#64748b">Row #${ngIdx + 1}</span>
@@ -6439,8 +7041,9 @@
       const icon = isAct ? '●' : (done ? '✓' : '○');
       const hasNo = checkReq(item.equipNo);
       const btnBadgeHtml = (!isMe3Table && item.condition === 'OK' && item.btnResolved) ? ` <span class="unit-btn-badge" title="Resolved via BTN Condition${item.btnTasks ? ' (' + item.btnTasks + ')' : ''}">BTN</span>` : '';
+      const acmMiniBadgeHtml = isUnitAcmIssuedFlagged(item) ? ` ${renderAcmJumpBadgeHtml(r, item, idx, 'mini')}` : '';
       const noColHtml = hasNo
-        ? `<div class="unit-col-no"><span class="unit-pill-no">${icon} ${esc(item.equipNo)}${btnBadgeHtml}</span>${item.conveyorItem ? `<span class="unit-pill-desc" title="${esc(item.conveyorItem)}">${esc(item.conveyorItem)}</span>` : ''}</div>`
+        ? `<div class="unit-col-no"><span class="unit-pill-no">${icon} ${esc(item.equipNo)}${btnBadgeHtml}${acmMiniBadgeHtml}</span>${item.conveyorItem ? `<span class="unit-pill-desc" title="${esc(item.conveyorItem)}">${esc(item.conveyorItem)}</span>` : ''}</div>`
         : `<div class="unit-col-no"><input type="text" class="unit-inline-no-inp" data-inline-no="${idx}" value="${esc(item.equipNo)}" list="dl-equip-no" autocomplete="off" placeholder="${isArpSop ? 'e.g. CHB01' : 'e.g. 01'}"/></div>`;
 
       if (isMe3Table) {
@@ -9811,6 +10414,20 @@ Inspection remains NG until temperature is < 50°C or resolved via BTN Condition
         return;
       }
 
+      const acmHandoffPayload = buildPpmToAcmHandoffPayload(r);
+      let preOpenedAcmWin = null;
+      if (acmHandoffPayload) {
+        try {
+          preOpenedAcmWin = window.open('about:blank', '_blank');
+          if (preOpenedAcmWin && preOpenedAcmWin.document) {
+            preOpenedAcmWin.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Opening BHS ACM Dashboard...</title><style>body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#f3f4f6;color:#1f2937;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;text-align:center}.card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:24px 28px;max-width:400px;box-shadow:0 10px 25px rgba(0,0,0,.08)}.t{font-weight:800;font-size:1rem;color:#1d4ed8;margin-bottom:6px}.s{font-size:.84rem;color:#4b5563;line-height:1.45}</style></head><body><div class="card"><div class="t">Saving PPM &amp; Opening ACM Dashboard…</div><div class="s">Preparing new ACM Memo from NG Condition (ACM Issued) with your Before Reference Image.</div></div></body></html>');
+            preOpenedAcmWin.document.close();
+          }
+        } catch (_) {
+          preOpenedAcmWin = null;
+        }
+      }
+
       r.status = getStatusLabel(getStatus(r));
       r.isDraft = false;
       r.syncPending = true;
@@ -9827,7 +10444,10 @@ Inspection remains NG until temperature is < 50°C or resolved via BTN Condition
 
       if (!navigator.onLine) {
         state.isOnline = false; updateNetworkBadge();
-        const html = `<div class="modal-offline-banner submit">💾 Record Saved Offline &amp; Queued</div><div>Your PPM submission (<b>BHS/PPM ${esc(r.reportNo)}</b>) is safely stored locally and will auto-sync when internet returns.</div>`;
+        if (acmHandoffPayload) {
+          launchAcmDashboardWithHandoff(acmHandoffPayload, preOpenedAcmWin);
+        }
+        const html = `<div class="modal-offline-banner submit">💾 Record Saved Offline &amp; Queued</div><div>Your PPM submission (<b>BHS/PPM ${esc(r.reportNo)}</b>) is safely stored locally and will auto-sync when internet returns.${acmHandoffPayload ? '<br><br><b>ACM Dashboard</b> has been opened with a new pre-filled ACM Memo.' : ''}</div>`;
         await showModal("Offline Submission Saved", html, "offline-submit");
         state.tab = 'document'; render(); return;
       }
@@ -9841,11 +10461,23 @@ Inspection remains NG until temperature is < 50°C or resolved via BTN Condition
         registerRecentSubmit(r);
         await saveRecords();
         schedulePostSubmitCloudVerify();
-        await showModal("Success", "Record and images sent to Google Sheets & Drive!\nMoving to Memo View.", "alert");
+        if (acmHandoffPayload) {
+          launchAcmDashboardWithHandoff(acmHandoffPayload, preOpenedAcmWin);
+        }
+        await showModal("Success", acmHandoffPayload
+          ? `Record and images sent to Google Sheets & Drive!
+ACM Dashboard opened with ${acmHandoffPayload.items.length} new pre-filled ACM Memo${acmHandoffPayload.items.length === 1 ? '' : 's'}.`
+          : "Record and images sent to Google Sheets & Drive!
+Moving to Memo View.", "alert");
         state.tab = 'document';
         render();
       } catch (err) {
-        await showModal("Saved Offline", "Could not reach Google Sheets right now. Your record is queued and will upload automatically once internet stabilizes.", "offline-submit");
+        if (acmHandoffPayload) {
+          launchAcmDashboardWithHandoff(acmHandoffPayload, preOpenedAcmWin);
+        }
+        await showModal("Saved Offline", acmHandoffPayload
+          ? "Could not reach Google Sheets right now. Your PPM record is queued locally and ACM Dashboard has been opened with your pre-filled NG details."
+          : "Could not reach Google Sheets right now. Your record is queued and will upload automatically once internet stabilizes.", "offline-submit");
         state.tab = 'document';
         render();
       }
@@ -9969,7 +10601,7 @@ Inspection remains NG until temperature is < 50°C or resolved via BTN Condition
         <div class="ppm-sec">
           <div class="ppm-sec-bar"><span><span class="sec-num">04</span>Result &amp; Operating Parameters</span></div>
           <table>
-            <tr><td class="ppm-lbl" style="width:13%">Result</td><td colspan="5"><div class="ppm-chk-wrap">${u.condition ? `<span class="ppm-chk-item checked"><span class="doc-checkbox" style="${u.condition === 'NG' ? 'background:#fee2e2;border-color:#dc2626;color:#dc2626' : 'background:#d1fae5;border-color:#059669;color:#059669'}">✓</span>Condition: ${esc(u.condition)}</span>` : ''}${resItemsHtml}</div></td></tr>
+            <tr><td class="ppm-lbl" style="width:13%">Result</td><td colspan="5"><div class="ppm-chk-wrap">${u.condition ? `<span class="ppm-chk-item checked"><span class="doc-checkbox" style="${u.condition === 'NG' ? 'background:#fee2e2;border-color:#dc2626;color:#dc2626' : 'background:#d1fae5;border-color:#059669;color:#059669'}">✓</span>Condition: ${esc(u.condition)}</span>` : ''}${isUnitAcmIssuedFlagged(u) ? renderAcmJumpBadgeHtml(r, u, 0, 'doc-inline') : ''}${resItemsHtml}</div></td></tr>
             <tr>
               <td colspan="2" rowspan="3" class="ppm-notes-box" style="width:60%;padding:6px 8px"><div style="font-size:9px;font-weight:800;color:#475569;text-transform:uppercase;margin-bottom:3px">Detail / Status:</div><div>${esc(u.resultDetail) || '—'}</div></td>
               <td colspan="4" class="ppm-lbl tc" style="width:40%;background:#f1f5f9">Operating Parameters (If Applicable)</td>
@@ -9995,7 +10627,7 @@ Inspection remains NG until temperature is < 50°C or resolved via BTN Condition
     } else {
       const isMe3Multi = isPatrolSop(r) && units.length > 1;
       const stageH = isMe3Multi ? 178 : (units.length <= 2 ? 132 : (units.length === 3 ? 102 : (units.length === 4 ? 86 : 74)));
-      const matrixRows = units.map(u => {
+      const matrixRows = units.map((u, uIdx) => {
         const cats = Object.keys(CATS2).filter(k => u.cat2 && u.cat2[k]).map(k => CATS2[k]).join(', ') || '—';
         const resLbl = RESULT_CAT[u.resultCat] || '—';
         const params = [
@@ -10019,7 +10651,7 @@ Inspection remains NG until temperature is < 50°C or resolved via BTN Condition
           <td>${(u.condition === 'OK' && u.btnResolved && (u.ngRemarks || u.btnRemarks))
             ? `${u.ngRemarks ? `<div><b style="color:#991b1b">Issue${u.ngItems ? ' (' + esc(u.ngItems) + ')' : ''}:</b> ${esc(u.ngRemarks)}</div>` : ''}${u.btnRemarks ? `<div style="margin-top:2px"><b style="color:#065f46">BTN Action${u.btnTasks ? ' (' + esc(u.btnTasks) + ')' : ''}:</b> ${esc(u.btnRemarks)}</div>` : ''}`
             : esc(u.reasonDetail || '—')}</td>
-          <td>${u.condition ? `<span style="display:inline-block;padding:1px 5px;border-radius:4px;font-size:8.5px;font-weight:800;margin-right:4px;${u.condition === 'NG' ? 'background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5' : 'background:#d1fae5;color:#065f46;border:1px solid #6ee7b7'}">${esc(u.condition)}${u.condition === 'OK' && u.btnResolved ? ' • BTN' : ''}</span>` : ''}<b>${esc(resLbl)}</b>${u.resultDetail ? `<br/><span style="color:#475569">${esc(u.resultDetail)}</span>` : ''}${params ? `<br/><span class="mono-font" style="font-size:8.5px;color:#334155">${esc(params)}</span>` : ''}</td>
+          <td>${u.condition ? `<span style="display:inline-block;padding:1px 5px;border-radius:4px;font-size:8.5px;font-weight:800;margin-right:4px;${u.condition === 'NG' ? 'background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5' : 'background:#d1fae5;color:#065f46;border:1px solid #6ee7b7'}">${esc(u.condition)}${u.condition === 'OK' && u.btnResolved ? ' • BTN' : ''}</span>` : ''}<b>${esc(resLbl)}</b>${isUnitAcmIssuedFlagged(u) ? `<div style="margin-top:3px">${renderAcmJumpBadgeHtml(r, u, uIdx, 'doc-inline')}</div>` : ''}${u.resultDetail ? `<br/><span style="color:#475569">${esc(u.resultDetail)}</span>` : ''}${params ? `<br/><span class="mono-font" style="font-size:8.5px;color:#334155">${esc(params)}</span>` : ''}</td>
         </tr>`;
       }).join('');
 
@@ -10160,6 +10792,7 @@ Inspection remains NG until temperature is < 50°C or resolved via BTN Condition
             ${r.isDraft ? `<span class="status-chip chip-open" style="border:1px dashed #94a3b8">Draft</span>` : ''}
             ${!r.isDraft && r.syncPending ? `<span class="chip-sync">Pending Cloud Sync</span>` : ''}
           </div>
+          ${units.some(isUnitAcmIssuedFlagged) ? `<div class="toolbar-status-box" style="gap:5px;flex-wrap:wrap"><span style="font-weight:700;color:#991b1b">Linked ACM:</span>${units.map((uu, ui) => isUnitAcmIssuedFlagged(uu) ? renderAcmJumpBadgeHtml(r, uu, ui, '', units.length > 1) : '').join('')}</div>` : ''}
         </div>
         <div class="btn-row">
           <button type="button" class="btn btn-ghost" id="ppm-edit-btn">← Edit this record</button>
@@ -12766,7 +13399,7 @@ Inspection remains NG until temperature is < 50°C or resolved via BTN Condition
             <td>${renderCondCell(uItem.chkBeltConv)}</td>
             <td>${renderCondCell(uItem.chkPulleyRoller)}</td>
             <td>${renderCondCell(uItem.chkTunnelSpiral)}</td>
-            <td class="chk-rem-cell">${esc(remParts.join(' | '))}</td>
+            <td class="chk-rem-cell">${esc(remParts.join(' | '))}${isUnitAcmIssuedFlagged(uItem) ? ` <span style="display:inline-block;margin-left:4px;vertical-align:middle">${renderAcmJumpBadgeHtml(rec, uItem, idx, 'doc-inline')}</span>` : ''}</td>
           </tr>`;
         }).join('');
 
@@ -13977,6 +14610,25 @@ Inspection remains NG until temperature is < 50°C or resolved via BTN Condition
     else renderDocument(content);
   }
 
+  ROOT.addEventListener('click', (e) => {
+    const acmBtn = e.target && e.target.closest ? e.target.closest('[data-open-acm-rec]') : null;
+    if (!acmBtn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const recId = acmBtn.getAttribute('data-open-acm-rec');
+    const uIdx = Number(acmBtn.getAttribute('data-open-acm-uidx') || 0);
+    openLinkedAcmForPpmUnit(recId, isNaN(uIdx) ? 0 : uIdx);
+  }, true);
+
+  window.addEventListener('storage', (ev) => {
+    if (ev && (ev.key === PPM_ACM_LINK_REGISTRY_KEY || ev.key === 'acm-records-v1')) {
+      if (state.loaded && !(state.tab === 'input' && isInteractiveModalOpen())) {
+        if (state.tab === 'dashboard') updateDashboardUI(ROOT.querySelector('#ppm-content') || ROOT);
+        else if (state.tab === 'document' || state.tab === 'checklist') render();
+      }
+    }
+  });
+
   document.addEventListener('click', () => {
     if (Date.now() < (window._ppmSuppressDocClickUntil || 0)) return;
     document.querySelectorAll('.dd-menu').forEach(m => m.classList.remove('open'));
@@ -14362,7 +15014,7 @@ Inspection remains NG until temperature is < 50°C or resolved via BTN Condition
 <script>
 (function initAppUpdater() {
   // Bump APP_VERSION to match version.json and CACHE_NAME in sw.js on every release
-  const APP_VERSION = '1.0.10';
+  const APP_VERSION = '1.0.12';
   let waitingWorker = null;
   let swRegistration = null;
   let reloading = false;
