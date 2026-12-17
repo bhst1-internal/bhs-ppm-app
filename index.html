@@ -807,6 +807,30 @@
   #ppm-exit-toast .exit-reopen-btn{margin-top:20px;border:1px solid #374151;background:#111827;color:#e5e7eb;padding:8px 16px;border-radius:8px;font-size:.82rem;font-weight:600;cursor:pointer;transition:background .15s ease}
   #ppm-exit-toast .exit-reopen-btn:hover{background:#1f2937}
 
+  /* PPM -> ACM Handoff Full-Screen Black Notification Overlay */
+  @keyframes ppmHandoffTextSweep{
+    0%{background-position:120% 50%}
+    100%{background-position:-120% 50%}
+  }
+  @keyframes ppmHandoffBarSlide{
+    0%{transform:translateX(-100%)}
+    100%{transform:translateX(260%)}
+  }
+  @keyframes ppmHandoffPulseRing{
+    0%,100%{box-shadow:0 0 0 0 rgba(59,130,246,.45),0 0 38px rgba(37,99,235,.24)}
+    50%{box-shadow:0 0 0 6px rgba(59,130,246,.12),0 0 54px rgba(96,165,250,.4)}
+  }
+  #ppm-acm-handoff-overlay{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;background:#000000;color:#ffffff;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;text-align:center;z-index:100005;font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;animation:ppmExitFadeIn .18s ease;-webkit-tap-highlight-color:transparent}
+  #ppm-acm-handoff-overlay .ppm-handoff-card{position:relative;overflow:hidden;background:radial-gradient(240px circle at var(--hx,50%) var(--hy,50%),rgba(59,130,246,.24),rgba(12,17,29,.96) 72%);border:1.5px solid rgba(96,165,250,.48);border-radius:16px;padding:28px 26px 24px;width:94%;max-width:430px;animation:ppmHandoffPulseRing 2.2s ease-in-out infinite;transition:transform .16s ease,border-color .16s ease;user-select:none;cursor:pointer}
+  #ppm-acm-handoff-overlay .ppm-handoff-card:hover,#ppm-acm-handoff-overlay .ppm-handoff-card.is-interacting{border-color:#93c5fd;transform:translateY(-1px) scale(1.01)}
+  #ppm-acm-handoff-overlay .ppm-handoff-badge{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border-radius:999px;background:rgba(37,99,235,.22);border:1px solid rgba(147,197,253,.45);color:#ffffff;font-size:.7rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;margin-bottom:13px}
+  #ppm-acm-handoff-overlay .ppm-handoff-dot{width:8px;height:8px;border-radius:999px;background:#38bdf8;box-shadow:0 0 8px #38bdf8;animation:ppmPulse 1s ease-in-out infinite}
+  #ppm-acm-handoff-overlay .ppm-handoff-title{font-weight:900;font-size:1.08rem;line-height:1.38;letter-spacing:.01em;margin:0 0 10px;color:#ffffff;background:linear-gradient(110deg,#ffffff 0%,#ffffff 34%,#93c5fd 44%,#fde047 50%,#38bdf8 56%,#ffffff 66%,#ffffff 100%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:ppmHandoffTextSweep 1.85s linear infinite;filter:drop-shadow(0 0 10px rgba(147,197,253,.38))}
+  #ppm-acm-handoff-overlay .ppm-handoff-card.is-interacting .ppm-handoff-title{animation-duration:1.1s;filter:drop-shadow(0 0 14px rgba(253,224,71,.55))}
+  #ppm-acm-handoff-overlay .ppm-handoff-track{width:100%;height:4px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;margin:0 0 13px}
+  #ppm-acm-handoff-overlay .ppm-handoff-bar{width:42%;height:100%;border-radius:999px;background:linear-gradient(90deg,#3b82f6,#38bdf8,#fde047,#3b82f6);animation:ppmHandoffBarSlide 1.35s ease-in-out infinite}
+  #ppm-acm-handoff-overlay .ppm-handoff-sub{font-size:.84rem;color:#ffffff;opacity:.92;line-height:1.5;font-weight:500;margin:0}
+
   /* ==================== CHECK LIST TAB (CONVEYOR LINES PREVENTIVE MAINTENANCE CHECKLIST) ==================== */
   #ppm-root .chk-shell{background:#ffffff;border:2px solid #0284c7;border-radius:14px;padding:16px 18px 22px;box-shadow:0 10px 28px rgba(2,132,199,.12)}
   #ppm-root .chk-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:10px 14px;margin-bottom:14px}
@@ -940,7 +964,7 @@
     @page{size:A4 portrait;margin:8mm 9mm}
     body,html{margin:0;padding:0;background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
     #ppm-root{background:#fff!important;min-height:0!important}
-    #ppm-root .topbar,#ppm-root .doc-toolbar,.chk-toolbar,.plan-hero,.plan-subtabs,.plan-kpi-grid,.plan-filter-bar,.pm-det-toolbar,.pm-no-export,#ppm-plan-popover,#ppm-unit-row-popover,#ppm-modal-overlay,#ppm-cond-modal-overlay,#ppm-pulley-temp-overlay,#ppm-lightbox-overlay,#ppm-comp-fs-overlay,#ppm-update-banner,#ppm-install-banner,#ppm-install-guide-overlay,#ppm-exit-overlay,#ppm-exit-toast{display:none!important}
+    #ppm-root .topbar,#ppm-root .doc-toolbar,.chk-toolbar,.plan-hero,.plan-subtabs,.plan-kpi-grid,.plan-filter-bar,.pm-det-toolbar,.pm-no-export,#ppm-plan-popover,#ppm-unit-row-popover,#ppm-modal-overlay,#ppm-cond-modal-overlay,#ppm-pulley-temp-overlay,#ppm-lightbox-overlay,#ppm-comp-fs-overlay,#ppm-update-banner,#ppm-install-banner,#ppm-install-guide-overlay,#ppm-exit-overlay,#ppm-exit-toast,#ppm-acm-handoff-overlay{display:none!important}
     #ppm-root .plan-shell,#ppm-root .chk-shell{border:none!important;box-shadow:none!important;padding:0!important;background:#fff!important}
     #ppm-root .plan-sheet-scroll,#ppm-root .pm-det-scroll,#ppm-root .chk-scroll{border:none!important;overflow:visible!important;max-height:none!important;padding:0!important;background:transparent!important;border-radius:0!important}
     #ppm-root .chk-scale-wrap{width:100%!important;height:auto!important;margin:0!important}
@@ -2776,6 +2800,7 @@
     if (m3 && m3.classList.contains('active')) return true;
     const m4 = document.getElementById('ppm-unit-row-popover');
     if (m4 && m4.classList.contains('open')) return true;
+    if (document.getElementById('ppm-acm-handoff-overlay')) return true;
     return false;
   }
 
@@ -3997,10 +4022,8 @@
     };
   }
 
-  function launchAcmDashboardWithHandoff(handoffPayload, preOpenedWin = null) {
-    if (!handoffPayload || !Array.isArray(handoffPayload.items) || !handoffPayload.items.length) return false;
-
-    // 1. Save full payload (including Base64 Before image) in same-origin localStorage (bhst1-internal.github.io)
+  function persistAcmHandoffToStorage(handoffPayload) {
+    if (!handoffPayload || !Array.isArray(handoffPayload.items) || !handoffPayload.items.length) return '';
     try {
       if (window.localStorage) {
         window.localStorage.setItem(PPM_TO_ACM_HANDOFF_KEY, JSON.stringify(handoffPayload));
@@ -4018,7 +4041,6 @@
       } catch (_) {}
     }
 
-    // 2. Build compact URL hash fallback (without base64 photo) so cross-origin/local file tests also prefill fields
     let targetUrl = `${ACM_DASHBOARD_URL}?fromPpm=1&handoff=${encodeURIComponent(String(handoffPayload.createdAt))}`;
     try {
       const compactPayload = {
@@ -4033,28 +4055,95 @@
         targetUrl += `#ppmAcm=${encoded}`;
       }
     } catch (_) {}
+    return targetUrl;
+  }
 
-    // 3. Navigate pre-opened tab or open ACM Dashboard directly + stream full payload (with Before photo) via postMessage
-    let acmWin = preOpenedWin;
+  function hideAcmHandoffOverlay() {
+    document.getElementById('ppm-acm-handoff-overlay')?.remove();
+  }
+
+  function showAcmHandoffOverlay(handoffPayload) {
+    hideAcmHandoffOverlay();
+    const targetUrl = persistAcmHandoffToStorage(handoffPayload);
+    const overlay = document.createElement('div');
+    overlay.id = 'ppm-acm-handoff-overlay';
+    overlay.setAttribute('role', 'status');
+    overlay.setAttribute('aria-live', 'polite');
+    const itemCount = (handoffPayload && Array.isArray(handoffPayload.items)) ? handoffPayload.items.length : 1;
+    overlay.innerHTML = `
+      <div class="ppm-handoff-card" id="ppm-handoff-card">
+        <div class="ppm-handoff-badge"><span class="ppm-handoff-dot"></span>ACM Auto-Handoff${itemCount > 1 ? ` • ${itemCount} Items` : ''}</div>
+        <div class="ppm-handoff-title">Saving PPM &amp; Opening ACM Dashboard...</div>
+        <div class="ppm-handoff-track"><div class="ppm-handoff-bar"></div></div>
+        <p class="ppm-handoff-sub">Preparing new ACM Memo from NG Condition (ACM Issued) with your Before Reference Image.</p>
+      </div>
+    `;
+    const card = overlay.querySelector('#ppm-handoff-card');
+    if (card) {
+      const updateSpotlight = (clientX, clientY) => {
+        const rect = card.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const xPct = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+        const yPct = Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100));
+        card.style.setProperty('--hx', `${xPct.toFixed(1)}%`);
+        card.style.setProperty('--hy', `${yPct.toFixed(1)}%`);
+      };
+      card.addEventListener('pointermove', (ev) => {
+        card.classList.add('is-interacting');
+        updateSpotlight(ev.clientX, ev.clientY);
+      });
+      card.addEventListener('pointerdown', (ev) => {
+        card.classList.add('is-interacting');
+        updateSpotlight(ev.clientX, ev.clientY);
+      });
+      card.addEventListener('pointerleave', () => card.classList.remove('is-interacting'));
+      card.addEventListener('pointerup', () => setTimeout(() => card.classList.remove('is-interacting'), 350));
+      card.addEventListener('click', () => {
+        if (overlay.dataset.readyUrl) {
+          if (typeof window._ppmAllowExitForReload === 'function') window._ppmAllowExitForReload();
+          window.location.href = overlay.dataset.readyUrl;
+        }
+      });
+    }
+    if (targetUrl) overlay.dataset.targetUrl = targetUrl;
+    document.body.appendChild(overlay);
+    return overlay;
+  }
+
+  window.addEventListener('pageshow', () => {
+    hideAcmHandoffOverlay();
+  });
+
+  function launchAcmDashboardWithHandoff(handoffPayload) {
+    if (!handoffPayload || !Array.isArray(handoffPayload.items) || !handoffPayload.items.length) return false;
+
+    // 1. Persist full payload (with Base64 Before photo) & build target URL (never uses blank-popup)
+    const targetUrl = persistAcmHandoffToStorage(handoffPayload);
+    if (!targetUrl) return false;
+
+    const overlay = document.getElementById('ppm-acm-handoff-overlay');
+    if (overlay) overlay.dataset.readyUrl = targetUrl;
+
+    // 2. Open ACM Dashboard directly with its real HTTPS URL (eliminates Android blank-popup Custom Tab bar)
+    let acmWin = null;
     try {
-      if (acmWin && !acmWin.closed) {
-        acmWin.location.href = targetUrl;
-        acmWin.focus();
-      } else {
-        acmWin = window.open(targetUrl, '_blank');
-      }
+      acmWin = window.open(targetUrl, '_blank');
     } catch (_) {
       acmWin = null;
     }
 
     if (!acmWin) {
-      // Popup blocked on mobile/PWA: navigate directly to ACM Dashboard after saving PPM record
+      // Mobile / Standalone PWA or popup-blocked after async save: navigate directly to ACM Dashboard
       if (typeof window._ppmAllowExitForReload === 'function') window._ppmAllowExitForReload();
       window.location.href = targetUrl;
-      return true;
+      setTimeout(() => hideAcmHandoffOverlay(), 4500);
+      return 'same-window';
     }
 
-    // Send full payload (including high-res Before image) via postMessage handshake once ACM tab finishes loading
+    // New tab/app window opened: clean up overlay in PPM tab & stream full payload via postMessage handshake
+    hideAcmHandoffOverlay();
+    try { acmWin.focus(); } catch (_) {}
+
     let sentCount = 0;
     const msgHandler = (ev) => {
       if (ev && ev.data && ev.data.type === 'BHS_ACM_READY_FOR_PPM') {
@@ -4073,7 +4162,7 @@
       try { acmWin.postMessage(handoffPayload, '*'); } catch (_) {}
     }, 550);
 
-    return true;
+    return 'new-window';
   }
 
   function buildRecordCloudPayload(r) {
@@ -10441,18 +10530,18 @@ Inspection remains NG until temperature is < 50°C or resolved via BTN Condition
       }
 
       const acmHandoffPayload = buildPpmToAcmHandoffPayload(r);
-      let preOpenedAcmWin = null;
+      const handoffShownAt = acmHandoffPayload ? Date.now() : 0;
       if (acmHandoffPayload) {
-        try {
-          preOpenedAcmWin = window.open('about:blank', '_blank');
-          if (preOpenedAcmWin && preOpenedAcmWin.document) {
-            preOpenedAcmWin.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Opening BHS ACM Dashboard...</title><style>body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#f3f4f6;color:#1f2937;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;text-align:center}.card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:24px 28px;max-width:400px;box-shadow:0 10px 25px rgba(0,0,0,.08)}.t{font-weight:800;font-size:1rem;color:#1d4ed8;margin-bottom:6px}.s{font-size:.84rem;color:#4b5563;line-height:1.45}</style></head><body><div class="card"><div class="t">Saving PPM &amp; Opening ACM Dashboard…</div><div class="s">Preparing new ACM Memo from NG Condition (ACM Issued) with your Before Reference Image.</div></div></body></html>');
-            preOpenedAcmWin.document.close();
-          }
-        } catch (_) {
-          preOpenedAcmWin = null;
-        }
+        showAcmHandoffOverlay(acmHandoffPayload);
       }
+
+      const waitMinHandoffDisplay = async () => {
+        if (!acmHandoffPayload) return;
+        const elapsed = Date.now() - handoffShownAt;
+        if (elapsed < 900) {
+          await new Promise(res => setTimeout(res, 900 - elapsed));
+        }
+      };
 
       r.status = getStatusLabel(getStatus(r));
       r.isDraft = false;
@@ -10470,12 +10559,16 @@ Inspection remains NG until temperature is < 50°C or resolved via BTN Condition
 
       if (!navigator.onLine) {
         state.isOnline = false; updateNetworkBadge();
+        state.tab = 'document';
         if (acmHandoffPayload) {
-          launchAcmDashboardWithHandoff(acmHandoffPayload, preOpenedAcmWin);
+          await waitMinHandoffDisplay();
+          const navMode = launchAcmDashboardWithHandoff(acmHandoffPayload);
+          if (navMode === 'same-window') return;
         }
         const html = `<div class="modal-offline-banner submit">💾 Record Saved Offline &amp; Queued</div><div>Your PPM submission (<b>BHS/PPM ${esc(r.reportNo)}</b>) is safely stored locally and will auto-sync when internet returns.${acmHandoffPayload ? '<br><br><b>ACM Dashboard</b> has been opened with a new pre-filled ACM Memo.' : ''}</div>`;
         await showModal("Offline Submission Saved", html, "offline-submit");
-        state.tab = 'document'; render(); return;
+        render();
+        return;
       }
 
       const submitBtns = [container.querySelector('#ppm-submit-btn'), container.querySelector('#ppm-submit-btn-bottom')].filter(Boolean);
@@ -10487,22 +10580,26 @@ Inspection remains NG until temperature is < 50°C or resolved via BTN Condition
         registerRecentSubmit(r);
         await saveRecords();
         schedulePostSubmitCloudVerify();
+        state.tab = 'document';
         if (acmHandoffPayload) {
-          launchAcmDashboardWithHandoff(acmHandoffPayload, preOpenedAcmWin);
+          await waitMinHandoffDisplay();
+          const navMode = launchAcmDashboardWithHandoff(acmHandoffPayload);
+          if (navMode === 'same-window') return;
         }
         await showModal("Success", acmHandoffPayload
           ? `Record and images sent to Google Sheets & Drive!\nACM Dashboard opened with ${acmHandoffPayload.items.length} new pre-filled ACM Memo${acmHandoffPayload.items.length === 1 ? '' : 's'}.`
           : "Record and images sent to Google Sheets & Drive!\nMoving to Memo View.", "alert");
-        state.tab = 'document';
         render();
       } catch (err) {
+        state.tab = 'document';
         if (acmHandoffPayload) {
-          launchAcmDashboardWithHandoff(acmHandoffPayload, preOpenedAcmWin);
+          await waitMinHandoffDisplay();
+          const navMode = launchAcmDashboardWithHandoff(acmHandoffPayload);
+          if (navMode === 'same-window') return;
         }
         await showModal("Saved Offline", acmHandoffPayload
           ? "Could not reach Google Sheets right now. Your PPM record is queued locally and ACM Dashboard has been opened with your pre-filled NG details."
           : "Could not reach Google Sheets right now. Your record is queued and will upload automatically once internet stabilizes.", "offline-submit");
-        state.tab = 'document';
         render();
       }
     };
