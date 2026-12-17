@@ -1,4 +1,5 @@
 {
-  "version": "1.0.10",
-  "notes": "Added new tabs, sync improvements."
+  "version": "1.0.11",
+  "releasedAt": "2026-12-17",
+  "notes": "In-app mobile notification popup & direct mobile ACM handoff without blank tab."
 }
